@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: leaddiscovery_tests
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d leaddiscovery_tests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ASPNETCORE_ENVIRONMENT: Testing
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=leaddiscovery_tests;Username=postgres;Password=postgres
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Locate solution
+        id: solution
+        shell: bash
+        run: |
+          solution="$(find . -maxdepth 2 -type f -name '*.sln' -print -quit)"
+          if [[ -z "$solution" ]]; then
+            echo "has_solution=false" >> "$GITHUB_OUTPUT"
+            echo "No solution exists yet; BACK-01 will add it." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "has_solution=true" >> "$GITHUB_OUTPUT"
+            echo "path=$solution" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore
+        if: steps.solution.outputs.has_solution == 'true'
+        run: dotnet restore "${{ steps.solution.outputs.path }}"
+
+      - name: Verify formatting
+        if: steps.solution.outputs.has_solution == 'true'
+        run: dotnet format "${{ steps.solution.outputs.path }}" --verify-no-changes --no-restore
+
+      - name: Build
+        if: steps.solution.outputs.has_solution == 'true'
+        run: dotnet build "${{ steps.solution.outputs.path }}" --configuration Release --no-restore
+
+      - name: Test
+        if: steps.solution.outputs.has_solution == 'true'
+        run: dotnet test "${{ steps.solution.outputs.path }}" --configuration Release --no-build --logger trx --results-directory TestResults
+
+      - name: Record bootstrap-only validation
+        if: steps.solution.outputs.has_solution != 'true'
+        run: echo "CI workflow syntax and bootstrap repository were validated; build/test are pending BACK-01."
+

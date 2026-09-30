@@ -1,0 +1,78 @@
+name: Ajan görevi
+description: Sprint görevi, bağımlılık ve kabul kriterleri
+title: "[MODÜL] Kısa görev adı"
+labels: []
+body:
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Sorumlu ajan
+      options:
+        - Agent 1 — Orchestrator
+        - Agent 2 — Backend
+        - Agent 3 — Frontend
+        - Agent 4 — AI & Integration
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Öncelik
+      options:
+        - P0
+        - P1
+        - P2
+    validations:
+      required: true
+
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      placeholder: feat/backend-example
+    validations:
+      required: true
+
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Amaç ve uygulanacak adımlar
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Bağımlı Issues ve sahip olunan dosyalar
+      description: Bağımlılık yoksa "Yok" yazın; çakışmalı ortak dosyaları açıkça belirtin.
+    validations:
+      required: true
+
+  - type: textarea
+    id: contract
+    attributes:
+      label: API / DTO / DB / prompt etkisi
+      description: Etki yoksa "Yok" yazın. Sözleşmeyi gizlice değiştirmeyin.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Kabul kriterleri ve testler
+      value: |
+        - [ ] Davranış gerçekleşiyor
+        - [ ] İlgili build/test/format kontrolleri çalışıyor
+        - [ ] Mock ve gerçek entegrasyon ayrımı açık
+        - [ ] Güvenlik/veri gizliliği kontrol edildi
+        - [ ] Ajan raporu güncellendi
+    validations:
+      required: true
+
+  - type: textarea
+    id: blockers
+    attributes:
+      label: Riskler / blokajlar / geçici çözüm
+      description: Blocked task, beklenen çıktı, sorumlu ajan ve bu sırada yapılacak bağımsız işi yazın.
+
