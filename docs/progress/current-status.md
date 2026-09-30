@@ -1,12 +1,12 @@
 # Project Status
 
 - Son güncelleme: 2026-09-30
-- Main commit: `ce841f3`
+- Main commit: `e823a90`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice başlangıcı
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
-| Orchestrator | [#2 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/issues/2) | Review | [#17](https://github.com/Kerimackgzz/OTOLEAD/pull/17) | Yok |
+| Orchestrator | [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) | In progress | — | Agent 2/3/4 sözleşme yorumları bekleniyor |
 | Backend | [#4 BACK-01](https://github.com/Kerimackgzz/OTOLEAD/issues/4) | Ready | — | Yok |
 | Frontend | [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5) | Ready | — | Yok |
 | AI & Integration | [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) | Ready | — | Canlı anahtar yok; mock ile başlayabilir |
@@ -15,10 +15,11 @@
 
 - Repository seed: README, `.gitignore`, ortak proje/ajan belgeleri ve frontend referans görseli.
 - [#16 COORD-01](https://github.com/Kerimackgzz/OTOLEAD/pull/16): mimari, veri modeli, güvenlik ve MVP kararları.
+- [#17 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/17): Issue/PR şablonları, CODEOWNERS, Dependabot ve .NET CI.
 
 ## İnceleme bekleyen PR'ler
 
-- [#17 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/17): GitHub şablonları, Dependabot ve .NET CI. İlk `Validate` kontrolü geçti; solution olmadığı için bootstrap-only doğrulama yapıldı.
+- Henüz yok.
 
 ## Kırıcı sözleşme değişiklikleri
 
@@ -27,4 +28,5 @@
 ## Sonraki entegrasyon kontrolü
 
 - COORD-03 yorumları tamamlandıktan ve `docs/api-contracts/v1.md` birleştirildikten sonra INTEG-01/02 başlatılabilir.
+- `main` branch protection etkin değildir: private repo planı API isteğini HTTP 403 ile reddetti. CI zorunluluğu bu sırada Agent 1 merge prosedürüyle uygulanır.
 
