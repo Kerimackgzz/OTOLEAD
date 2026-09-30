@@ -1,0 +1,43 @@
+## .NET build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+## IDE and user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Packages and generated assets
+packages/
+*.nupkg
+*.snupkg
+node_modules/
+
+## Local configuration and secrets
+appsettings.Development.local.json
+appsettings.Local.json
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.p12
+*.key
+
+## Logs and OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
