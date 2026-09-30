@@ -3,8 +3,8 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-09-30
 - Issue: [#2 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/issues/2) blokaj kaydı; [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) koordinasyonu
-- Branch / PR: `coord/repo-ci-blocker` / hazırlanıyor
-- Son okunan main commit: `e823a90`
+- Branch / PR: `coord/worktree-status` / hazırlanıyor
+- Son okunan main commit: `465f591`
 
 ## Tamamlanan işler
 
@@ -16,6 +16,8 @@
 - COORD-02 PR #17 iki başarılı PR kontrolü ve başarılı `main` kontrolü sonrasında birleştirildi.
 - Branch protection API denemesi private repo planı nedeniyle HTTP 403 döndürdü; #2 yeniden açıldı ve `status:blocked` olarak işaretlendi.
 - COORD-03 için başlangıç sözleşme kararları Issue yorumunda yayımlandı.
+- Backend, Frontend ve AI için ayrı worktree/başlangıç branch'leri oluşturuldu; #4/#5/#6 üzerinde yol ve sahiplik notları yayımlandı.
+- Repository merge stratejisi yalnızca squash merge olacak şekilde ayarlandı.
 
 ## Değişen dosyalar
 

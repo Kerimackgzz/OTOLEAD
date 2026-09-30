@@ -1,7 +1,7 @@
 # Project Status
 
 - Son güncelleme: 2026-09-30
-- Main commit: `e823a90`
+- Main commit: `465f591`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice başlangıcı
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
@@ -16,6 +16,8 @@
 - Repository seed: README, `.gitignore`, ortak proje/ajan belgeleri ve frontend referans görseli.
 - [#16 COORD-01](https://github.com/Kerimackgzz/OTOLEAD/pull/16): mimari, veri modeli, güvenlik ve MVP kararları.
 - [#17 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/17): Issue/PR şablonları, CODEOWNERS, Dependabot ve .NET CI.
+- [#18 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/18): branch protection plan blokajı ve geçici manuel merge kuralı raporu.
+- Backend, Frontend ve AI başlangıç worktree/branch'leri güncel `main`den oluşturulup remote'a gönderildi.
 
 ## İnceleme bekleyen PR'ler
 
