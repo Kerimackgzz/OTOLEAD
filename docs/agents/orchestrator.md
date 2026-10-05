@@ -3,7 +3,7 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-05
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#4 BACK-01 incelemesi](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `coord/orchestration-status-20261005` / hazırlanıyor
+- Branch / PR: `coord/orchestration-status-20261005` / [#22](https://github.com/Kerimackgzz/OTOLEAD/pull/22)
 - Son okunan main commit: `b9d0c89`
 
 ## Tamamlanan işler
