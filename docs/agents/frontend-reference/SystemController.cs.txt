@@ -1,0 +1,26 @@
+// REFERANS — Controllers/ Agent 2'nin sahipliğindedir. Frontend'in beklediği rota ve model bağlama sözleşmesini gösterir;
+// iş mantığı yoktur, her şey sunum katmanına (WorkspacePresenter / LeadWorkspacePresenter) devredilir.
+// Bkz. docs/agents/frontend-issue-drafts.md §2.
+using System.Diagnostics;
+using LeadDiscovery.Web.ViewModels.Common;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LeadDiscovery.Web.Controllers;
+
+public sealed class SystemController : Controller
+{
+    [Route("error")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error() =>
+        View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+
+    [Route("error/{code:int}")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult StatusCodePage(int code)
+    {
+        Response.StatusCode = code;
+        return code == 404
+            ? View("NotFoundPage")
+            : View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+}

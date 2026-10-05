@@ -1,0 +1,6 @@
+# Yalnızca Tests/Frontend klasörü. Kök .editorconfig geçerli kalır; burada yalnızca test koduna özgü iki analiz kuralı gevşetilir.
+[*.cs]
+# Test yöntem adları okunabilirlik için alt çizgi içerir (örn. Parses_prices_independent_of_server_culture).
+dotnet_diagnostic.CA1707.severity = none
+# Assert/InlineData içindeki sabit diziler tek kullanımlıktır; static readonly alan zorunluluğu testi okunaksızlaştırır.
+dotnet_diagnostic.CA1861.severity = none

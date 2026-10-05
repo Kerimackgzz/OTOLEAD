@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Sayfa bulunamadı";
+}
+<div class="panel">
+    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+        "Aradığınız kayıt bulunamadı",
+        "Bağlantı eski olabilir veya kampanya silinmiş olabilir. Kampanya listesinden devam edebilirsiniz.",
+        StateKind.Info,
+        "Kampanyalara dön",
+        Url.Action("Index", "Campaigns"),
+        null,
+        1))" />
+</div>
