@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | Orchestrator | [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) | Needs reconciled; contract PR pending | — | Agent 2 `v1.md` PR'ı |
 | Backend | [#7 BACK-02](https://github.com/Kerimackgzz/OTOLEAD/issues/7) | BACK-01 merged; sıradaki iş hazır | [#20 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/20) | Gerçek PostgreSQL migration testi CI'da eklenmeli |
-| Frontend | [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5) | Yerelde DEMO hazır; PR açılabilir | — | Gerçek entegrasyon için API v1 |
+| Frontend | [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5) | DEMO PR zinciri incelemede | [#23](https://github.com/Kerimackgzz/OTOLEAD/pull/23), [#24](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | Sıralı merge ve gerçek entegrasyon için API v1 |
 | AI & Integration | [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) | Repo dışında yerel mock çalışma; PR açılmadı | — | Kodun ajan worktree'sine taşınması; canlı anahtar yok |
 
 ## Birleştirilmiş işler
@@ -23,7 +23,10 @@
 
 ## İnceleme bekleyen PR'ler
 
-- Açık PR yok. Agent 2'nin API v1 sözleşme PR'ı ve Agent 3'ün FRONT-01 PR'ı bekleniyor.
+- [#23 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/pull/23): Razor kabuğu/tasarım sistemi; DEMO, CI ve Agent 1 incelemesi bekleniyor.
+- [#24 FRONT-02](https://github.com/Kerimackgzz/OTOLEAD/pull/24): #23 üzerine yığılmış ürün/ICP DEMO akışı; #23 merge sonrasında incelenecek.
+- [#25 FRONT-03](https://github.com/Kerimackgzz/OTOLEAD/pull/25): #24 üzerine yığılmış lead DEMO ekranı; #23 ve #24 merge sonrasında incelenecek.
+- Agent 2'nin API v1 sözleşme PR'ı henüz açılmadı.
 
 ## Kırıcı sözleşme değişiklikleri
 

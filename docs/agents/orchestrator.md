@@ -3,7 +3,7 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-05
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#4 BACK-01 incelemesi](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `coord/post-back01-status` / hazırlanıyor
+- Branch / PR: `coord/post-back01-status` / [#26](https://github.com/Kerimackgzz/OTOLEAD/pull/26)
 - Son okunan main commit: `72e73ba`
 
 ## Tamamlanan işler
@@ -18,6 +18,7 @@
 - Giriş/kayıt/access-denied akışı için [#21 AUTH-01](https://github.com/Kerimackgzz/OTOLEAD/issues/21) açıldı.
 - Agent 4'ün mevcut candidate/analysis şemaları okunarak candidate, evidence, null değer, provenance ve hata eşleme ihtiyaçları uzlaştırıldı.
 - Issue #3'e nihai kabul/red/ertele matrisi ve Agent 2 için `v1.md` yazım talimatı eklendi.
+- Frontend'in yalnızca DEMO olduğunu açıkça belirten sıralı PR zinciri #23 → #24 → #25 açıldı; henüz entegrasyon veya merge olarak raporlanmadı.
 
 ## Değişen dosyalar
 
