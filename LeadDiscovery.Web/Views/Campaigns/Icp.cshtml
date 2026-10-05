@@ -1,0 +1,151 @@
+@model IcpReviewViewModel
+@{
+    ViewData["Title"] = "ICP kriterleri";
+    ViewData["Nav"] = "campaigns";
+    var groups = Model.Sections.GroupBy(s => s.Definition.Group).ToList();
+}
+
+<partial name="_CampaignHeader" model="Model.Header" />
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Hedef müşteri profili (ICP)</h2>
+        <p class="page-header__lead">
+            Kriterleri gözden geçirin: öneriyi koruyabilir, kaldırabilir, değiştirebilir veya kendi kriterlerinizi ekleyebilirsiniz.
+            <strong>Onaylamadığınız hiçbir kriter uygulanmaz.</strong>
+        </p>
+    </div>
+    <a class="btn btn-secondary" asp-controller="Campaigns" asp-action="Edit" asp-route-id="@Model.Header.Id">Ürün bilgisini düzenle</a>
+</div>
+
+<form asp-controller="Campaigns" asp-action="ApproveIcp" asp-route-id="@Model.Header.Id" method="post" data-busy-form>
+    <input type="hidden" name="ProposalId" value="@Model.ProposalId" />
+    <div asp-validation-summary="All" role="alert"><strong>ICP onaylanamadı:</strong></div>
+
+    <div class="icp-layout">
+        <div>
+            @if (Model.IsApproved)
+            {
+                <div class="notice notice-ok mb-4" role="status">
+                    <partial name="_Icon" model="@("check-circle")" />
+                    <div>
+                        <span class="notice__title">ICP onaylandı · revizyon @Model.Revision</span>
+                        @Model.ApprovedAtText tarihinde onaylandı.
+                        Öneriye göre @Model.AddedCount kriter eklendi, @Model.RemovedCount kriter kaldırıldı.
+                        Aşağıda etkin kriterler görünür; değiştirip yeniden onaylayabilirsiniz.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="notice notice-info mb-4">
+                    <partial name="_Icon" model="@("info")" />
+                    <div>
+                        <span class="notice__title">Henüz onaylanmadı</span>
+                        Bu kriterler taslaktır. Aday araştırması yalnızca onayladığınız kriterlerle yapılabilir.
+                    </div>
+                </div>
+            }
+
+            @for (var g = 0; g < groups.Count; g++)
+            {
+                var group = groups[g];
+                <section class="icp-group" aria-labelledby="icp-group-@g">
+                    <h3 id="icp-group-@g">@group.Key</h3>
+                    <div class="icp-grid mt-3">
+                        @foreach (var section in group)
+                        {
+                            <partial name="_TagEditor" model="@(new TagEditorViewModel(
+                                section.Definition.Key, section.Definition.Label, section.Definition.Help,
+                                section.Definition.Placeholder, section.Value, section.Suggested, TrackOrigin: !Model.IsManual))" />
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <aside class="icp-aside" aria-label="Öneri hakkında">
+            <div class="panel">
+                <div class="panel__body">
+                    <h3>
+                        @if (Model.IsManual)
+                        {
+                            <text>Manuel ICP</text>
+                        }
+                        else
+                        {
+                            <text>Öneri hakkında</text>
+                        }
+                    </h3>
+                    @if (Model.IsMock)
+                    {
+                        <p class="mb-2"><partial name="_DemoBadge" /> <span class="text-small text-secondary-ink">Yapay zekâ çıktısı değil, örnek şablon · sürüm @Model.Version</span></p>
+                    }
+                    <p class="text-small text-secondary-ink mb-0">@Model.ReasoningSummary</p>
+                </div>
+            </div>
+
+            @if (Model.InputHints.Count > 0)
+            {
+                <div class="panel">
+                    <div class="panel__body">
+                        <h3>Ürün bilgisinde eksikler</h3>
+                        <p class="form-hint mt-0">Yerel kontrol; yapay zekâ değerlendirmesi değildir.</p>
+                        <ul class="reasons text-small">
+                            @foreach (var hint in Model.InputHints)
+                            {
+                                <li>@hint</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            @if (Model.PlatformSuggestions.Count > 0)
+            {
+                <div class="panel">
+                    <div class="panel__body">
+                        <h3>Önerilen mecralar</h3>
+                        <ul class="reasons text-small">
+                            @foreach (var platform in Model.PlatformSuggestions)
+                            {
+                                <li>@platform</li>
+                            }
+                        </ul>
+                        <p class="form-hint mb-0">Mecra seçimi ve izin onayı bir sonraki adımda yapılacak (henüz bu sürümde yok).</p>
+                    </div>
+                </div>
+            }
+        </aside>
+    </div>
+
+    <div class="action-bar">
+        <div class="action-bar__inner">
+            <p class="action-bar__note mb-0">
+                @if (Model.IsApproved)
+                {
+                    <text>Değişiklik yaptıysanız yeniden onaylayın; yeni bir revizyon oluşur.</text>
+                }
+                else
+                {
+                    <text>Onayladığınızda bu kriterler kampanyanın etkin filtreleri olur.</text>
+                }
+            </p>
+            <button type="submit" class="btn btn-primary" data-busy-text="Onaylanıyor…">@(Model.IsApproved ? "Değişiklikleri onayla" : "ICP'yi onayla")</button>
+            <a class="btn btn-secondary" asp-controller="Campaigns" asp-action="Icp" asp-route-id="@Model.Header.Id">Değişiklikleri sıfırla</a>
+            @if (Model.Header.StatusKey == "ResultsReady" && Url.Action("Index", "Leads", new { campaignId = Model.Header.Id }) is { } resultsUrl)
+            {
+                <a class="btn btn-quiet" href="@resultsUrl">Sonuçlara git</a>
+            }
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/tag-editor.js" defer></script>
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/css/campaigns.css" asp-append-version="true" />
+}
