@@ -51,6 +51,7 @@ Bu PR LLM, aday kaynağı veya mock iş akışı içermez. PostgreSQL provider g
 - `dotnet build LeadDiscovery.sln --configuration Release --no-restore` — başarılı, 0 warning / 0 error.
 - `dotnet test LeadDiscovery.sln --configuration Release --no-build --logger trx --results-directory TestResults` — başarılı, 14/14 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
+- İlk GitHub Actions `Validate` çalışması, mimari testin Windows path separator'ını Linux'ta normalize etmemesi nedeniyle 3 testte başarısız oldu. Test platform bağımsız hale getirildi; yeni CI sonucu bekleniyor.
 
 ## Blokajlar ve sorumlu ajan
 

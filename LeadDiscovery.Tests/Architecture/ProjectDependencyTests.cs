@@ -23,7 +23,8 @@ public sealed class ProjectDependencyTests
         var document = LoadProject(projectName);
         var actualReferences = document
             .Descendants("ProjectReference")
-            .Select(element => Path.GetFileNameWithoutExtension(element.Attribute("Include")?.Value))
+            .Select(element => element.Attribute("Include")?.Value.Replace('\\', '/'))
+            .Select(path => Path.GetFileNameWithoutExtension(path))
             .Where(name => name is not null)
             .Order(StringComparer.Ordinal)
             .ToArray();
