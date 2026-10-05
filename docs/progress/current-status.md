@@ -1,14 +1,14 @@
 # Project Status
 
 - Son güncelleme: 2026-10-05
-- Main commit: `b9d0c89`
+- Main commit: `72e73ba`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice geliştirme aşaması
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
-| Orchestrator | [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) | In progress | — | Agent 4 sözleşme yorumu ve Agent 2 `v1.md` PR'ı |
-| Backend | [#4 BACK-01](https://github.com/Kerimackgzz/OTOLEAD/issues/4) | Review changes requested | [#20](https://github.com/Kerimackgzz/OTOLEAD/pull/20) | Ortak test projesine exact `AngleSharp` 1.8.2 ve yeniden CI |
-| Frontend | [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5) | Yerelde DEMO hazır; PR açılmadı | — | BACK-01 merge; gerçek entegrasyon için API v1 |
+| Orchestrator | [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) | Needs reconciled; contract PR pending | — | Agent 2 `v1.md` PR'ı |
+| Backend | [#7 BACK-02](https://github.com/Kerimackgzz/OTOLEAD/issues/7) | BACK-01 merged; sıradaki iş hazır | [#20 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/20) | Gerçek PostgreSQL migration testi CI'da eklenmeli |
+| Frontend | [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5) | Yerelde DEMO hazır; PR açılabilir | — | Gerçek entegrasyon için API v1 |
 | AI & Integration | [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) | Repo dışında yerel mock çalışma; PR açılmadı | — | Kodun ajan worktree'sine taşınması; canlı anahtar yok |
 
 ## Birleştirilmiş işler
@@ -18,21 +18,23 @@
 - [#17 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/17): Issue/PR şablonları, CODEOWNERS, Dependabot ve .NET CI.
 - [#18 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/18): branch protection plan blokajı ve manuel CI merge kuralı.
 - [#19 COORD-02](https://github.com/Kerimackgzz/OTOLEAD/pull/19): paralel worktree atamaları ve durum kaydı.
+- [#22 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/pull/22): güncel koordinasyon durumu, auth/API kararları ve blokajlar.
+- [#20 BACK-01](https://github.com/Kerimackgzz/OTOLEAD/pull/20): .NET 10 solution, katmanlar, Identity cookie auth, Npgsql temeli ve testler. Birleşmiş `main` Validate başarılıdır.
 
 ## İnceleme bekleyen PR'ler
 
-- [#20 BACK-01](https://github.com/Kerimackgzz/OTOLEAD/pull/20): mimari, dosya sahipliği, cookie güvenliği ve 14 test incelendi. İlk CI yeşil; Agent 1 ortak Frontend test bağımlılığı düzeltmesi ve yeni `Validate` istemiştir. Henüz merge edilmedi.
+- Açık PR yok. Agent 2'nin API v1 sözleşme PR'ı ve Agent 3'ün FRONT-01 PR'ı bekleniyor.
 
 ## Kırıcı sözleşme değişiklikleri
 
 - Onay adayı: ICP onayı `proposalId` + opak `proposalVersion` + tam normalize profil gönderir; serbest `userEdits` kullanılmaz. Sürüm çakışması 409 döndürür.
 - `/api/v1` altında cookie Identity kullanılır; yetkisiz/yasak API çağrıları yönlendirme yerine 401/403 döndürür.
-- Agent 2 ve Agent 3 görüşleri #3'te uzlaştırıldı. Agent 4 girdi verdiğinde Agent 2 ayrı `feat/backend-contract-v1` PR'ında `docs/api-contracts/v1.md` yayımlayacaktır.
+- Agent 2/3 görüşleri ile Agent 4'ün mevcut şemaları #3'te kabul/red/ertele matrisiyle uzlaştırıldı. Agent 2 ayrı `feat/backend-contract-v1` PR'ında `docs/api-contracts/v1.md` yayımlayacaktır.
 - `08_ILK_API_SOZLESMESI.md` hâlâ v0 taslağıdır; `v1.md` main'e birleşmeden gerçek entegrasyon başlamış sayılmaz.
 
 ## Sonraki entegrasyon kontrolü
 
-- PR #20 yalnızca talep edilen paket düzeltmesi ve o committe başarılı `Validate` sonrasında manuel birleştirilecek.
+- BACK-01 birleşti. FRONT-01, shared test setup istisnasıyla exact `AngleSharp` 1.8.2 ekleyerek PR açabilir.
 - API v1 PR'ı; Agent 3/4 ihtiyaçlarının kabul/red/ertele tablosu, örnek JSON'lar ve başarılı CI olmadan birleştirilmeyecek.
 - Frontend DEMO ekranları ve repo dışındaki AI mock kodu gerçek Backend–Frontend veya Backend–AI entegrasyonu değildir.
 - Depo private kalır, GitHub Pro alınmaz. Branch protection yoktur; Agent 1 yalnızca başarılı `Validate` bulunan PR'ları manuel birleştirir.

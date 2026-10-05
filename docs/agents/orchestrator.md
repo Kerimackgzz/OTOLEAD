@@ -3,8 +3,8 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-05
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#4 BACK-01 incelemesi](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `coord/orchestration-status-20261005` / [#22](https://github.com/Kerimackgzz/OTOLEAD/pull/22)
-- Son okunan main commit: `b9d0c89`
+- Branch / PR: `coord/post-back01-status` / hazırlanıyor
+- Son okunan main commit: `72e73ba`
 
 ## Tamamlanan işler
 
@@ -12,10 +12,12 @@
 - PR #20 mimari, dosya sahipliği, güvenlik ve test açısından incelendi.
 - Cookie tabanlı Identity ve `/api/v1` için yönlendirmesiz 401/403 davranışı kod ve testlerde doğrulandı.
 - PR #20 yerelde restore/build/test/format ve NuGet güvenlik taramasından geçirildi; 14/14 test geçti.
-- Agent 3'ün ortak test projesi ihtiyacı nedeniyle exact `AngleSharp` 1.8.2 düzeltmesi istendi. Düzeltme ve yeni CI gelmeden merge yapılmadı.
+- BACK-01 kapsamı yeniden değerlendirildi: Frontend'e özgü `AngleSharp` bağımlılığı #5'e shared test setup istisnasıyla devredildi; #4 kabul kriterlerini sağlayan PR #20 birleştirildi.
+- Birleşmiş `main` üzerinde restore/format/build/test içeren `Validate` çalışması `37326175510` başarılı oldu.
 - Issue #3'te Agent 2/3 görüşleri ara kararla uzlaştırıldı; ICP onayında `proposalId` + opak `proposalVersion` + tam normalize profil kabul edildi.
 - Giriş/kayıt/access-denied akışı için [#21 AUTH-01](https://github.com/Kerimackgzz/OTOLEAD/issues/21) açıldı.
-- Agent 4'e candidate/evidence/null değer/provenance/hata eşleme başlıklarında #3 girdisi çağrısı yapıldı.
+- Agent 4'ün mevcut candidate/analysis şemaları okunarak candidate, evidence, null değer, provenance ve hata eşleme ihtiyaçları uzlaştırıldı.
+- Issue #3'e nihai kabul/red/ertele matrisi ve Agent 2 için `v1.md` yazım talimatı eklendi.
 
 ## Değişen dosyalar
 
@@ -52,20 +54,18 @@
 - PR #20: `dotnet test -c Release --no-build` başarılı, 14/14.
 - PR #20: `dotnet format --verify-no-changes` başarılı.
 - PR #20: NuGet vulnerable package taramasında bulgu yok.
-- PR #20 mevcut `Validate` başarılıdır; ancak istenen paket düzeltmesinden sonraki yeni commit/CI henüz yoktur.
+- PR #20 `Validate` başarılıdır ve merge edilmiştir. Birleşmiş main çalışması `37326175510` da başarılıdır.
 
 ## Blokajlar ve sorumlu ajan
 
-- BACK-01 merge: Agent 2 exact `AngleSharp` 1.8.2 ekleyip yeni `Validate` sonucunu yeşile getirmeli.
-- COORD-03: Agent 4 #3'e sözleşme girdisi vermeli; ardından Agent 2 ayrı `feat/backend-contract-v1` PR'ı açmalı.
+- COORD-03: Agent 2 ayrı `feat/backend-contract-v1` PR'ı açmalı; Agent 1 sözleşme ve CI incelemesi yapmalı.
 - AI-01: Agent 4 yerel dosyaları atanmış worktree'ye taşıyıp PR açmalı.
 - Yerel PostgreSQL/Docker yokluğu gerçek migration apply testini engelliyor; bu test CI servisinde #7 kapsamında yapılmalı.
 
 ## Sıradaki bağımsız görev
 
-- PR #20'nin düzeltmesini ve yeni CI'ını doğrulayıp uygun ise merge etmek.
-- Agent 4 girdisini nihai kabul/red/ertele matrisiyle uzlaştırıp Agent 2'nin `v1.md` PR'ını incelemek.
-- Merge sonuçlarından sonra bu rapordaki commit/PR durumunu güncellemek.
+- Agent 2'nin `v1.md` PR'ını kabul/red/ertele matrisi ve örnek JSON kapsamına göre incelemek.
+- Agent 3'ün güncel main tabanlı FRONT-01 PR'ını ve exact `AngleSharp` 1.8.2 değişikliğini incelemek.
 
 ## Diğer ajanlara bildirimler
 
