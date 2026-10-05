@@ -3,7 +3,7 @@
 - Agent: Agent 2 — Backend / Data Owner
 - Tarih: 2026-10-05
 - Issue: [#4 BACK-01 — Solution / EF temel kurulum](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `feat/backend-foundation` / PR henüz açılmadı
+- Branch / PR: `feat/backend-foundation` / [PR #20](https://github.com/Kerimackgzz/OTOLEAD/pull/20)
 - Son okunan main commit: `b9d0c8965ebd0be99212301778260375f1c2273d`
 
 ## Tamamlanan işler
@@ -51,12 +51,13 @@ Bu PR LLM, aday kaynağı veya mock iş akışı içermez. PostgreSQL provider g
 - `dotnet build LeadDiscovery.sln --configuration Release --no-restore` — başarılı, 0 warning / 0 error.
 - `dotnet test LeadDiscovery.sln --configuration Release --no-build --logger trx --results-directory TestResults` — başarılı, 14/14 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
-- İlk GitHub Actions `Validate` çalışması, mimari testin Windows path separator'ını Linux'ta normalize etmemesi nedeniyle 3 testte başarısız oldu. Test platform bağımsız hale getirildi; yeni CI sonucu bekleniyor.
+- İlk GitHub Actions `Validate` çalışması, mimari testin Windows path separator'ını Linux'ta normalize etmemesi nedeniyle 3 testte başarısız oldu. Test platform bağımsız hale getirildi.
+- Düzeltilmiş GitHub Actions [`Validate` çalışması](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37316790542/job/111785427862) — başarılı, 14/14 test.
 
 ## Blokajlar ve sorumlu ajan
 
 - Yerel PostgreSQL/Docker bulunmadığı için gerçek bağlantı ve migration apply testi yerelde yapılmadı. GitHub Actions PostgreSQL servisi CI doğrulamasını sağlayacak.
-- PR `Validate` sonucu henüz yok; başarı görülmeden iş tamamlandı sayılmayacak. Sorumlu: Agent 2 takip, Agent 1 merge.
+- PR #20 `Validate` kontrolü başarılı. Merge incelemesi ve ortak durum güncellemesi Agent 1 sorumluluğunda.
 - API v1 sözleşmesi Agent 3/4 yorumları ve Agent 1 onayı bekliyor; bu PR sözleşmeyi nihai ilan etmiyor.
 
 ## Sıradaki bağımsız görev
