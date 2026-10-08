@@ -1,0 +1,14 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Bir sorun oluştu";
+}
+<div class="panel">
+    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+        "Bir sorun oluştu",
+        "İsteğiniz tamamlanamadı. Sayfayı yenileyebilir veya kampanya listesine dönebilirsiniz.",
+        StateKind.Error,
+        "Kampanyalara dön",
+        Url.Action("Index", "Campaigns"),
+        Model.ShowRequestId ? $"Başvuru kodu: {Model.RequestId}" : null,
+        1))" />
+</div>

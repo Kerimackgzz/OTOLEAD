@@ -1,0 +1,47 @@
+@* Boş ve hata durumları için ortak bileşen. *@
+@model StateMessageViewModel
+@{
+    var icon = Model.Kind switch
+    {
+        StateKind.Error => "alert-circle",
+        StateKind.Info => "info",
+        _ => "inbox"
+    };
+}
+<div class="state @(Model.Kind == StateKind.Error ? "state--error" : null)" role="@(Model.Kind == StateKind.Error ? "alert" : "status")">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="@(Model.Kind == StateKind.Error ? "text-danger-ink" : "text-muted-ink")">
+        @switch (icon)
+        {
+            case "alert-circle":
+                <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                break;
+            case "info":
+                <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+                break;
+            default:
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+                break;
+        }
+    </svg>
+    @switch (Model.HeadingLevel)
+    {
+        case 1:
+            <h1 class="state__title">@Model.Title</h1>
+            break;
+        case 3:
+            <h3 class="state__title">@Model.Title</h3>
+            break;
+        default:
+            <h2 class="state__title">@Model.Title</h2>
+            break;
+    }
+    <p class="state__body">@Model.Body</p>
+    @if (!string.IsNullOrEmpty(Model.Detail))
+    {
+        <p class="state__detail">@Model.Detail</p>
+    }
+    @if (!string.IsNullOrEmpty(Model.ActionText) && !string.IsNullOrEmpty(Model.ActionHref))
+    {
+        <a class="btn btn-secondary state__action" href="@Model.ActionHref">@Model.ActionText</a>
+    }
+</div>

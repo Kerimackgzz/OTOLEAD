@@ -1,0 +1,91 @@
+@inject LeadDiscovery.Web.ViewModels.Common.IDemoMode DemoMode
+@{
+    var pageTitle = ViewData["Title"] as string;
+    var nav = ViewData["Nav"] as string;
+    // Gezinme bağlantıları yalnızca ilgili rota gerçekten varsa üretilir (Url.Action yoksa null döner).
+    var campaignsUrl = Url.Action("Index", "Campaigns");
+    var newCampaignUrl = Url.Action("New", "Campaigns");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@(string.IsNullOrEmpty(pageTitle) ? "LeadDiscovery" : $"{pageTitle} · LeadDiscovery")</title>
+    <script src="~/js/theme.js"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+
+    <header class="app-header">
+        <div class="app-header__bar">
+            <a class="brand" href="~/" aria-label="LeadDiscovery ana sayfa">Lead<span class="brand__accent">Discovery</span></a>
+
+            <button type="button" class="btn btn-secondary btn-sm app-header__menu-button" data-toggle="site-menu">Menü</button>
+
+            <div class="app-header__panel" id="site-menu">
+                <nav aria-label="Ana gezinme">
+                    <ul class="app-nav">
+                        @if (campaignsUrl is not null)
+                        {
+                            <li><a href="@campaignsUrl" aria-current="@(nav == "campaigns" ? "page" : null)">Kampanyalar</a></li>
+                        }
+                        @if (newCampaignUrl is not null)
+                        {
+                            <li><a href="@newCampaignUrl" aria-current="@(nav == "new" ? "page" : null)">Yeni kampanya</a></li>
+                        }
+                    </ul>
+                </nav>
+
+                <fieldset class="theme-switch js-only ms-md-auto">
+                    <legend class="visually-hidden">Tema</legend>
+                    <div class="theme-switch__group">
+                        <input type="radio" name="theme" id="theme-system" value="system" checked /><label for="theme-system">Sistem</label>
+                        <input type="radio" name="theme" id="theme-light" value="light" /><label for="theme-light">Açık</label>
+                        <input type="radio" name="theme" id="theme-dark" value="dark" /><label for="theme-dark">Koyu</label>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+    </header>
+
+    @if (DemoMode.IsDemo)
+    {
+        <section class="demo-banner" aria-label="Demo uyarısı">
+            <div class="demo-banner__inner">
+                <partial name="_Icon" model="@("flask")" />
+                <p class="mb-0">
+                    <strong>DEMO VERİSİ.</strong>
+                    Kampanyalar, adaylar, skorlar ve ICP önerileri örnektir; gerçek bir kaynaktan aday bulunmamış,
+                    backend ve yapay zekâ servislerine bağlanılmamıştır. Yaptığınız değişiklikler yalnızca uygulama
+                    yeniden başlayana kadar saklanır.
+                </p>
+            </div>
+        </section>
+    }
+
+    <main id="main" tabindex="-1" class="page @(ViewData["PageClass"])">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="notice notice-ok mb-4" role="status">
+                <partial name="_Icon" model="@("check-circle")" />
+                <div>@success</div>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+        LeadDiscovery arayüzü · @(DemoMode.IsDemo ? "DEMO sürümü: veriler örnektir" : "Canlı veri")
+    </footer>
+
+    <script src="~/js/app.js" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
