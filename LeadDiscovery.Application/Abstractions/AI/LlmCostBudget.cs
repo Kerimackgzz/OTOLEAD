@@ -1,4 +1,4 @@
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 /// <summary>
 /// Bir araştırma işi veya kampanya için paylaşılan, iş parçacığı güvenli USD maliyet sınırı. Sınıra ulaşıldıktan

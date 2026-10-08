@@ -1,6 +1,6 @@
-using LeadDiscovery.Infrastructure.Integrations;
+using LeadDiscovery.Application.Abstractions.AI.Sources;
 
-namespace LeadDiscovery.Infrastructure.AI.Icp;
+namespace LeadDiscovery.Application.Abstractions.AI.Icp;
 
 // NOT (Agent 4): Bu tipler AI katmanına özgü GİRDİ/ÇIKTI modelleridir. Ortak DTO/Entity sahibi Agent 2'dir
 // (docs/api-contracts/v1.md). Alan adları v1 ürün ve ICP profili ile bilerek aynıdır; eşleme INTEG-01'de yapılır.

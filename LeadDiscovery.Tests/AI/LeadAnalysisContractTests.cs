@@ -1,3 +1,6 @@
+using LeadDiscovery.Application.Abstractions.AI.Sources;
+using LeadDiscovery.Application.Abstractions.AI.Analysis;
+using LeadDiscovery.Application.Abstractions.AI;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LeadDiscovery.Infrastructure.AI;
@@ -5,7 +8,6 @@ using LeadDiscovery.Infrastructure.AI.Analysis;
 using LeadDiscovery.Infrastructure.AI.Mock;
 using LeadDiscovery.Infrastructure.AI.Prompts;
 using LeadDiscovery.Infrastructure.AI.Validation;
-using LeadDiscovery.Infrastructure.Integrations;
 
 namespace LeadDiscovery.Tests.AI;
 
@@ -348,7 +350,7 @@ public sealed class LeadAnalysisContractTests
     [Fact]
     public async Task StructuredClientRepairsADanglingReferenceThroughTheSemanticValidator()
     {
-        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now));
+        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).CaptureRequests();
         provider.EnqueueContent(Strong(node => Metric(node, "product_fit")["evidenceIds"] = new JsonArray("ev-99")));
         provider.EnqueueContent(Strong());
 
@@ -363,7 +365,7 @@ public sealed class LeadAnalysisContractTests
     [Fact]
     public async Task StructuredClientNeverReturnsAnAnalysisWithBrokenReferences()
     {
-        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now));
+        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).CaptureRequests();
         var broken = Strong(node => Metric(node, "product_fit")["evidenceIds"] = new JsonArray("ev-99"));
         provider.EnqueueContent(broken);
         provider.EnqueueContent(broken);

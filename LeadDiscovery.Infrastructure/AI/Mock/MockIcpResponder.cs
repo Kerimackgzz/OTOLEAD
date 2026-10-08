@@ -1,3 +1,5 @@
+using LeadDiscovery.Application.Abstractions.AI.Icp;
+using LeadDiscovery.Application.Abstractions.AI;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LeadDiscovery.Infrastructure.AI.Icp;

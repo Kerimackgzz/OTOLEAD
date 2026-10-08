@@ -1,6 +1,6 @@
-using LeadDiscovery.Infrastructure.Integrations;
+using LeadDiscovery.Application.Abstractions.AI.Sources;
 
-namespace LeadDiscovery.Infrastructure.AI.Analysis;
+namespace LeadDiscovery.Application.Abstractions.AI.Analysis;
 
 // NOT (Agent 4): Aday analizinin SAĞLAYICI ÇIKTI sözleşmesi (docs/api-contracts/v1.md §8). Analizi yapan servis ve
 // prompt henüz yoktur; bu dosyalar yalnızca çıktının biçimini, doğrulanmasını ve izlenebilirliğini sabitler.

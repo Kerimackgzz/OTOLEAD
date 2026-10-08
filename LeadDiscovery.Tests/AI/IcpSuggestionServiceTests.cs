@@ -1,14 +1,16 @@
+using LeadDiscovery.Application.Abstractions.AI.Sources;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
+using LeadDiscovery.Application.Abstractions.AI;
 using System.Text.Json.Nodes;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Mock;
-using LeadDiscovery.Infrastructure.Integrations;
 
 namespace LeadDiscovery.Tests.AI;
 
 public sealed class IcpSuggestionServiceTests
 {
-    private static MockLlmProvider NewMock() => new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).UseIcpResponder();
+    private static MockLlmProvider NewMock() => new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).UseIcpResponder().CaptureRequests();
 
     private static string B2cJson(Action<JsonObject>? change = null) =>
         TestSupport.Mutate(TestSupport.ReadEmbedded("icp-proposal.b2c.sample.json"), node => change?.Invoke(node));

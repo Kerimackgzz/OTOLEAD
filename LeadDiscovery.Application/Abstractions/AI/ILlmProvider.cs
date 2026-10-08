@@ -1,4 +1,4 @@
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 /// <summary>
 /// Değiştirilebilir LLM sağlayıcı sözleşmesi. Hiçbir çağıran belirli bir modele/SDK'ya özgü özelliğe bağımlı

@@ -1,15 +1,8 @@
+using LeadDiscovery.Application.Abstractions.AI.Icp;
+using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Infrastructure.AI.Validation;
-using LeadDiscovery.Infrastructure.Integrations;
 
 namespace LeadDiscovery.Infrastructure.AI.Icp;
-
-/// <summary>Modelin şemaya uyan ama dayanaksız çıktısına uygulanan deterministik düzeltmelerin sabit kodları.</summary>
-public static class IcpAdjustments
-{
-    public const string B2cCompanyFieldsCleared = "b2c_company_fields_cleared";
-
-    public const string UnsupportedCountriesCleared = "unsupported_countries_cleared";
-}
 
 /// <summary>
 /// ICP taslağı için şemanın ifade edemediği kurallar. İki türlü davranır:

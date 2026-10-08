@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Prompts;
 

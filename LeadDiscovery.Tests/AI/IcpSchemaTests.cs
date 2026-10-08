@@ -1,9 +1,10 @@
+using LeadDiscovery.Application.Abstractions.AI.Sources;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Validation;
-using LeadDiscovery.Infrastructure.Integrations;
 
 namespace LeadDiscovery.Tests.AI;
 

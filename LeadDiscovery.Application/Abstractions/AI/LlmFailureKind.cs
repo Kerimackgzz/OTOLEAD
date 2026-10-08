@@ -1,9 +1,9 @@
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 /// <summary>
-/// LLM çağrısının tipli başarısızlık türleri. Her tür sabit bir <see cref="LlmFailureKindExtensions.ToCode"/> kodu,
-/// sabit bir kullanıcıya gösterilebilir ileti ve yeniden denenebilirlik bilgisine sahiptir; ham sağlayıcı
-/// metni bu modelin hiçbir yerinde taşınmaz.
+/// LLM çağrısının tipli başarısızlık türleri. Her tür sabit bir iç tanı kodu (<see cref="LlmFailureKindExtensions.ToCode"/>),
+/// sabit bir güvenli ileti ve yeniden denenebilirlik bilgisine sahiptir; ham sağlayıcı metni bu modelin hiçbir yerinde
+/// taşınmaz. Kodlar <b>API sözleşmesi değildir</b>: ResearchJob/ProblemDetails değerlerini Backend açık bir eşlemeyle üretir.
 /// </summary>
 public enum LlmFailureKind
 {
@@ -23,7 +23,7 @@ public enum LlmFailureKind
 
 public static class LlmFailureKindExtensions
 {
-    /// <summary>ResearchJob/ProblemDetails için sabit hata kodu. Değerler sürümlü sözleşmedir; değiştirilmez.</summary>
+    /// <summary>İç tanı/log kodu. Kararlıdır ama API'ye doğrudan yazılmaz; v1 hata kodlarıyla eşleme Backend'indir.</summary>
     public static string ToCode(this LlmFailureKind kind) => kind switch
     {
         LlmFailureKind.Timeout => "llm_timeout",

@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI.Prompts;
 
 namespace LeadDiscovery.Infrastructure.AI.Mock;

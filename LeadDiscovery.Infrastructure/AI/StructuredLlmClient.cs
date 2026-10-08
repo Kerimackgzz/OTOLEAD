@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI.Prompts;
 using LeadDiscovery.Infrastructure.AI.Validation;
 
@@ -88,7 +89,7 @@ public sealed class StructuredLlmClient(ILlmProvider provider)
                 return new StructuredResult<T>(value, response.Provenance, attempt, inputTokens, outputTokens, totalCost);
         }
 
-        throw new LlmInvalidResponseException(prompt.VersionId, maxAttempts, violations);
+        throw new LlmInvalidResponseException(prompt.VersionId, maxAttempts, violations.Select(violation => violation.ToSafeString()).ToList());
     }
 
     private static bool TryParseAndValidate<T>(

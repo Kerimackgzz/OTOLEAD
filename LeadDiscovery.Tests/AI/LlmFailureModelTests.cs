@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Validation;
 
@@ -35,16 +36,21 @@ public sealed class LlmFailureModelTests
     }
 
     [Fact]
-    public void MessageIsFixedAndNeverEchoesProviderText()
+    public void ExceptionCannotCarryAnInnerExceptionAndHasAFixedMessagePerKind()
     {
-        var providerText = new HttpRequestException("401 for key sk-live-SECRET and prompt 'Müşteri: Ali Veli'");
+        var constructors = typeof(LlmProviderException).GetConstructors(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
-        var exception = new LlmProviderException(LlmFailureKind.Authentication, innerException: providerText);
+        Assert.All(constructors, constructor =>
+            Assert.DoesNotContain(constructor.GetParameters(), parameter => typeof(Exception).IsAssignableFrom(parameter.ParameterType)));
+        Assert.All(Enum.GetValues<LlmFailureKind>(), kind =>
+        {
+            var first = new LlmProviderException(kind);
+            var second = new LlmProviderException(kind, TimeSpan.FromSeconds(3));
 
-        Assert.DoesNotContain("sk-live-SECRET", exception.Message);
-        Assert.DoesNotContain("Ali Veli", exception.Message);
-        Assert.Equal(new LlmProviderException(LlmFailureKind.Authentication).Message, exception.Message);
-        Assert.Same(providerText, exception.InnerException);
+            Assert.Null(first.InnerException);
+            Assert.Equal(first.Message, second.Message);
+            Assert.DoesNotContain("Inner", first.ToString(), StringComparison.Ordinal);
+        });
     }
 
     [Theory]
@@ -67,7 +73,7 @@ public sealed class LlmFailureModelTests
             new("/", "json", "Unexpected token near CUSTOMER-SECRET-VALUE")
         ];
 
-        var exception = new LlmInvalidResponseException("icp.generate@1.0.0", 2, violations);
+        var exception = new LlmInvalidResponseException("icp.generate@1.0.0", 2, violations.Select(violation => violation.ToSafeString()).ToList());
 
         Assert.Equal(LlmFailureKind.InvalidResponse, exception.Kind);
         Assert.Equal("llm_invalid_response", exception.Code);

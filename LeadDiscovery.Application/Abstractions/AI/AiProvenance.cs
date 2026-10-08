@@ -1,8 +1,9 @@
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 /// <summary>
 /// Her AI çıktısının izlenebilirlik bilgisi (API v1: provider, model, promptVersion, analysedAt, isMock).
-/// Hiçbir alan boş bırakılamaz; <see cref="AnalysedAt"/> UTC olmalıdır. Mock sağlayıcı çıktısı
+/// Değişmezdir ve doğrulanmış kurulur: hiçbir alan boş olamaz, <see cref="AnalysedAt"/> UTC olmalıdır; özellikler
+/// yalnızca get-only olduğundan <c>with</c> ifadesiyle sonradan geçersizleştirilemez. Mock sağlayıcı çıktısı
 /// <see cref="IsMock"/> = true taşımak zorundadır; gerçek çıktı olarak sunulamaz.
 /// </summary>
 public sealed record AiProvenance
@@ -19,16 +20,16 @@ public sealed record AiProvenance
         AnalysedAt = analysedAt;
     }
 
-    public string Provider { get; init; }
+    public string Provider { get; }
 
-    public string Model { get; init; }
+    public string Model { get; }
 
     /// <summary>Tam prompt kimliği, ör. <c>icp.generate@1.0.0</c>.</summary>
-    public string PromptVersion { get; init; }
+    public string PromptVersion { get; }
 
-    public bool IsMock { get; init; }
+    public bool IsMock { get; }
 
-    public DateTimeOffset AnalysedAt { get; init; }
+    public DateTimeOffset AnalysedAt { get; }
 
     private static string RequireText(string value, string parameterName) =>
         string.IsNullOrWhiteSpace(value)

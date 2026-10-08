@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 public sealed record LlmResponse
 {

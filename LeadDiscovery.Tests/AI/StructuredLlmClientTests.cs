@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Mock;
 using LeadDiscovery.Infrastructure.AI.Validation;
@@ -7,7 +8,7 @@ namespace LeadDiscovery.Tests.AI;
 public sealed class StructuredLlmClientTests
 {
     private static MockLlmProvider NewProvider(decimal costPerCall = 0m) =>
-        new(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = costPerCall };
+        new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = costPerCall }.CaptureRequests();
 
     private static Task<StructuredResult<EchoOutput>> Run(
         MockLlmProvider provider,

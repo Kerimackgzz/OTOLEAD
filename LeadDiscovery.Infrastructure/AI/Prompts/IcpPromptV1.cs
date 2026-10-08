@@ -1,7 +1,7 @@
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using LeadDiscovery.Infrastructure.AI.Icp;
 
 namespace LeadDiscovery.Infrastructure.AI.Prompts;
 

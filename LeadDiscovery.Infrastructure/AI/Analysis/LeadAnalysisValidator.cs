@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI.Analysis;
 using LeadDiscovery.Infrastructure.AI.Validation;
 
 namespace LeadDiscovery.Infrastructure.AI.Analysis;

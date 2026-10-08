@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace LeadDiscovery.Infrastructure.AI.Analysis;
+namespace LeadDiscovery.Application.Abstractions.AI.Analysis;
 
 /// <summary>
 /// API v1 <c>AnalysisCriterion</c> (docs/api-contracts/v1.md §3.2). JSON anahtarları değişmez snake_case
