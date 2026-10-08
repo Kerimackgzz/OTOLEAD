@@ -17,6 +17,7 @@
 - PR #23 sonrası main CI [37738289651](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738289651) başarılı oldu.
 - PR #24, #23 merge sonrası güncel main üzerine mekanik olarak rebase edildi. CI yeşil olsa da v0 `userEdits`/version modeli nedeniyle merge edilmedi.
 - PR #28 AI-01; dosya sahipliği, mock provenance, hata güvenliği ve testler açısından incelendi. Yerelde 106/106 test geçti; beş değişiklik talebi nedeniyle merge edilmedi.
+- PR #29 AUTH-01 Frontend görünümleri açıldı; gerçek Identity controller/service entegrasyonu olarak sayılmadı ve ayrı inceleme kuyruğuna alındı.
 
 ## Değişen dosyalar
 
@@ -60,6 +61,7 @@
 - FRONT-02 (#24): Agent 3 v1 DTO/ICP uyarlamasını yapmalı; Agent 1 yeni head ve CI'ı incelemeli.
 - FRONT-03 (#25): #24 merge sonrası güncel main üzerine alınmalı; eski CI merge kapısı değildir.
 - AI-01 (#28): Agent 4 mimari/güvenlik düzeltmelerini push etmeli; Agent 1 yeniden incelemeli.
+- AUTH-01 (#29): Frontend görünüm PR'ı ayrıca incelenmeli; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
 - BACK-02/BACK-03: Agent 2 özellik PR'larını açmalı; Controller içinde iş mantığına izin verilmeyecek.
 - Sprint 1 smoke #15: gerçek INTEG-01/02 ve gerekli feature PR'ları merge edilmeden çalıştırılamaz.
 

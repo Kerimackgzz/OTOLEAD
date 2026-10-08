@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | Orchestrator | #3 COORD-03, #5 FRONT-01 ve #6 AI-01 incelemeleri | API v1 ve FRONT-01 merge edildi; raporlar güncelleniyor | [#27 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/27), [#23 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/23) | FRONT-02 v1 uyarlaması ve açık özellik PR'ları |
 | Backend | [#7 BACK-02](https://github.com/Kerimackgzz/OTOLEAD/issues/7) | Product/Campaign çalışması yerel dalda sürüyor; PR yok | [#20 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/20) | PostgreSQL migration/CRUD CI doğrulaması ve PR |
-| Frontend | [#9 FRONT-02](https://github.com/Kerimackgzz/OTOLEAD/issues/9), [#10 FRONT-03](https://github.com/Kerimackgzz/OTOLEAD/issues/10) | FRONT-01 merged; sonraki iki PR yalnızca DEMO ve sırada | [#24 open](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25 open](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | #24'ün v1 DTO/ICP şekline uyarlanması; sıralı merge |
+| Frontend | #9 FRONT-02, #10 FRONT-03, #21 AUTH-01 | FRONT-01 merged; DEMO zinciri ve auth görünümleri ayrı PR'larda | [#24](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25](https://github.com/Kerimackgzz/OTOLEAD/pull/25), [#29](https://github.com/Kerimackgzz/OTOLEAD/pull/29) | #24'ün v1 uyarlaması; #29 için Backend controller/servis bağımlılığı |
 | AI & Integration | [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) | Mock altyapı PR'ı incelemede; değişiklik istendi | [#28 open](https://github.com/Kerimackgzz/OTOLEAD/pull/28) | Application abstraction sınırı, hata sızıntısı, request retention ve provenance düzeltmeleri |
 
 ## Birleştirilmiş işler
@@ -26,6 +26,7 @@
 - [#24 FRONT-02](https://github.com/Kerimackgzz/OTOLEAD/pull/24): güncel main üzerine alındı ve CI yeşil; ancak v0 `userEdits`/sayısal version modeli v1'e uyarlanmadığı için merge bloklu.
 - [#25 FRONT-03](https://github.com/Kerimackgzz/OTOLEAD/pull/25): #24'ün eski yığılmış devamı; #24 merge edildikten sonra güncel main üzerine alınacak ve yeniden CI çalışacak.
 - [#28 AI-01](https://github.com/Kerimackgzz/OTOLEAD/pull/28): ilk CI yeşil, fakat Agent 1 mimari/güvenlik değişiklikleri istedi; yeni commit ve yeni CI bekleniyor.
+- [#29 AUTH-01 Views](https://github.com/Kerimackgzz/OTOLEAD/pull/29): Frontend görünüm teslimatı; gerçek Identity controller/servis entegrasyonu değildir ve ayrıca incelenecek.
 - BACK-02/BACK-03 için açık PR yoktur.
 
 ## Sözleşme durumu

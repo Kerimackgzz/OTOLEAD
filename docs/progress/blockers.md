@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | FRONT-02 merge | #24'te v1 DTO uyumu: opak `proposalVersion`, tam 11 dizili profile, `userEdits` yok | Agent 3 | Mevcut bellek içi ekran DEMO olarak kalır | AUTH-01 görünüm çalışması |
 | FRONT-03 merge | #24 merge sonrası #25'in güncel main üzerine alınması ve yeni CI | Agent 3 + Agent 1 | Eski dal yalnızca inceleme referansıdır | Statik kod incelemesi |
+| AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
 | AI-01 merge | #28'de Application abstraction sınırı, sızdırmaz exception, varsayılan request retention yok ve provider provenance kontrolü | Agent 4 | Mock AI entegre sayılmaz | AI-02/03 tasarımı |
 | BACK-02 | Product/Campaign CRUD PR'ı, ownership testleri ve PostgreSQL migration doğrulaması | Agent 2 | Backend foundation ve sözleşme hazır | Birim testleri |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
