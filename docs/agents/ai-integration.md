@@ -4,7 +4,7 @@
 - Tarih: 2026-10-08
 - Issue: [#6 AI-01 — LLM arayüzü, mock provider ve hata modeli](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
 - Branch / PR: `feat/ai-provider-foundation` / [PR #28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) (AI-01). AI-02 (`feat/ai-icp-schema`, PR #32) bu PR'ın üzerine yığılmıştır; AI-03 (`feat/ai-mock-source`) **henüz repoda değildir**.
-- Son okunan main commit: `33c3f35` (#30). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
+- Son okunan main commit: `07fe1a5` (#33). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
@@ -92,7 +92,7 @@ Yerelde (Windows, .NET SDK 10.0.301), inceleme düzeltmelerinden sonra:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **117/117 başarılı** (main tabanı 14 + AI-01 için 103 yeni test; ilk sürümde 106 idi).
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **281/281 başarılı** (güncel `main` tabanı 178 + AI-01 için 103 yeni test; ilk sürümde 106 idi). Güncel `origin/main` (`07fe1a5`) bu branch'e birleştirildi, çakışma yok.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
 GitHub Actions `Validate`: ilk commit `2bc6c2f` için yeşildi ([run 37738368963](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738368963)); düzeltme commitinde yeniden çalışır ve sonucu PR üzerinde izlenir.
