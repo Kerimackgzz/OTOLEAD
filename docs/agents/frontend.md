@@ -131,4 +131,3 @@ Test kapsamı (xUnit): token kontrastı (WCAG, iki tema) ve koyu tema eşliği; 
 ## Ek B — Sayfa ve rota haritası
 
 `/campaigns` (liste) → `/campaigns/new` (form) → `/campaigns/{id}/icp` (inceleme/onay) → `/campaigns/{id}/leads` (üç panel). Yan rotalar: `/campaigns/{id}/edit`, `/campaigns/{id}/leads/{leadId}/detail` (parça), `/error`, `/error/{code}`. Bu PR'ın görünümleri: kabuk + hata sayfaları.
-
