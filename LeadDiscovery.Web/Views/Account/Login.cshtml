@@ -1,0 +1,54 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş yap";
+    var registerUrl = Url.Action("Register", "Account", new { returnUrl = Model.ReturnUrl });
+}
+
+<div class="auth-card">
+    <div class="page-header">
+        <div>
+            <h1>Giriş yap</h1>
+            <p class="page-header__lead">Kampanyalarınıza ve aday listelerinize erişmek için hesabınızla giriş yapın.</p>
+        </div>
+    </div>
+
+    <form asp-controller="Account" asp-action="Login" method="post" data-busy-form>
+        <div asp-validation-summary="All" role="alert"><strong>Giriş yapılamadı:</strong></div>
+
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <div class="field">
+            <label asp-for="Email" class="form-label">E-posta</label>
+            <input asp-for="Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="Email-error" />
+            <span asp-validation-for="Email" id="Email-error" class="field-validation-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Password" class="form-label">Parola</label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" aria-describedby="Password-error" />
+            <span asp-validation-for="Password" id="Password-error" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-check">
+            <input asp-for="RememberMe" type="checkbox" class="form-check-input" />
+            <label asp-for="RememberMe" class="form-check-label">Bu cihazda oturumumu açık tut</label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" data-busy-text="Giriş yapılıyor…">Giriş yap</button>
+        </div>
+    </form>
+
+    @if (registerUrl is not null)
+    {
+        <p class="auth-card__alt">Hesabınız yok mu? <a href="@registerUrl">Kayıt olun</a></p>
+    }
+</div>
+
+@section Head {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

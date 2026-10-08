@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Erişim yok";
+}
+
+<div class="panel">
+    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+        "Bu sayfaya erişiminiz yok",
+        "Hesabınızın bu içeriği görüntüleme izni yok. Başka bir hesapla devam etmek için önce çıkış yapıp o hesapla giriş yapın.",
+        StateKind.Info,
+        "Kampanyalara dön",
+        Url.Action("Index", "Campaigns"),
+        null,
+        1))" />
+</div>
