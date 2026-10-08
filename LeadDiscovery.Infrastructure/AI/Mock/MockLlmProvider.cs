@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using LeadDiscovery.Application.Abstractions.AI;
 
 namespace LeadDiscovery.Infrastructure.AI.Mock;
 
@@ -19,7 +20,9 @@ public sealed class MockLlmProvider(TimeProvider? time = null) : ILlmProvider
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly ConcurrentQueue<Func<CancellationToken, Task<string>>> _script = new();
     private readonly ConcurrentDictionary<string, Func<LlmRequest, string>> _handlers = new();
-    private readonly ConcurrentQueue<LlmRequest> _requests = new();
+    private readonly Lock _captureGate = new();
+    private readonly Queue<LlmRequest> _captured = new();
+    private int _captureLimit;
 
     public string ProviderName => ProviderId;
 
@@ -28,8 +31,29 @@ public sealed class MockLlmProvider(TimeProvider? time = null) : ILlmProvider
     /// <summary>Bütçe ve maliyet testleri için her çağrıya yazılan sahte maliyet (USD).</summary>
     public decimal SimulatedCostPerCallUsd { get; set; }
 
-    /// <summary>Test gözlemi için alınan istekler. Üretimde kullanılmaz; kullanıcı verisi içerebilir.</summary>
-    public IReadOnlyCollection<LlmRequest> Requests => _requests;
+    /// <summary>
+    /// Test gözlemi için son istekler. <b>Varsayılan olarak boştur</b>: <see cref="CaptureRequests"/> çağrılmadıkça
+    /// hiçbir prompt veya değişken (kullanıcı verisi içerebilir) tutulmaz. Açıkken en fazla sınır kadar son istek
+    /// saklanır; yeni istek gelince en eskisi atılır. Kopya döndürür.
+    /// </summary>
+    public IReadOnlyCollection<LlmRequest> Requests
+    {
+        get
+        {
+            lock (_captureGate)
+                return _captured.ToArray();
+        }
+    }
+
+    /// <summary>Test için istek gözlemini açar (üretimde çağrılmaz). <paramref name="maxItems"/> bellekteki üst sınırdır.</summary>
+    public MockLlmProvider CaptureRequests(int maxItems = 16)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxItems, 1);
+        lock (_captureGate)
+            _captureLimit = maxItems;
+
+        return this;
+    }
 
     public void RegisterHandler(string promptId, Func<LlmRequest, string> handler) => _handlers[promptId] = handler;
 
@@ -48,7 +72,7 @@ public sealed class MockLlmProvider(TimeProvider? time = null) : ILlmProvider
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        _requests.Enqueue(request);
+        Capture(request);
 
         string content;
         if (_script.TryDequeue(out var step))
@@ -72,5 +96,18 @@ public sealed class MockLlmProvider(TimeProvider? time = null) : ILlmProvider
             EstimatedCostUsd = SimulatedCostPerCallUsd,
             FinishReason = "stop"
         };
+    }
+
+    private void Capture(LlmRequest request)
+    {
+        lock (_captureGate)
+        {
+            if (_captureLimit == 0)
+                return;
+
+            _captured.Enqueue(request);
+            while (_captured.Count > _captureLimit)
+                _captured.Dequeue();
+        }
     }
 }

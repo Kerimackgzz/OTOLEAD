@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI;
 
 namespace LeadDiscovery.Tests.AI;
@@ -39,6 +40,15 @@ public sealed class AiProvenanceTests
         var local = new DateTimeOffset(2026, 10, 8, 12, 30, 0, TimeSpan.FromHours(3));
 
         Assert.Throws<ArgumentException>(() => new AiProvenance("p", "m", "x@1", true, local));
+    }
+
+    [Fact]
+    public void IsImmutableSoValidatedValuesCannotBeBlankedLaterWithAWithExpression()
+    {
+        var properties = typeof(AiProvenance).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+
+        Assert.Equal(5, properties.Length);
+        Assert.All(properties, property => Assert.Null(property.SetMethod));
     }
 
     [Fact]

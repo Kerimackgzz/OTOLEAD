@@ -1,4 +1,5 @@
 using System.Net.Http;
+using LeadDiscovery.Application.Abstractions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -6,9 +7,10 @@ namespace LeadDiscovery.Infrastructure.AI;
 
 /// <summary>
 /// Herhangi bir <see cref="ILlmProvider"/> etrafında zaman aşımı, yeniden deneme (üstel geri çekilme), iptal ve
-/// maliyet sınırı uygulayan dekoratör. Bu katmandan yalnızca <see cref="LlmProviderException"/> (sabit kod ve ileti)
-/// veya çağıranın iptali olan <see cref="OperationCanceledException"/> çıkar; adaptörün ham istisnası asla sızmaz.
-/// Ayrıca her yanıtın izlenebilirlik bilgisini (provider/model/promptVersion/analysedAt/isMock) denetler.
+/// maliyet sınırı uygulayan dekoratör. Bu katmandan yalnızca <see cref="LlmProviderException"/> (sabit kod ve ileti,
+/// iç istisna YOK) veya çağıranın iptali olan <see cref="OperationCanceledException"/> çıkar; adaptörün ham istisnası
+/// asla sınırı geçmez, <c>ToString()</c> ile loglansa bile sızmaz. Ayrıca her yanıtın izlenebilirlik bilgisini
+/// (provider adı, model, promptVersion, analysedAt, isMock) sağlayıcının kimliğiyle ve isteğiyle karşılaştırır.
 /// </summary>
 public sealed partial class ResilientLlmProvider : ILlmProvider
 {
@@ -80,8 +82,11 @@ public sealed partial class ResilientLlmProvider : ILlmProvider
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Adaptörün ham istisnası (ileti sağlayıcı/istek içeriği taşıyabilir) yalnızca iç istisna olarak saklanır.
-            throw new LlmProviderException(Classify(ex), innerException: ex);
+            // Adaptörün ham istisnası (ileti sağlayıcı/istek içeriği taşıyabilir) sınırı GEÇMEZ: ne iç istisna ne ileti
+            // olarak taşınır. Operasyon için yalnızca istisnanın tür adı ve iç tanı kodu loglanır.
+            var kind = Classify(ex);
+            LogAdapterFailure(request.PromptId, request.PromptVersion, _inner.ProviderName, ex.GetType().Name, kind.ToCode());
+            throw new LlmProviderException(kind);
         }
 
         EnsureTrustworthyProvenance(request, response);
@@ -95,6 +100,7 @@ public sealed partial class ResilientLlmProvider : ILlmProvider
 
         if (provenance is null
             || provenance.IsMock != _inner.IsMock
+            || !string.Equals(provenance.Provider, _inner.ProviderName, StringComparison.Ordinal)
             || !string.Equals(provenance.PromptVersion, expectedPromptVersion, StringComparison.Ordinal))
         {
             LogProvenanceRejected(request.PromptId, request.PromptVersion, _inner.ProviderName);
@@ -123,4 +129,8 @@ public sealed partial class ResilientLlmProvider : ILlmProvider
     [LoggerMessage(EventId = 2, Level = LogLevel.Error,
         Message = "LLM yanıtının izlenebilirlik bilgisi geçersiz, yanıt reddedildi (prompt={PromptId}@{PromptVersion}, sağlayıcı={Provider}).")]
     private partial void LogProvenanceRejected(string promptId, string promptVersion, string provider);
+
+    [LoggerMessage(EventId = 3, Level = LogLevel.Warning,
+        Message = "LLM adaptörü istisna fırlattı (prompt={PromptId}@{PromptVersion}, sağlayıcı={Provider}, istisnaTürü={ExceptionType}, kod={Code}).")]
+    private partial void LogAdapterFailure(string promptId, string promptVersion, string provider, string exceptionType, string code);
 }

@@ -1,6 +1,4 @@
-using LeadDiscovery.Infrastructure.AI.Validation;
-
-namespace LeadDiscovery.Infrastructure.AI;
+namespace LeadDiscovery.Application.Abstractions.AI;
 
 /// <summary>
 /// Yanıt alındı ama JSON değil ya da şemaya/anlamsal kurallara uymuyor (onarım denemeleri de tükendi).
@@ -8,16 +6,16 @@ namespace LeadDiscovery.Infrastructure.AI;
 /// </summary>
 public sealed class LlmInvalidResponseException : LlmProviderException
 {
-    public LlmInvalidResponseException(string promptVersion, int attempts, IReadOnlyList<SchemaViolation> violations)
+    /// <param name="validationErrors">Yalnızca <c>"/konum: kural"</c> biçiminde güvenli dizgeler; değer veya model metni içermemelidir.</param>
+    public LlmInvalidResponseException(string promptVersion, int attempts, IReadOnlyList<string> validationErrors)
         : base(
             LlmFailureKind.InvalidResponse,
             $"LLM yanıtı '{promptVersion}' için {attempts} denemede geçerli JSON/şema üretmedi.",
-            null,
             null)
     {
         PromptVersion = promptVersion;
         Attempts = attempts;
-        ValidationErrors = violations.Select(violation => violation.ToSafeString()).ToList();
+        ValidationErrors = validationErrors.ToList();
     }
 
     public string PromptVersion { get; }

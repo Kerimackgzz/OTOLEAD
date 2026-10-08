@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Mock;
 
@@ -21,7 +22,7 @@ public sealed class ResilientLlmProviderTests
         return (provider, delays);
     }
 
-    private static MockLlmProvider NewMock() => new(new FixedTimeProvider(TestSupport.Now));
+    private static MockLlmProvider NewMock() => new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).CaptureRequests();
 
     [Fact]
     public async Task RetriesTransientFailureWithExponentialBackoffThenSucceeds()
@@ -178,7 +179,7 @@ public sealed class ResilientLlmProviderTests
     [Fact]
     public async Task BudgetStopsCallsOnceLimitIsReached()
     {
-        var mock = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = 0.6m };
+        var mock = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = 0.6m }.CaptureRequests();
         mock.RegisterHandler("test.prompt", _ => "{}");
         var (provider, _) = Build(mock);
         var budget = new LlmCostBudget(1.0m);
@@ -241,10 +242,21 @@ public sealed class ResilientLlmProviderTests
         var exception = await Assert.ThrowsAsync<LlmProviderException>(() => provider.CompleteAsync(TestSupport.Request()));
 
         Assert.Equal(LlmFailureKind.ProviderError, exception.Kind);
-        Assert.DoesNotContain("sk-live-SECRET", exception.Message);
-        Assert.IsType<InvalidOperationException>(exception.InnerException);
+        AssertNoRawProviderTextCrossesTheBoundary(exception);
         Assert.Equal(1, inner.Calls);
         Assert.Empty(delays);
+    }
+
+    [Fact]
+    public async Task NoRawProviderTextSurvivesInMessageToStringOrInnerException()
+    {
+        var inner = new StubProvider(isMock: false, (_, _) => throw new HttpRequestException("401 for key sk-live-SECRET, prompt 'Müşteri: Ali Veli'"));
+        var (provider, _) = Build(inner, new LlmResilienceOptions { MaxAttempts = 1 });
+
+        var exception = await Assert.ThrowsAsync<LlmProviderException>(() => provider.CompleteAsync(TestSupport.Request()));
+
+        AssertNoRawProviderTextCrossesTheBoundary(exception);
+        Assert.DoesNotContain("Ali Veli", exception.ToString());
     }
 
     [Fact]
@@ -256,7 +268,7 @@ public sealed class ResilientLlmProviderTests
         var exception = await Assert.ThrowsAsync<LlmProviderException>(() => provider.CompleteAsync(TestSupport.Request()));
 
         Assert.Equal(LlmFailureKind.Transient, exception.Kind);
-        Assert.DoesNotContain("sk-live-SECRET", exception.Message);
+        AssertNoRawProviderTextCrossesTheBoundary(exception);
         Assert.Equal(2, inner.Calls);
         Assert.Single(delays);
     }
@@ -296,6 +308,18 @@ public sealed class ResilientLlmProviderTests
     }
 
     [Fact]
+    public async Task ResponseClaimingADifferentProviderIsRejected()
+    {
+        var inner = new StubProvider(isMock: false, (request, _) => Task.FromResult(Response(request, isMock: false, providerName: "some-other-provider")));
+        var (provider, _) = Build(inner);
+
+        var exception = await Assert.ThrowsAsync<LlmProviderException>(() => provider.CompleteAsync(TestSupport.Request()));
+
+        Assert.Equal(LlmFailureKind.InvalidResponse, exception.Kind);
+        Assert.Equal(1, inner.Calls);
+    }
+
+    [Fact]
     public async Task ResponseWithWrongPromptVersionIsRejected()
     {
         var inner = new StubProvider(isMock: false, (request, _) => Task.FromResult(Response(request, isMock: false, promptVersion: "other.prompt@9.9.9")));
@@ -323,6 +347,7 @@ public sealed class ResilientLlmProviderTests
 
         var logged = string.Join('\n', logger.Messages);
         Assert.Contains("llm_transient", logged);
+        Assert.Contains("HttpRequestException", logged);
         Assert.Contains("test.prompt", logged);
         Assert.DoesNotContain("SYSTEM-RULES-CONTENT", logged);
         Assert.DoesNotContain("USER-PROMPT-CONTENT", logged);
@@ -331,10 +356,17 @@ public sealed class ResilientLlmProviderTests
         Assert.DoesNotContain("sk-live-SECRET", logged);
     }
 
-    private static LlmResponse Response(LlmRequest request, bool isMock, string? promptVersion = null) => new()
+    private static void AssertNoRawProviderTextCrossesTheBoundary(LlmProviderException exception)
+    {
+        Assert.Null(exception.InnerException);
+        Assert.DoesNotContain("sk-live-SECRET", exception.Message);
+        Assert.DoesNotContain("sk-live-SECRET", exception.ToString());
+    }
+
+    private static LlmResponse Response(LlmRequest request, bool isMock, string? promptVersion = null, string providerName = "stub") => new()
     {
         Content = "{}",
-        Provenance = new AiProvenance("stub", "stub-1", promptVersion ?? $"{request.PromptId}@{request.PromptVersion}", isMock, TestSupport.Now)
+        Provenance = new AiProvenance(providerName, "stub-1", promptVersion ?? $"{request.PromptId}@{request.PromptVersion}", isMock, TestSupport.Now)
     };
 
     private sealed class StubProvider(bool isMock, Func<LlmRequest, CancellationToken, Task<LlmResponse>> behavior) : ILlmProvider

@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Mock;
 
@@ -5,7 +6,7 @@ namespace LeadDiscovery.Tests.AI;
 
 public sealed class MockLlmProviderTests
 {
-    private static MockLlmProvider NewProvider() => new(new FixedTimeProvider(TestSupport.Now));
+    private static MockLlmProvider NewProvider() => new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).CaptureRequests();
 
     [Fact]
     public async Task ResponsesAreAlwaysMarkedMockWithFullProvenance()
@@ -102,9 +103,58 @@ public sealed class MockLlmProviderTests
     }
 
     [Fact]
+    public async Task DefaultMockRetainsNoPromptOrVariableHistory()
+    {
+        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now));
+        provider.RegisterHandler("test.prompt", _ => "{}");
+        var request = TestSupport.Request() with
+        {
+            UserPrompt = "PRIVATE-USER-PROMPT",
+            Variables = new Dictionary<string, string> { ["x"] = "PRIVATE-VARIABLE" }
+        };
+
+        await provider.CompleteAsync(request);
+        await provider.CompleteAsync(request);
+
+        Assert.Empty(provider.Requests);
+    }
+
+    [Fact]
+    public async Task RequestCaptureIsOptInAndBoundedToTheLatestRequests()
+    {
+        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)).CaptureRequests(maxItems: 2);
+        provider.RegisterHandler("test.prompt", _ => "{}");
+
+        foreach (var index in Enumerable.Range(1, 5))
+            await provider.CompleteAsync(TestSupport.Request() with { UserPrompt = $"call-{index}" });
+
+        Assert.Equal(["call-4", "call-5"], provider.Requests.Select(request => request.UserPrompt));
+    }
+
+    [Fact]
+    public async Task CapturedRequestsAreASnapshotCopy()
+    {
+        var provider = NewProvider();
+        provider.RegisterHandler("test.prompt", _ => "{}");
+        await provider.CompleteAsync(TestSupport.Request());
+        var snapshot = provider.Requests;
+
+        await provider.CompleteAsync(TestSupport.Request());
+
+        Assert.Single(snapshot);
+        Assert.Equal(2, provider.Requests.Count);
+    }
+
+    [Fact]
+    public void CaptureLimitMustBePositive()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MockLlmProvider().CaptureRequests(0));
+    }
+
+    [Fact]
     public async Task SimulatedCostIsReportedOnEveryResponse()
     {
-        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = 0.25m };
+        var provider = new MockLlmProvider(new FixedTimeProvider(TestSupport.Now)) { SimulatedCostPerCallUsd = 0.25m }.CaptureRequests();
         provider.RegisterHandler("test.prompt", _ => "{}");
 
         var response = await provider.CompleteAsync(TestSupport.Request());
