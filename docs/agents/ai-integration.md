@@ -4,7 +4,7 @@
 - Tarih: 2026-10-08
 - Issue: [#6 AI-01 — LLM arayüzü, mock provider ve hata modeli](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
 - Branch / PR: `feat/ai-provider-foundation` / bu PR (AI-01). AI-02 (`feat/ai-icp-schema`) ve AI-03 (`feat/ai-mock-source`) AI-01 üzerine yığılmış ayrı PR'lar olarak gelecektir; **henüz repoda değildir**.
-- Son okunan main commit: `fcbe830` (#26)
+- Son okunan main commit: `6a31a89` (#23). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
@@ -13,7 +13,7 @@
 | AI-01 LLM arayüzü, mock provider, hata modeli | Bu PR'da | Sağlayıcıdan bağımsız `ILlmProvider`; deterministik `MockLlmProvider`; `ResilientLlmProvider` (timeout/retry/iptal/bütçe); `StructuredLlmClient` (JSON + şema doğrulama + sınırlı onarım); tipli hata modeli |
 | AI-02 ICP prompt/şema/validator + analiz çıktı sözleşmesi | **Repoda yok** | Repo dışı yerel taslak var; API v1 kararına göre yeniden düzenlenip ayrı PR'da gelecek |
 | AI-03 `ICandidateSource` + `MockCandidateSource` | **Repoda yok** | Repo dışı yerel taslak var; ayrı PR'da gelecek |
-| INTEG-01 Backend–AI entegrasyonu | **Başlamadı (bloklu)** | `docs/api-contracts/v1.md` ve Backend servisleri `main`'de yok |
+| INTEG-01 Backend–AI entegrasyonu | **Başlamadı (bloklu)** | `v1.md` `main`'de, ancak ilgili Backend servisleri (BACK-02/BACK-03: ICP/ResearchJob/Lead servisleri, Application sözleşmeleri) `main`'de yok |
 
 Repo dışındaki eski yerel çalışmadan yalnızca kaynak/test/fixture dosyaları ve yalnızca AI-01 kapsamındakiler taşındı; `bin/` ve `obj/` taşınmadı. Taşınan kod Issue #3'teki Agent 1 nihai kararına (hata modeli, provenance, güvenli hata ayrıntısı) göre yeniden yazıldı; birebir kopya değildir.
 
@@ -50,14 +50,18 @@ docs/agents/ai-integration.md
 
 ## Paylaşılan API/DTO değişiklikleri
 
-Yok. Bu PR hiçbir DTO, endpoint veya veritabanı şeması eklemez. Backend'in ProblemDetails/ResearchJob hata eşlemesi için kullanabileceği sabit kodlar `LlmFailureKind.ToCode()` değerleridir; eşleme önerisi (karar Agent 2/1'indir):
+Yok. Bu PR hiçbir DTO, endpoint veya veritabanı şeması eklemez; `docs/api-contracts/v1.md` (main, #27) ile çelişen bir şey eklemez. Backend'in `ResearchJobError` (v1 §7.2) eşlemesi için iç hata türü sabit `Code`, `IsRetryable` ve `RetryAfter` (süre; v1'de `retryAfter` zaman damgasıdır, Backend saatle çevirir) taşır. Eşleme **önerisi** (karar ve kod INTEG-01'de Agent 2/1'indir):
 
-| LLM hata kodu | ResearchJob durumu | Yeniden denenebilir |
-|---|---|---|
-| `llm_timeout`, `llm_rate_limited`, `llm_transient` | `Failed` | evet (`retryAfter` varsa) |
-| `llm_authentication`, `llm_invalid_request`, `llm_provider_error` | `Blocked` veya `Failed` (yapılandırma) | hayır |
-| `llm_budget_exceeded` | `Failed` | hayır |
-| `llm_invalid_response` | `Failed` | hayır (kullanıcı manuel ICP'ye geçebilir) |
+| `LlmFailureKind` (`Code`) | v1 `ResearchJobError.code` | ResearchJob durumu | `retryable` |
+|---|---|---|---|
+| `Timeout` (`llm_timeout`) | `Timeout` | `Failed` | evet |
+| `RateLimited` (`llm_rate_limited`) | `RateLimited` (+`retryAfter`) | `Failed` | evet |
+| `Transient` (`llm_transient`) | `TransientProviderFailure` | `Failed` | evet |
+| `InvalidResponse` (`llm_invalid_response`) | `InvalidProviderResponse` | `Failed` | hayır |
+| `Authentication` (`llm_authentication`) | `PermissionDenied` | `Blocked` | hayır |
+| `InvalidRequest`, `BudgetExceeded`, `ProviderError` | **v1'de karşılığı yok** | — | hayır |
+
+Son satır açık bir sözleşme sorusudur: bu üç tür için ya v1'e ek kod(lar) önerilmeli (v1 §15: enum değeri eklemek gözden geçirilmiş sözleşme değişikliğidir) ya da Backend bilinçli bir geçici eşleme seçmelidir. Ben bir değer uydurmadım.
 
 ## Mock / gerçek kaynak durumu
 
@@ -79,7 +83,7 @@ Yerelde (Windows, .NET SDK 10.0.301):
 - `dotnet test LeadDiscovery.sln -c Release --no-build` — **106/106 başarılı** (main tabanı 14 + AI-01 için 92 yeni test).
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
-GitHub Actions `Validate` sonucu PR'a yazılır; bu raporun yazıldığı anda henüz çalışmamıştır.
+GitHub Actions `Validate` (restore, format, build, test) PR #28'in ilk commitinde **başarılı** ([run 37738368963](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738368963)); bu rapor güncellemesinin commitinde yeniden çalışır.
 
 Yeni testlerin kapsamı: provenance zorunluluğu ve UTC, hata kodu/yeniden denenebilirlik tablosu, sabit ve sızdırmaz iletiler, mock determinizmi ve iptal, retry/backoff/`Retry-After`/zaman aşımı/iptal/bütçe, adaptör istisnasının sarılması, mock/gerçek işaret çelişkisinin reddi, log içeriği (prompt/değişken/anahtar yok), yapılandırılmış istemcinin çit ayıklaması, onarım ve onarım sınırı, anlamsal doğrulayıcı, aşırı büyük/obje olmayan yanıt, şema doğrulayıcının eşzamanlılığı ve aynı `$id` çakışmaması.
 
@@ -87,7 +91,8 @@ Yeni testlerin kapsamı: provenance zorunluluğu ve UTC, hata kodu/yeniden denen
 
 | blocked task | beklenen çıktı | sorumlu | en küçük geçici çözüm | bu sırada |
 |---|---|---|---|---|
-| INTEG-01 (#13) | `docs/api-contracts/v1.md` + BACK-03 servisleri `main`'de | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | AI-02, AI-03 |
+| INTEG-01 (#13) | BACK-02/BACK-03 servisleri ve Application sözleşmeleri `main`'de (v1.md hazır) | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | AI-02, AI-03 |
+| `ResearchJobError` eşlemesi | `InvalidRequest`/`BudgetExceeded`/`ProviderError` için v1 kodu veya geçici eşleme kararı | Agent 1 / Agent 2 | Eşleme önerisi bu raporda | — |
 | Gerçek LLM adaptörü | Sağlayıcı kararı + API anahtarı (repoya yazılmadan) | Proje sahibi | `MockLlmProvider` | — |
 | `ILlmProvider`'ın Application'a taşınması | Agent 2'nin Application sözleşme yapısı | Agent 2 / Agent 1 | Arayüz `Infrastructure/AI`'da | INTEG-01 |
 | Gerçek kaynak adaptörleri | Resmî API erişimi + hukuki (UK GDPR/kaynak koşulları) onayı | Proje sahibi / Agent 1 | Yalnızca `mock` | — |
