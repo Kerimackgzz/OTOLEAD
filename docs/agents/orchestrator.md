@@ -3,8 +3,8 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-08
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-20261008` / hazırlanıyor
-- Son okunan main commit: `6a31a89`
+- Branch / PR: `coord/status-20261008` / [#30](https://github.com/Kerimackgzz/OTOLEAD/pull/30)
+- Son okunan main commit: `aa72489`
 
 ## Tamamlanan işler
 
@@ -17,7 +17,8 @@
 - PR #23 sonrası main CI [37738289651](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738289651) başarılı oldu.
 - PR #24, #23 merge sonrası güncel main üzerine mekanik olarak rebase edildi. CI yeşil olsa da v0 `userEdits`/version modeli nedeniyle merge edilmedi.
 - PR #28 AI-01; dosya sahipliği, mock provenance, hata güvenliği ve testler açısından incelendi. Yerelde 106/106 test geçti; beş değişiklik talebi nedeniyle merge edilmedi.
-- PR #29 AUTH-01 Frontend görünümleri açıldı; gerçek Identity controller/service entegrasyonu olarak sayılmadı ve ayrı inceleme kuyruğuna alındı.
+- PR #29 AUTH-01 Frontend görünümleri güvenlik/dosya sahipliği/test açısından incelendi; yerelde 178/178 test ve son committe yeşil CI sonrası merge edildi. Gerçek Identity controller/service entegrasyonu olarak sayılmadı.
+- PR #29 sonrası main CI [37739194935](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739194935) başarılı oldu.
 
 ## Değişen dosyalar
 
@@ -55,13 +56,14 @@
 - PR #27: yerelde restore/format/build başarılı, 14/14 test, vulnerable package bulgusu yok; PR CI [37737656732](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37737656732) başarılı.
 - PR #23: yerelde restore/format/build başarılı, 138/138 test, vulnerable package bulgusu yok; PR CI [37738128117](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738128117) başarılı.
 - PR #28 ilk head: yerelde restore/format/build başarılı, 106/106 test, vulnerable package bulgusu yok; CI yeşil fakat içerik değişikliği istendi.
+- PR #29: yerelde restore/format/build başarılı, 178/178 test, vulnerable package bulgusu yok; PR CI [37738714460](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738714460) başarılı.
 
 ## Blokajlar ve sorumlu ajan
 
 - FRONT-02 (#24): Agent 3 v1 DTO/ICP uyarlamasını yapmalı; Agent 1 yeni head ve CI'ı incelemeli.
 - FRONT-03 (#25): #24 merge sonrası güncel main üzerine alınmalı; eski CI merge kapısı değildir.
 - AI-01 (#28): Agent 4 mimari/güvenlik düzeltmelerini push etmeli; Agent 1 yeniden incelemeli.
-- AUTH-01 (#29): Frontend görünüm PR'ı ayrıca incelenmeli; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
+- AUTH-01 (#21): Frontend görünümleri merge edildi; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
 - BACK-02/BACK-03: Agent 2 özellik PR'larını açmalı; Controller içinde iş mantığına izin verilmeyecek.
 - Sprint 1 smoke #15: gerçek INTEG-01/02 ve gerekli feature PR'ları merge edilmeden çalıştırılamaz.
 

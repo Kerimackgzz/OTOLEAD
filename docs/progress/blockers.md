@@ -27,3 +27,4 @@
 - BACK-01 PR #20 merge edildi ve birleşmiş main CI başarılı oldu.
 - COORD-03 PR #27 merge edildi; `docs/api-contracts/v1.md` ortak onaylı sözleşmedir.
 - FRONT-01 PR #23 merge edildi; exact AngleSharp `1.8.2`, DEMO bandı ve birleşmiş main CI doğrulandı.
+- AUTH-01 Frontend görünüm PR #29 merge edildi; çalışır Identity akışı için Backend controller/service bağımlılığı aktif kalır.
