@@ -5,7 +5,7 @@
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
 - Başlangıç main commit: `6a31a89`
-- PR: hazırlanıyor
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Validate bekleniyor
 
 ## Tamamlanan işler
 
@@ -66,13 +66,12 @@
 ## Blokajlar ve doğruluk notu
 
 - Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde çalışacaktır; CI sonucu görülmeden tamamlandı denmeyecektir.
-- PR ve GitHub Validate henüz oluşturulmadı/çalışmadı.
+- PR #31 açıldı; son commit için GitHub Validate sonucu bekleniyor.
 - BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
 
 ## Sıradaki adım
 
-- Değişiklikleri commit/push edip `Closes #7` içeren ayrı BACK-02 PR'ı açmak.
-- Validate sonucunu beklemek; hata varsa aynı dalda düzeltmek.
+- PR #31 Validate sonucunu beklemek; hata varsa aynı dalda düzeltmek.
 - Agent 1 merge incelemesinden ve main güncellemesinden sonra `feat/backend-lead-scoring` dalında yalnızca BACK-03 kapsamına geçmek.
 
 ## Diğer ajanlara bildirimler
