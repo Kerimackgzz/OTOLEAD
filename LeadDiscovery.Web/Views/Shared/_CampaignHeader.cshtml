@@ -1,0 +1,54 @@
+@* Kampanya sayfalarının ortak başlığı ve adım çubuğu. Yalnızca gerçekten var olan adımlar bağlantıdır. *@
+@model CampaignHeaderViewModel
+@{
+    // Bağlantılar yalnızca rota gerçekten varsa üretilir; yoksa adım "yakında" metni olarak kalır (hedefsiz bağlantı olmaz).
+    var campaignsUrl = Url.Action("Index", "Campaigns");
+    var steps = new (CampaignStep Step, string Text, string? Href)[]
+    {
+        (CampaignStep.ProductIcp, "Ürün ve ICP", Url.Action("Icp", "Campaigns", new { id = Model.Id })),
+        (CampaignStep.Sources, "Kaynaklar", null),
+        (CampaignStep.Research, "Araştırma", null),
+        (CampaignStep.Prefilter, "Ön filtre", null),
+        (CampaignStep.Results, "Sonuçlar", Url.Action("Index", "Leads", new { campaignId = Model.Id }))
+    };
+}
+@if (campaignsUrl is not null)
+{
+    <a class="back-link" href="@campaignsUrl">
+        <partial name="_Icon" model="@("arrow-left")" /> Tüm kampanyalar
+    </a>
+}
+
+<div class="campaign-head">
+    <h1 class="campaign-head__title">
+        @Model.Name
+        @if (Model.IsMock)
+        {
+            <partial name="_DemoBadge" />
+        }
+    </h1>
+    <div class="campaign-head__meta">
+        <span>@Model.ProductName</span>
+        <span>@Model.SalesModelLabel</span>
+        <span>Durum: @Model.StatusLabel</span>
+    </div>
+</div>
+
+<nav aria-label="Kampanya adımları">
+    <ol class="steps">
+        @foreach (var s in steps)
+        {
+            var isCurrent = s.Step == Model.Current;
+            <li class="@(isCurrent ? "is-current" : null)">
+                @if (s.Href is not null)
+                {
+                    <a href="@s.Href" aria-current="@(isCurrent ? "step" : null)">@s.Text</a>
+                }
+                else
+                {
+                    <span title="Bu adım bu sürümde henüz yok">@s.Text <span class="steps__planned-note">(yakında)</span></span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

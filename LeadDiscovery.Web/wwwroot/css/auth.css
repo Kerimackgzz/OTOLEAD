@@ -1,0 +1,21 @@
+/*
+ * Giriş ve kayıt sayfaları. Yalnızca bu sayfalar `@section Head` ile yükler.
+ * Renk değerleri yalnızca tokenlardan gelir (tokens.css).
+ */
+
+.auth-card {
+  margin: var(--space-5) auto 0;
+  max-width: 26rem;
+}
+
+.auth-card .page-header { margin-bottom: var(--space-4); }
+
+.auth-card .form-actions { padding-top: var(--space-3); }
+
+.auth-card .form-actions .btn { width: 100%; }
+
+.auth-card__alt {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  margin: var(--space-4) 0 0;
+}

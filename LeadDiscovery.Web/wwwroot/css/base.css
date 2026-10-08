@@ -1,0 +1,270 @@
+/*
+ * Temel katman: Bootstrap 5.3 değişkenlerini tokenlara bağlar, tipografi, odak ve uygulama kabuğu.
+ * Bootstrap yalnızca reset, ızgara, form ve yardımcı sınıflar için kullanılır; görünümü tokenlar belirler.
+ */
+
+:root {
+  --bs-body-font-family: var(--font);
+  --bs-body-font-size: var(--text-base);
+  --bs-body-line-height: 1.5;
+  --bs-body-color: var(--text);
+  --bs-body-color-rgb: 19, 26, 38;
+  --bs-body-bg: var(--bg);
+  --bs-emphasis-color: var(--text);
+  --bs-secondary-color: var(--text-2);
+  --bs-heading-color: var(--text);
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--radius);
+  --bs-link-color: var(--accent-text);
+  --bs-link-color-rgb: 26, 68, 189;
+  --bs-link-hover-color: var(--accent-text);
+  --bs-link-hover-color-rgb: 26, 68, 189;
+  --bs-code-color: var(--text-2);
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-base);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-base); }
+h4 { font-size: var(--text-sm); }
+
+/* Sayfa başlığı h1 boyutunda ama hiyerarşide h2 olabilir (kampanya adı h1 iken). */
+.page-title { font-size: var(--text-xl); }
+
+p { margin-bottom: var(--space-3); }
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 0.18em;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+small, .text-small { font-size: var(--text-sm); }
+
+.text-secondary-ink { color: var(--text-2) !important; }
+.text-muted-ink { color: var(--text-muted) !important; }
+.text-danger-ink { color: var(--danger-fg) !important; }
+.tabular { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+
+/* ---- Odak: her etkileşimli öğede görünür, temadan bağımsız ---- */
+
+:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+.btn:focus-visible {
+  box-shadow: none;
+}
+
+main:focus { outline: none; }
+
+/* ---- Erişilebilirlik yardımcıları ---- */
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 2000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus { top: var(--space-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Uygulama kabuğu ---- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--header-height);
+  padding: 0 var(--space-5);
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--text-base);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:hover { text-decoration: none; color: var(--text); }
+.brand__accent { color: var(--accent-text); }
+
+.app-nav {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.app-nav a:hover { color: var(--text); text-decoration: none; }
+
+.app-nav a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.app-header .app-header__menu-button { display: none; }
+
+.app-header__panel {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: var(--space-5);
+}
+
+/* JavaScript yoksa menü her zaman açık kalır; `.js` sınıfı theme.js tarafından <html> öğesine eklenir. */
+@media (max-width: 767.98px) {
+  .app-header__bar { flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
+  .js .app-header .app-header__menu-button { display: inline-flex; margin-left: auto; }
+  .app-header__panel { align-items: stretch; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-3); width: 100%; }
+  .js .app-header__panel:not(.is-open) { display: none; }
+  .app-nav { align-self: auto; flex: none; flex-direction: column; }
+  .app-nav a { border-bottom: 0; margin: 0; padding: var(--space-2) 0; }
+  .app-nav a[aria-current="page"] { color: var(--accent-text); }
+}
+
+.js-only { display: none; }
+.js .js-only { display: revert; }
+.js .no-js-only { display: none; }
+
+.demo-banner {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-bottom: 1px solid var(--warn-bd);
+  font-size: var(--text-sm);
+}
+
+.demo-banner__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.demo-banner strong { font-weight: 700; letter-spacing: 0.02em; }
+
+@media (max-width: 767.98px) {
+  .demo-banner__inner { padding: var(--space-2) var(--space-4); }
+}
+
+.page {
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  flex: 1;
+}
+
+.page--narrow { max-width: 1120px; }
+
+@media (max-width: 767.98px) {
+  .page { padding: var(--space-4); }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.page-header__lead {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  max-width: 68ch;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+  color: var(--text-2);
+}
+
+.app-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  padding: var(--space-3) var(--space-5);
+  text-align: center;
+}
