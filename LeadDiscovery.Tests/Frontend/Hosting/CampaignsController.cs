@@ -1,12 +1,15 @@
-using Microsoft.AspNetCore.Http;
 using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Campaigns;
 using LeadDiscovery.Web.ViewModels.Icp;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadDiscovery.Tests.Frontend.Hosting;
 
 // Referans controller (docs/agents/frontend-reference): Agent 2'nin gerçek controller'ları aynı rota ve model sözleşmesini sağlar.
+// [ContractProblems]: v1 hata sözleşmesinin sayfa davranışı — 401 → giriş, 403 → erişim yok, 404 → bulunamadı sayfası.
+// 400 (doğrulama) ve 409 (ICP sürüm çakışması) forma özgüdür; presenter bunları sonuç olarak döner ve düzenlemeler korunur.
+[ContractProblems]
 [Route("campaigns")]
 public sealed class CampaignsController : Controller
 {
@@ -36,9 +39,11 @@ public sealed class CampaignsController : Controller
     {
         if (!ModelState.IsValid) return View("ProductForm", form);
 
-        var id = await _presenter.CreateCampaignAsync(form, ct);
+        var result = await _presenter.CreateCampaignAsync(form, ct);
+        if (!result.Succeeded) return InvalidForm(form, result.Errors);
+
         TempData["Success"] = "Kampanya oluşturuldu. Aşağıdaki ICP kriterlerini gözden geçirip onaylayın.";
-        return RedirectToAction(nameof(Icp), new { id });
+        return RedirectToAction(nameof(Icp), new { id = result.CampaignId });
     }
 
     [HttpGet("{id}/edit")]
@@ -61,7 +66,14 @@ public sealed class CampaignsController : Controller
             return View("ProductForm", form);
         }
 
-        await _presenter.UpdateProductAsync(id, form, ct);
+        var result = await _presenter.UpdateProductAsync(id, form, ct);
+        if (result is null) return NotFoundPage();
+        if (!result.Succeeded)
+        {
+            ViewData["CampaignName"] = await _presenter.CampaignNameAsync(id, ct);
+            return InvalidForm(form, result.Errors);
+        }
+
         TempData["Success"] = "Ürün bilgisi güncellendi. Bu demoda mevcut ICP önerisi otomatik yenilenmez.";
         return RedirectToAction(nameof(Icp), new { id });
     }
@@ -69,7 +81,7 @@ public sealed class CampaignsController : Controller
     [HttpGet("{id}/icp")]
     public async Task<IActionResult> Icp(string id, CancellationToken ct)
     {
-        var model = await _presenter.IcpReviewAsync(id, null, ct);
+        var model = await _presenter.IcpReviewAsync(id, null, false, ct);
         return model is null ? NotFoundPage() : View(model);
     }
 
@@ -78,15 +90,36 @@ public sealed class CampaignsController : Controller
     {
         if (!ModelState.IsValid)
         {
-            var model = await _presenter.IcpReviewAsync(id, input, ct);
-            return model is null ? NotFoundPage() : View("Icp", model);
+            var invalid = await _presenter.IcpReviewAsync(id, input, false, ct);
+            return invalid is null ? NotFoundPage() : View("Icp", invalid);
         }
 
-        var revision = await _presenter.ApproveIcpAsync(id, input, ct);
-        if (revision is null) return NotFoundPage();
+        var result = await _presenter.ApproveIcpAsync(id, input, ct);
+        if (result is null) return NotFoundPage();
 
-        TempData["Success"] = $"ICP onaylandı (revizyon {revision}).";
-        return RedirectToAction(nameof(Icp), new { id });
+        switch (result.Outcome)
+        {
+            case IcpApprovalOutcome.Conflict:
+                // 409 icp-version-conflict: kullanıcının düzenlemeleri korunur, form güncel sürümle yeniden doldurulur.
+                Response.StatusCode = StatusCodes.Status409Conflict;
+                return View("Icp", result.Review);
+
+            case IcpApprovalOutcome.Invalid:
+                // 400: sunucu hataları form alanlarına bağlanır; sunucunun İngilizce metni gösterilmez.
+                ModelState.Clear();
+                foreach (var error in result.Errors!) ModelState.AddModelError(error.Key, error.Message);
+                return View("Icp", result.Review);
+
+            default:
+                TempData["Success"] = $"ICP onaylandı (revizyon {result.Revision}).";
+                return RedirectToAction(nameof(Icp), new { id });
+        }
+    }
+
+    private ViewResult InvalidForm(ProductFormViewModel form, IReadOnlyList<FormError> errors)
+    {
+        foreach (var error in errors) ModelState.AddModelError(error.Key, error.Message);
+        return View("ProductForm", form);
     }
 
     private ViewResult NotFoundPage()

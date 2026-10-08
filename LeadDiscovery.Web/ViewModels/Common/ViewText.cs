@@ -25,12 +25,79 @@ public static class ViewText
         _ => "—"
     };
 
+    /// <summary>v1 §3.2 CampaignStatus. Bilinmeyen değer ham gösterilir.</summary>
     public static string CampaignStatus(string? value) => value switch
     {
-        "IcpDraft" => "ICP taslağı",
-        "IcpApproved" => "ICP onaylandı",
-        "Researching" => "Araştırılıyor",
-        "ResultsReady" => "Sonuçlar hazır",
+        "Draft" => "Taslak",
+        "Active" => "Aktif",
+        "Paused" => "Duraklatıldı",
+        "Completed" => "Tamamlandı",
+        "Archived" => "Arşivlendi",
+        null or "" => "—",
+        _ => value
+    };
+
+    /// <summary>v1 §3.2 IcpStatusSummary.</summary>
+    public static string IcpSummary(string? value) => value switch
+    {
+        "None" => "ICP yok",
+        "Proposed" => "ICP onay bekliyor",
+        "Approved" => "ICP onaylandı",
+        null or "" => "—",
+        _ => value
+    };
+
+    /// <summary>
+    /// Liste ve başlıkta gösterilen tek durum rozeti. v1 yaşam döngüsü (Draft…Archived) ile ICP özeti ve aday sayısı ayrı alanlardır;
+    /// duraklatılmış/tamamlanmış/arşivlenmiş durum her zaman önce gelir, aksi hâlde ilerleme (sonuç/ICP) gösterilir.
+    /// </summary>
+    public static (string Key, string Label) CampaignPill(string status, string icpStatus, int leadCount)
+    {
+        if (status is "Paused" or "Completed" or "Archived") return (status, CampaignStatus(status));
+        if (leadCount > 0) return ("ResultsReady", "Sonuçlar hazır");
+        return icpStatus switch
+        {
+            "Approved" => ("IcpApproved", IcpSummary(icpStatus)),
+            "Proposed" => ("IcpDraft", IcpSummary(icpStatus)),
+            _ => ("Draft", CampaignStatus(status))
+        };
+    }
+
+    /// <summary>ISO 3166-1 alpha-2 kodu için Türkçe ad; listede olmayan kod ham gösterilir.</summary>
+    public static string Country(string? code) =>
+        code is not null && CountryNames.TryGetValue(code, out var name) ? name : code ?? "—";
+
+    /// <summary>Ürün formundaki ülke seçenekleri (kod, ad). v1 yalnızca ISO alpha-2 kabul eder; liste bir sunum alt kümesidir.</summary>
+    public static readonly IReadOnlyList<(string Code, string Name)> CountryOptions =
+    [
+        ("GB", "İngiltere"), ("DE", "Almanya"), ("FR", "Fransa"), ("NL", "Hollanda"), ("ES", "İspanya"), ("IT", "İtalya"),
+        ("IE", "İrlanda"), ("SE", "İsveç"), ("CH", "İsviçre"), ("US", "ABD"), ("CA", "Kanada"), ("TR", "Türkiye")
+    ];
+
+    private static readonly Dictionary<string, string> CountryNames = CountryOptions.ToDictionary(c => c.Code, c => c.Name, StringComparer.Ordinal);
+
+    /// <summary>v1 §3.2 SourceType. Örnek (mock) kayıtlarda "(örnek)" eklenir; bilinmeyen değer ham gösterilir.</summary>
+    public static string SourceType(string? value, bool isMock = false)
+    {
+        var label = value switch
+        {
+            "LinkedIn" => "LinkedIn",
+            "Reddit" => "Reddit",
+            "CompanyWebsite" => "Şirket web siteleri",
+            "IndustryForum" => "Sektör forumu",
+            "OtherPermitted" => "Diğer izinli kaynaklar",
+            "Mock" => "Örnek kaynak",
+            null or "" => "—",
+            _ => value
+        };
+        return isMock && value is not "Mock" ? label + " (örnek)" : label;
+    }
+
+    public static string PrefilterDecision(string? value) => value switch
+    {
+        "Included" => "Dahil",
+        "Excluded" => "Elendi",
+        "NeedsReview" => "İncelenecek",
         null or "" => "—",
         _ => value
     };
@@ -40,6 +107,7 @@ public static class ViewText
         "High" => "Yüksek niyet",
         "Medium" => "Orta niyet",
         "Low" => "Düşük niyet",
+        "Unknown" => "Niyet belirsiz",
         _ => "Niyet belirsiz"
     };
 
@@ -47,12 +115,14 @@ public static class ViewText
     public static string Criterion(string key) => key switch
     {
         "purchase_intent" => "Satın alma niyeti",
+        "need_signal" => "İhtiyaç sinyali",
         "product_fit" => "Ürün / özellik uyumu",
-        "price_fit" => "Fiyat uyumu",
-        "activity" => "Aktivite",
-        "interest_fit" => "İlgi alanı uyumu",
+        "customer_fit" => "Müşteri uyumu",
         "decision_authority" => "Karar verme yetkisi",
-        "company_fit" => "Şirket uyumu",
+        "price_fit" => "Fiyat uyumu",
+        "interest_fit" => "İlgi alanı uyumu",
+        "activity" => "Aktivite",
+        "purchase_timing" => "Satın alma zamanlaması",
         _ => key
     };
 

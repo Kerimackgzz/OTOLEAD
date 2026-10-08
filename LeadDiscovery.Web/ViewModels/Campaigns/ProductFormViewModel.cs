@@ -13,27 +13,29 @@ public sealed class ProductFormViewModel
 {
     public static readonly IReadOnlyList<string> CurrencyOptions = new[] { "GBP", "EUR", "USD", "TRY" };
 
-    public static readonly IReadOnlyList<string> CountrySuggestions =
-        new[] { "İngiltere", "Almanya", "Fransa", "Hollanda", "ABD", "Türkiye" };
-
     /// <summary>Düzenleme modunda dolu; oluşturmada null.</summary>
     public string? CampaignId { get; set; }
 
+    /// <summary>Yalnızca oluşturmada kullanılır. Boş bırakılırsa kampanya adı olarak ürün adı kullanılır (v1: kampanya adı zorunludur).</summary>
+    [StringLength(200, ErrorMessage = "Kampanya adı en fazla 200 karakter olabilir.")]
+    public string? CampaignName { get; set; }
+
     [Required(ErrorMessage = "Ürün veya hizmet adını girin.")]
-    [StringLength(120, ErrorMessage = "Ad en fazla 120 karakter olabilir.")]
+    [StringLength(200, ErrorMessage = "Ad en fazla 200 karakter olabilir.")]
     public string? Name { get; set; }
 
     [Required(ErrorMessage = "Ürünü kısaca açıklayın.")]
-    [StringLength(2000, ErrorMessage = "Açıklama en fazla 2000 karakter olabilir.")]
+    [StringLength(4000, ErrorMessage = "Açıklama en fazla 4000 karakter olabilir.")]
     public string? Description { get; set; }
 
-    [StringLength(1000, ErrorMessage = "Bu alan en fazla 1000 karakter olabilir.")]
+    [StringLength(2000, ErrorMessage = "Bu alan en fazla 2000 karakter olabilir.")]
     public string? SolvedProblem { get; set; }
 
-    [StringLength(80, ErrorMessage = "Ülke adı en fazla 80 karakter olabilir.")]
+    /// <summary>ISO 3166-1 alpha-2 kodu (örneğin GB); formda ad ile seçilir. Boş olabilir.</summary>
+    [RegularExpression("^[A-Z]{2}$", ErrorMessage = "Listeden bir ülke seçin.")]
     public string? Country { get; set; }
 
-    [StringLength(80, ErrorMessage = "Bölge adı en fazla 80 karakter olabilir.")]
+    [StringLength(100, ErrorMessage = "Bölge adı en fazla 100 karakter olabilir.")]
     public string? Region { get; set; }
 
     [ModelBinder(typeof(InvariantDecimalModelBinder))]
@@ -57,7 +59,7 @@ public sealed class ProductFormViewModel
     [ListValues("Hedef sektörler")]
     public string? TargetIndustries { get; set; }
 
-    [StringLength(2000, ErrorMessage = "Notlar en fazla 2000 karakter olabilir.")]
+    [StringLength(4000, ErrorMessage = "Notlar en fazla 4000 karakter olabilir.")]
     public string? Notes { get; set; }
 
     /// <summary>Açıksa ICP önerisi (şimdilik ÖRNEK/mock) üretilir; kapalıysa filtreler manuel girilir.</summary>
@@ -65,8 +67,8 @@ public sealed class ProductFormViewModel
 
     public bool IsEdit => !string.IsNullOrEmpty(CampaignId);
 
-    public ProductInputDto ToDto() => new(
-        Id: null,
+    /// <summary>v1 §4.1 yazma gövdesi: tüm alanlar mevcuttur; boş isteğe bağlı alanlar açıkça null gönderilir.</summary>
+    public ProductWriteDto ToWriteDto() => new(
         Name: Name!.Trim(),
         Description: Description!.Trim(),
         SolvedProblem: Clean(SolvedProblem),
@@ -76,10 +78,13 @@ public sealed class ProductFormViewModel
         MaxPrice: MaxPrice,
         Currency: Clean(Currency)?.ToUpperInvariant(),
         SalesModel: SalesModel!,
-        Notes: Clean(Notes),
-        TargetIndustries: ListText.Split(TargetIndustries));
+        TargetIndustries: ListText.Split(TargetIndustries),
+        Notes: Clean(Notes));
 
-    public static ProductFormViewModel FromDto(string campaignId, ProductInputDto dto) => new()
+    /// <summary>Oluşturulacak kampanyanın adı: girilmişse o, yoksa ürün adı.</summary>
+    public string EffectiveCampaignName => Clean(CampaignName) ?? Name!.Trim();
+
+    public static ProductFormViewModel FromDto(string campaignId, ProductDto dto) => new()
     {
         CampaignId = campaignId,
         Name = dto.Name,

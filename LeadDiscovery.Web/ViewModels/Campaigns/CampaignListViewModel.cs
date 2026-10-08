@@ -5,16 +5,19 @@ public sealed record CampaignSummaryViewModel(
     string Name,
     string ProductName,
     string SalesModelLabel,
-    string? Country,
+    string? CountryLabel,
     string StatusKey,
     string StatusLabel,
     string CreatedText,
     int LeadCount,
-    bool IsMock);
+    bool ContainsMockData);
 
 public sealed class CampaignListViewModel
 {
     public IReadOnlyList<CampaignSummaryViewModel> Campaigns { get; init; } = Array.Empty<CampaignSummaryViewModel>();
+
+    /// <summary>Sunucudaki toplam kampanya sayısı; listelenenden büyükse sayfa bunu belirtir.</summary>
+    public int TotalCount { get; init; }
 
     /// <summary>Veri kaynağı DEMO ise arayüz bunu açıkça belirtir.</summary>
     public bool IsDemo { get; init; }

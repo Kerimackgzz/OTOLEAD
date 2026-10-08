@@ -1,27 +1,60 @@
 namespace LeadDiscovery.Web.ViewModels.Adapters;
 
-// Bu dosya 08_ILK_API_SOZLESMESI.md (v0 TASLAK) alanlarının FRONTEND'e ait yerel yansımasıdır.
-// Sözleşme sahibi Agent 2'dir; buradaki tipler Application DTO'larının yerine geçmez.
-// docs/api-contracts/v1.md yayımlanınca yalnızca bu dosya ve WorkspaceMapper güncellenir,
-// ViewModel'ler ve Razor görünümleri etkilenmez.
+// Bu dosya docs/api-contracts/v1.md (main'e birleşmiş v1 sözleşmesi) alanlarının FRONTEND'e ait yerel yansımasıdır.
+// Sözleşme sahibi Agent 2'dir; buradaki tipler Application DTO'larının yerine geçmez. Sözleşme değişirse (docs/.../v1.md §15)
+// yalnızca bu dosya ve mapper'lar güncellenir; V1ContractConformanceTests enum ve alan kümelerini v1.md ile karşılaştırır.
 //
-// "ÖNERİLEN" ile işaretli alanlar v0 taslağında yoktur; arayüzün ihtiyacı için
-// docs/agents/frontend-issue-drafts/ altındaki API değişiklik taleplerinde açıklanmıştır.
-// JSON adlandırması camelCase'tir (System.Text.Json web varsayılanları).
+// Kurallar (v1 §1, §3.2, §13):
+// - JSON adlandırması camelCase (System.Text.Json web varsayılanları); kimlikler GUID dizgesidir ve arayüzde OPAK kabul edilir.
+// - Enum'lar büyük/küçük harfe duyarlı sabit İngilizce dizgelerdir; bilinmeyen değerler uydurma anlam kazanmaz.
+// - `isMock` yalnızca sağlayıcı/araştırma çıktılarında bulunur (ICP önerisi/onayı, aday, analiz, araştırma işi).
+//   Product kullanıcı girdisidir ve isMock taşımaz; kampanya özetinde yalnızca `containsMockData` toplamı vardır.
+// - sourceExternalId/SourceKey, ham LLM yanıtı ve sağlayıcı hata metni DTO'larda yoktur (v1 §8.1, §13).
 
-public sealed record CampaignDto(
+// ---- Ortak ----
+
+/// <summary>v1 §3.1 sayfa zarfı.</summary>
+public sealed record PageDto<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);
+
+/// <summary>v1 §3.2 sabit enum değerleri. Karşılaştırmalar <see cref="StringComparison.Ordinal"/> ile yapılır.</summary>
+public static class ContractEnums
+{
+    public static readonly IReadOnlyList<string> SalesModel = ["B2B", "B2C"];
+    public static readonly IReadOnlyList<string> CampaignStatus = ["Draft", "Active", "Paused", "Completed", "Archived"];
+    public static readonly IReadOnlyList<string> IcpStatus = ["Proposed", "Approved", "Archived"];
+    public static readonly IReadOnlyList<string> IcpProposalMode = ["Manual", "Ai"];
+    public static readonly IReadOnlyList<string> IcpStatusSummary = ["None", "Proposed", "Approved"];
+    public static readonly IReadOnlyList<string> ResearchJobStatus = ["Queued", "Running", "Completed", "Failed", "Blocked", "Cancelled"];
+    public static readonly IReadOnlyList<string> PrefilterDecision = ["Included", "Excluded", "NeedsReview"];
+    public static readonly IReadOnlyList<string> LeadCategory = ["Hot", "Warm", "Potential", "Cold", "OutOfScope"];
+    public static readonly IReadOnlyList<string> IntentLevel = ["High", "Medium", "Low", "Unknown"];
+    public static readonly IReadOnlyList<string> SourceType = ["LinkedIn", "Reddit", "CompanyWebsite", "IndustryForum", "OtherPermitted", "Mock"];
+
+    public static readonly IReadOnlyList<string> AnalysisCriterion =
+        ["purchase_intent", "need_signal", "product_fit", "customer_fit", "decision_authority", "price_fit", "interest_fit", "activity", "purchase_timing"];
+
+    public static readonly IReadOnlyList<string> LeadSort = ["score_desc", "score_asc", "date_desc", "name_asc"];
+}
+
+// ---- Product (v1 §4) ----
+
+/// <summary>POST/PUT gövdesi: tüm alanlar zorunludur, null verilebilenler açıkça null gönderilir.</summary>
+public sealed record ProductWriteDto(
+    string Name,                           // 1..200
+    string Description,                    // 1..4000
+    string? SolvedProblem,                 // null veya en çok 2000
+    string? Country,                       // null veya ISO 3166-1 alpha-2
+    string? Region,                        // null veya en çok 100
+    decimal? MinPrice,                     // null veya >= 0
+    decimal? MaxPrice,                     // null veya >= MinPrice
+    string? Currency,                      // ISO 4217; fiyat varsa zorunlu
+    string SalesModel,                     // B2B | B2C
+    IReadOnlyList<string> TargetIndustries,// zorunlu dizi (boş olabilir), büyük/küçük harfe duyarsız tekil
+    string? Notes);                        // null veya en çok 4000
+
+/// <summary>Product yanıtı: yazma alanları + kimlik ve zaman damgaları. isMock YOKTUR (kullanıcı girdisi).</summary>
+public sealed record ProductDto(
     string Id,
-    string Name,                 // ÖNERİLEN: GET /api/campaigns/{id} yanıt şekli taslakta tanımlı değil
-    string ProductName,
-    string SalesModel,           // B2B | B2C
-    string? Country,
-    string Status,               // ÖNERİLEN: IcpDraft | IcpApproved | Researching | ResultsReady
-    DateTimeOffset CreatedAt,
-    int LeadCount,
-    bool IsMock);
-
-public sealed record ProductInputDto(
-    string? Id,
     string Name,
     string Description,
     string? SolvedProblem,
@@ -31,122 +64,168 @@ public sealed record ProductInputDto(
     decimal? MaxPrice,
     string? Currency,
     string SalesModel,
+    IReadOnlyList<string> TargetIndustries,
     string? Notes,
-    IReadOnlyList<string>? TargetIndustries = null);   // ÖNERİLEN: Aşama 1 "hedeflenen sektörler"
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
 
-public sealed record IcpProposalDto(
-    string Id,                   // ÖNERİLEN: ApprovedICP.proposalId için teklifin kimliği gerekir
-    string CampaignId,
+// ---- Campaign (v1 §5) ----
+
+public sealed record ProductSummaryDto(string Id, string Name, string SalesModel, string? Country);
+
+/// <summary>POST /campaigns gövdesi. Yeni kampanya her zaman Draft başlar.</summary>
+public sealed record CampaignCreateDto(string ProductId, string Name, string? Description);
+
+public sealed record CampaignSummaryDto(
+    string Id,
+    string Name,
+    string? Description,
+    string Status,                  // CampaignStatus
+    ProductSummaryDto Product,
+    string IcpStatus,               // IcpStatusSummary: None | Proposed | Approved
+    int LeadCount,
+    bool ContainsMockData,          // yalnızca toplam; kampanyada isMock yoktur
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+// ---- ICP (v1 §6) ----
+
+/// <summary>Normalize ICP profili: on bir dizinin tamamı zorunludur; boş dizi bilinçli boştur, eksik alan geçersizdir.</summary>
+public sealed record IcpProfileDto(
     IReadOnlyList<string> Segments,
-    IReadOnlyList<string> Countries,
+    IReadOnlyList<string> Countries,             // ISO alpha-2
     IReadOnlyList<string> Industries,
     IReadOnlyList<string> SubIndustries,
-    IReadOnlyList<string> CompanySizes,
+    IReadOnlyList<string> CompanySizes,          // yapılandırılmış sabit bantlar
     IReadOnlyList<string> JobTitles,
     IReadOnlyList<string> Interests,
     IReadOnlyList<string> PositiveKeywords,
     IReadOnlyList<string> NegativeKeywords,
-    IReadOnlyList<string> PlatformSuggestions,
-    string ReasoningSummary,
-    int Version,
-    bool IsMock);
+    IReadOnlyList<string> PlatformSuggestions,   // SourceType[]
+    IReadOnlyList<string> NeedSignals);
 
-/// <summary>ICP'nin düzenlenebilir dokuz liste kriteri. Onay isteği ve etkin filtreler için ortak şekil (ÖNERİLEN).</summary>
-public sealed record IcpCriteriaDto(
-    IReadOnlyList<string> Segments,
-    IReadOnlyList<string> Countries,
-    IReadOnlyList<string> Industries,
-    IReadOnlyList<string> SubIndustries,
-    IReadOnlyList<string> CompanySizes,
-    IReadOnlyList<string> JobTitles,
-    IReadOnlyList<string> Interests,
-    IReadOnlyList<string> PositiveKeywords,
-    IReadOnlyList<string> NegativeKeywords);
+/// <summary>POST .../icp/propose gövdesi.</summary>
+public sealed record IcpProposeRequestDto(string Mode, string? AdditionalContext);
 
-/// <summary>PUT /api/campaigns/{id}/icp/approve istek gövdesi (ÖNERİLEN şekil).</summary>
-public sealed record ApproveIcpRequestDto(string ProposalId, IcpCriteriaDto Criteria);
-
-public sealed record IcpEditsDto(IcpCriteriaDto Added, IcpCriteriaDto Removed);
-
-public sealed record ApprovedIcpDto(
+/// <summary>Önerinin değişmez özgün hâli (propose yanıtı ve GET .../icp/proposals/{proposalId}).</summary>
+public sealed record IcpProposalDto(
     string ProposalId,
-    IcpEditsDto UserEdits,
-    DateTimeOffset ApprovedAt,
-    IcpCriteriaDto ActiveFilters,
-    int Revision);
+    string CampaignId,
+    string ProposalVersion,         // OPAK eşzamanlılık belirteci: saklanır ve aynen geri gönderilir, ayrıştırılmaz
+    int Revision,
+    string Status,                  // IcpStatus
+    string Mode,                    // IcpProposalMode
+    IcpProfileDto Profile,
+    string ReasoningSummary,
+    string? Provider,               // yalnızca bir sağlayıcı çalıştıysa (Manual önerisinde null)
+    string? Model,
+    string? PromptVersion,
+    bool IsMock,
+    DateTimeOffset CreatedAt);
+
+/// <summary>PUT .../icp/approve gövdesi. `userEdits` YOKTUR: tam normalize profil gönderilir.</summary>
+public sealed record ApproveIcpRequestDto(string ProposalId, string ProposalVersion, IcpProfileDto Profile);
+
+/// <summary>Başarılı onay yanıtı: tam onaylı profil + yeni sürüm bilgileri.</summary>
+public sealed record ApprovedIcpDto(
+    string CampaignId,
+    string ProposalId,
+    string ProposalVersion,
+    string ProfileVersion,          // onaylı revizyonun yeni opak belirteci
+    int Revision,
+    string Status,
+    IcpProfileDto Profile,
+    bool IsMock,
+    DateTimeOffset ApprovedAt);
+
+/// <summary>
+/// GET .../icp: kampanyanın güncel ICP durumu (en son öneri veya onaylı profil), yoksa 404. v1.md yanıt şeklini
+/// ayrıca tanımlamaz; adaptör, belgelenmiş iki şeklin birleşimini kullanır: her zaman güncel öneri, onaylıysa onay da.
+/// </summary>
+public sealed record CurrentIcpDto(IcpProposalDto Proposal, ApprovedIcpDto? Approved);
+
+// ---- Candidate, evidence, analysis, score (v1 §8) ----
 
 public sealed record CandidateDto(
     string Id,
-    string CampaignId,
     string SourceType,
-    string? SourceExternalId,
-    string? SourceUrl,
-    string? SourceContext,       // ÖNERİLEN: örn. topluluk/forum adı
+    string? SourceUrl,              // yalnızca mutlak http/https
     string DisplayName,
     string? CompanyName,
     string? JobTitle,
     string? Location,
-    string? Industry,            // ÖNERİLEN: sektör/konu filtresi için
+    string? Industry,
+    string? CompanySizeBand,
     IReadOnlyList<string> PublicSignals,
     DateTimeOffset CollectedAt,
     bool IsMock);
 
-public sealed record EvidenceDto(string Summary, string? SourceUrl, DateTimeOffset? ObservedAt);   // ÖNERİLEN alt şekil
+public sealed record EvidenceDto(
+    string Id,                      // aynı analiz yanıtı içinde benzersiz
+    string SourceType,
+    string? SourceUrl,
+    string Summary,
+    DateTimeOffset? ObservedAt);
 
-// LeadAnalysis.productFit/priceFit/activityFit/authorityFit/interestFit alanlarının tipi taslakta belirsiz;
-// arayüz alt puanları LeadScore.breakdown[]'dan okuduğu için bu alanlar bilinçli olarak yansıtılmadı.
+/// <summary>`Value` 0..100 veya null; null "kanıt yok" demektir, SIFIR DEĞİLDİR.</summary>
+public sealed record AnalysisMetricDto(string Criterion, int? Value, IReadOnlyList<string> EvidenceIds, string? Summary);
+
+public sealed record NeedSignalDto(string Summary, IReadOnlyList<string> EvidenceIds);
+
 public sealed record LeadAnalysisDto(
-    string LeadId,
-    string IntentLevel,          // High | Medium | Low
-    IReadOnlyList<string> NeedSignals,
+    IReadOnlyList<AnalysisMetricDto> Metrics,
+    IReadOnlyList<NeedSignalDto> NeedSignals,
     IReadOnlyList<EvidenceDto> Evidence,
     IReadOnlyList<string> Uncertainties,
-    string AiModel,
+    IReadOnlyList<string> WhyFit,
+    IReadOnlyList<string> WhyNotHigher,
+    IReadOnlyList<string> MissingData,
+    string Provider,
+    string Model,
     string PromptVersion,
     DateTimeOffset AnalysedAt,
     bool IsMock);
 
-public sealed record ScoreBreakdownItemDto(string Criterion, int Score, int MaxScore);   // ÖNERİLEN alt şekil
+public sealed record ScoreBreakdownItemDto(string Criterion, int? RawScore, decimal Weight, decimal? WeightedScore);
 
+/// <summary>Skoru yalnızca backend hesaplar; arayüz yeniden hesaplamaz. Tüm metrikler null ise TotalScore ve Category null'dır.</summary>
 public sealed record LeadScoreDto(
-    string LeadId,
-    int TotalScore,              // 0..100 — backend hesaplar, arayüz yeniden hesaplamaz
-    string Category,             // Hot | Warm | Potential | Cold | OutOfScope
-    int Confidence,              // 0..100
+    int? TotalScore,
+    string? Category,
+    int Confidence,
     IReadOnlyList<ScoreBreakdownItemDto> Breakdown,
-    IReadOnlyList<string> WhyFit,
-    IReadOnlyList<string> WhyNotHigher,
-    IReadOnlyList<string> MissingData,
     string WeightVersion);
 
-public sealed record LeadScoreSummaryDto(int TotalScore, string Category, int Confidence);   // ÖNERİLEN: liste satırı
+public sealed record PrefilterDto(string Decision, string? ReviewReason);
 
-/// <summary>GET /api/campaigns/{id}/leads öğesi (ÖNERİLEN şekil — taslak liste yanıtını tanımlamıyor).</summary>
+// ---- Lead listesi ve detayı (v1 §10, §11) ----
+
+public sealed record LeadScoreSummaryDto(int? TotalScore, string? Category, int Confidence);
+
 public sealed record LeadListItemDto(
-    string Id,
+    string LeadId,
     CandidateDto Candidate,
     LeadScoreSummaryDto Score,
     string? PrimarySignal,
     string? AnalysisSummary,
-    string? IntentLevel,
-    bool ReviewRequired,
+    string IntentLevel,             // IntentLevel
+    string PrefilterDecision,       // PrefilterDecision
     string? ReviewReason);
 
-/// <summary>GET /api/leads/{id} (ÖNERİLEN şekil).</summary>
+/// <summary>Kampanya bağlamlı detay. v1 detay yanıtı primarySignal/analysisSummary taşımaz; bunlar yalnızca liste satırındadır.</summary>
 public sealed record LeadDetailDto(
-    string Id,
+    string CampaignId,
     CandidateDto Candidate,
+    PrefilterDto Prefilter,
     LeadAnalysisDto Analysis,
-    LeadScoreDto Score,
-    string? PrimarySignal,
-    string? AnalysisSummary,
-    bool ReviewRequired,
-    string? ReviewReason);
+    LeadScoreDto Score);
+
+public sealed record FacetValueDto(string Value, int Count);
 
 public sealed record LeadFacetsDto(
-    IReadOnlyList<string> Platforms,
-    IReadOnlyList<string> Industries,
-    IReadOnlyList<string> Locations);
+    IReadOnlyList<FacetValueDto> Platforms,
+    IReadOnlyList<FacetValueDto> Industries,
+    IReadOnlyList<FacetValueDto> Locations);
 
 public sealed record LeadPageDto(
     IReadOnlyList<LeadListItemDto> Items,
@@ -155,17 +234,17 @@ public sealed record LeadPageDto(
     int TotalCount,
     LeadFacetsDto Facets);
 
-/// <summary>Kampanyaya ait sayfalı lead sorgusu (GET .../leads sorgu dizesinin karşılığı).</summary>
+/// <summary>GET .../leads sorgusu (v1 §10). Facet'ler filtrelenmemiş kümeden hesaplanır; puansız adaylar skor filtresiyle eşleşmez.</summary>
 public sealed record LeadQuery(
-    int MinScore = 0,
-    int MaxScore = 100,
-    IReadOnlyList<string>? Categories = null,
-    IReadOnlyList<string>? Platforms = null,
-    IReadOnlyList<string>? Industries = null,
-    IReadOnlyList<string>? Locations = null,
-    string? Text = null,
-    bool ReviewRequiredOnly = false,
+    int? MinScore = null,
+    int? MaxScore = null,
+    IReadOnlyList<string>? Category = null,
+    IReadOnlyList<string>? Platform = null,
+    IReadOnlyList<string>? Industry = null,
+    IReadOnlyList<string>? Location = null,
+    string? Q = null,
+    string? PrefilterDecision = null,
     string Sort = "score_desc",
     int Page = 1,
-    int PageSize = 10,
-    string? DemoState = null);   // yalnız demo adaptörü dikkate alır: "error" | "slow"
+    int PageSize = 20,
+    string? DemoState = null);      // yalnız DEMO adaptörü dikkate alır: "error" | "slow"

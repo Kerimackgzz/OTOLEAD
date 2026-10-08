@@ -2,57 +2,76 @@ namespace LeadDiscovery.Web.ViewModels.Adapters.Demo;
 
 /// <summary>
 /// Yeni oluşturulan kampanyalar için ÖRNEK (mock) ICP önerisi üretir. Gerçek bir yapay zekâ çıktısı DEĞİLDİR:
-/// yalnızca kullanıcının girdiği ülke/sektör bilgilerini yansıtan sabit şablondur ve bu açıkça belirtilir.
+/// yalnızca kullanıcının girdiği ülke/sektör bilgilerini yansıtan sabit şablondur ve <c>isMock = true</c> ile işaretlenir.
 /// </summary>
 internal static class DemoIcpFactory
 {
-    private static readonly IReadOnlyList<string> None = Array.Empty<string>();
+    public const string MockProvider = "deterministic-mock";
+    public const string MockModel = "mock-icp-v1";
+    public const string MockPromptVersion = "icp-v1";
+
     private static readonly string[] B2BSegments = ["Orta ölçekli şirketler"];
     private static readonly string[] B2CSegments = ["Bireysel kullanıcılar"];
-    private static readonly string[] B2BCompanySizes = ["50–250 çalışan", "250–1000 çalışan"];
+    private static readonly string[] B2BCompanySizes = ["51-200", "201-500"];
     private static readonly string[] B2BJobTitles = ["Genel Müdür", "Departman Yöneticisi"];
     private static readonly string[] TemplateNegativeKeywords = ["ücretsiz", "öğrenci projesi"];
-    private static readonly string[] B2BPlatforms = ["LinkedIn (yalnızca izinli API)", "Şirket web siteleri"];
-    private static readonly string[] B2CPlatforms = ["Sektörel forumlar", "Topluluk platformları (yalnızca izinli)"];
+    private static readonly string[] B2BPlatforms = ["LinkedIn", "CompanyWebsite"];
+    private static readonly string[] B2CPlatforms = ["Reddit", "IndustryForum"];
+    private static readonly string[] B2BNeedSignals = ["Mevcut çözümden memnuniyetsizlik", "Yeni sağlayıcı arayışı"];
+    private static readonly string[] B2CNeedSignals = ["Benzer çözümleri karşılaştırma", "Mevcut yöntemden şikâyet"];
 
-    public static IcpProposalDto Propose(string campaignId, ProductInputDto product)
+    public static IcpProfileDto EmptyProfile { get; } = new([], [], [], [], [], [], [], [], [], [], []);
+
+    public static IcpProposalDto Propose(string campaignId, string proposalId, string version, ProductDto product, DateTimeOffset now)
     {
-        var isB2B = string.Equals(product.SalesModel, "B2B", StringComparison.OrdinalIgnoreCase);
-        var countries = string.IsNullOrWhiteSpace(product.Country) ? None : new[] { product.Country!.Trim() };
-        var industries = product.TargetIndustries is { Count: > 0 } ? product.TargetIndustries : None;
+        var isB2B = string.Equals(product.SalesModel, "B2B", StringComparison.Ordinal);
+        IReadOnlyList<string> countries = string.IsNullOrWhiteSpace(product.Country) ? [] : [product.Country];
 
-        var summary = isB2B
-            ? "ÖRNEK (mock) öneri: Bu liste ürün bilginize göre üretilmedi; B2B satış modeli için sabit bir şablondur. " +
-              "Yalnızca girdiğiniz ülke ve sektörler yansıtıldı. Kriterleri kendi bilginize göre düzenleyin."
-            : "ÖRNEK (mock) öneri: Bu liste ürün bilginize göre üretilmedi; B2C satış modeli için sabit bir şablondur. " +
-              "Yalnızca girdiğiniz ülke ve sektörler yansıtıldı. Kriterleri kendi bilginize göre düzenleyin.";
+        var summary = $"ÖRNEK (mock) öneri: Bu liste ürün bilginize göre üretilmedi; {(isB2B ? "B2B" : "B2C")} satış modeli için sabit bir şablondur. " +
+                      "Yalnızca girdiğiniz ülke ve sektörler yansıtıldı. Kriterleri kendi bilginize göre düzenleyin.";
 
-        return new IcpProposalDto(
-            Id: $"icp-{campaignId}-v1",
-            CampaignId: campaignId,
+        var profile = new IcpProfileDto(
             Segments: isB2B ? B2BSegments : B2CSegments,
             Countries: countries,
-            Industries: industries,
-            SubIndustries: None,
-            CompanySizes: isB2B ? B2BCompanySizes : None,
-            JobTitles: isB2B ? B2BJobTitles : None,
-            Interests: None,
-            PositiveKeywords: None,
+            Industries: product.TargetIndustries,
+            SubIndustries: [],
+            CompanySizes: isB2B ? B2BCompanySizes : [],
+            JobTitles: isB2B ? B2BJobTitles : [],
+            Interests: [],
+            PositiveKeywords: [],
             NegativeKeywords: TemplateNegativeKeywords,
             PlatformSuggestions: isB2B ? B2BPlatforms : B2CPlatforms,
+            NeedSignals: isB2B ? B2BNeedSignals : B2CNeedSignals);
+
+        return new IcpProposalDto(
+            ProposalId: proposalId,
+            CampaignId: campaignId,
+            ProposalVersion: version,
+            Revision: 1,
+            Status: "Proposed",
+            Mode: "Ai",
+            Profile: profile,
             ReasoningSummary: summary,
-            Version: 1,
-            IsMock: true);
+            Provider: MockProvider,
+            Model: MockModel,
+            PromptVersion: MockPromptVersion,
+            IsMock: true,
+            CreatedAt: now);
     }
 
-    /// <summary>ICP önerisi istenmediğinde (manuel filtre) boş başlangıç kriter kümesi.</summary>
-    public static IcpProposalDto Manual(string campaignId) => new(
-        Id: $"icp-{campaignId}-manual",
+    /// <summary>ICP önerisi istenmediğinde (manuel): boş ama sürümlü profil. Sağlayıcı çalışmadığı için provider/model null, isMock false.</summary>
+    public static IcpProposalDto Manual(string campaignId, string proposalId, string version, DateTimeOffset now) => new(
+        ProposalId: proposalId,
         CampaignId: campaignId,
-        Segments: None, Countries: None, Industries: None, SubIndustries: None, CompanySizes: None,
-        JobTitles: None, Interests: None, PositiveKeywords: None, NegativeKeywords: None,
-        PlatformSuggestions: None,
+        ProposalVersion: version,
+        Revision: 1,
+        Status: "Proposed",
+        Mode: "Manual",
+        Profile: EmptyProfile,
         ReasoningSummary: "Manuel ICP: Kriterler sizin tarafınızdan belirlenecek; otomatik öneri oluşturulmadı.",
-        Version: 0,
-        IsMock: false);
+        Provider: null,
+        Model: null,
+        PromptVersion: null,
+        IsMock: false,
+        CreatedAt: now);
 }

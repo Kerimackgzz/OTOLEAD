@@ -4,26 +4,29 @@ using System.Text.Json;
 namespace LeadDiscovery.Web.ViewModels.Adapters.Demo;
 
 /// <summary>
-/// Bellek içi DEMO veri kaynağı. Backend/AI bağlı DEĞİLDİR: veriler <c>demo-workspace.v0.json</c> içindeki
-/// kurgusal fixture'dan gelir, oluşturulan/onaylanan kayıtlar yalnızca uygulama yeniden başlayana dek yaşar.
-/// Skoru burada hesaplamayız; fixture'daki (backend'den geliyormuş gibi) hazır skor kullanılır.
+/// Bellek içi DEMO veri kaynağı (v1 sözleşmesi şekli). Backend/AI bağlı DEĞİLDİR: veriler <c>demo-workspace.v1.json</c> içindeki
+/// kurgusal fixture'dan gelir; oluşturulan/onaylanan kayıtlar yalnızca uygulama yeniden başlayana dek yaşar.
+/// Skoru burada hesaplamayız: fixture'daki (backend'den geliyormuş gibi) hazır skor kullanılır; testler fixture'ın v1 §9
+/// formülüyle tutarlı olduğunu ayrıca doğrular.
+/// Sunucu davranışları (404 eksik/yabancı kayıt ayırt edilemez, 400 doğrulama, 409 ICP sürüm çakışması) v1 §12'yi taklit eder.
 /// </summary>
 public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
 {
-    public const string FixturePath = "ViewModels/Adapters/Demo/demo-workspace.v0.json";
+    public const string FixturePath = "ViewModels/Adapters/Demo/demo-workspace.v1.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     // Arama sunucu kültüründen bağımsız olsun: "DÖVİZ" her ortamda "döviz" ile eşleşmeli.
     private static readonly CompareInfo TurkishCompare = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+    private static readonly StringComparer TurkishOrder = StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true);
 
     private readonly object _gate = new();
     private readonly TimeProvider _time;
-    private readonly List<CampaignDto> _campaigns;
-    private readonly Dictionary<string, ProductInputDto> _products;
-    private readonly Dictionary<string, IcpProposalDto> _proposals;
-    private readonly Dictionary<string, ApprovedIcpDto> _approved;
-    private readonly Dictionary<string, List<LeadDetailDto>> _leads;
-    private int _nextCampaign = 1;
+    private readonly List<CampaignSummaryDto> _campaigns;
+    private readonly Dictionary<string, ProductDto> _products;
+    private readonly Dictionary<string, IcpState> _icp;
+    private readonly Dictionary<string, List<LeadRecord>> _leads;
+    // Fixture belirteçleri (pv_demo0001, iv_demo0001) ve kimlikleri 100'ün altındadır; üretilenler onlarla çakışmaz.
+    private int _sequence = 100;
 
     public DemoWorkspaceDataSource(Stream fixture, TimeProvider? time = null)
     {
@@ -32,106 +35,181 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
                    ?? throw new InvalidOperationException("Demo fixture okunamadı.");
 
         _campaigns = data.Campaigns.ToList();
-        _products = data.Products.ToDictionary(p => p.CampaignId, p => p.Product);
-        _proposals = data.IcpProposals.ToDictionary(p => p.CampaignId);
-        _approved = data.ApprovedIcps.ToDictionary(a => a.CampaignId, a => a.Approved);
+        _products = data.Products.ToDictionary(p => p.Product.Id, p => p.Product);
         _leads = data.Leads.ToDictionary(l => l.CampaignId, l => l.Items.ToList());
+
+        _icp = new Dictionary<string, IcpState>();
+        foreach (var proposal in data.IcpProposals)
+        {
+            var approved = data.ApprovedIcps.FirstOrDefault(a => a.CampaignId == proposal.CampaignId);
+            _icp[proposal.CampaignId] = new IcpState(proposal, proposal.ProposalVersion, proposal.Revision, approved);
+        }
     }
 
     public bool IsDemo => true;
 
-    public Task<IReadOnlyList<CampaignDto>> GetCampaignsAsync(CancellationToken ct = default)
+    // ---- Kampanya ----
+
+    public Task<PageDto<CampaignSummaryDto>> GetCampaignsAsync(int page = 1, int pageSize = 100, CancellationToken ct = default)
     {
+        var validation = new DemoContractValidation();
+        if (page < 1) validation.Add("page", "page must be >= 1.");
+        if (pageSize is < 1 or > 100) validation.Add("pageSize", "pageSize must be 1..100.");
+        validation.ThrowIfInvalid(NewTraceId());
+
         lock (_gate)
         {
-            IReadOnlyList<CampaignDto> list = _campaigns.OrderByDescending(c => c.CreatedAt).ToList();
-            return Task.FromResult(list);
+            var ordered = _campaigns.OrderByDescending(c => c.CreatedAt).Select(Summarize).ToList();
+            var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+            return Task.FromResult(new PageDto<CampaignSummaryDto>(items, page, pageSize, ordered.Count));
         }
     }
 
-    public Task<CampaignDto?> GetCampaignAsync(string campaignId, CancellationToken ct = default)
+    public Task<CampaignSummaryDto> GetCampaignAsync(string campaignId, CancellationToken ct = default)
     {
-        lock (_gate) return Task.FromResult(_campaigns.FirstOrDefault(c => c.Id == campaignId));
+        lock (_gate) return Task.FromResult(Summarize(RequireCampaign(campaignId)));
     }
 
-    public Task<ProductInputDto?> GetProductAsync(string campaignId, CancellationToken ct = default)
+    public Task<CampaignSummaryDto> CreateCampaignAsync(CampaignCreateDto request, CancellationToken ct = default)
     {
-        lock (_gate) return Task.FromResult(_products.GetValueOrDefault(campaignId));
-    }
+        var validation = new DemoContractValidation();
+        var name = request.Name?.Trim() ?? string.Empty;
+        if (name.Length is < 1 or > 200) validation.Add("name", "name must be 1..200 characters.");
+        if (request.Description is { Length: > 2000 }) validation.Add("description", "description must be at most 2000 characters.");
+        validation.ThrowIfInvalid(NewTraceId());
 
-    public Task<CampaignDto> CreateCampaignAsync(ProductInputDto product, bool proposeIcp, CancellationToken ct = default)
-    {
         lock (_gate)
         {
-            var id = $"cmp-demo-new-{_nextCampaign++}";
-            var stored = product with { Id = $"prd-{id}" };
-            var campaign = new CampaignDto(id, stored.Name, stored.Name, stored.SalesModel, stored.Country,
-                "IcpDraft", _time.GetUtcNow(), 0, true);
+            if (!_products.TryGetValue(request.ProductId ?? string.Empty, out var product)) throw NotFound();
 
-            _campaigns.Add(campaign);
-            _products[id] = stored;
-            _proposals[id] = proposeIcp ? DemoIcpFactory.Propose(id, stored) : DemoIcpFactory.Manual(id);
-            return Task.FromResult(campaign);
+            var now = _time.GetUtcNow();
+            var stored = new CampaignSummaryDto(
+                NextGuid('c'), name, request.Description, "Draft",
+                new ProductSummaryDto(product.Id, product.Name, product.SalesModel, product.Country),
+                "None", 0, false, now, now);
+            _campaigns.Add(stored);
+            return Task.FromResult(Summarize(stored));
         }
     }
 
-    public Task UpdateProductAsync(string campaignId, ProductInputDto product, CancellationToken ct = default)
+    // ---- Ürün ----
+
+    public Task<ProductDto> GetProductAsync(string productId, CancellationToken ct = default)
     {
+        lock (_gate) return Task.FromResult(_products.TryGetValue(productId ?? string.Empty, out var p) ? p : throw NotFound());
+    }
+
+    public Task<ProductDto> CreateProductAsync(ProductWriteDto product, CancellationToken ct = default)
+    {
+        DemoContractValidation.ForProduct(product).ThrowIfInvalid(NewTraceId());
+
         lock (_gate)
         {
-            var index = _campaigns.FindIndex(c => c.Id == campaignId);
-            if (index < 0) throw new KeyNotFoundException($"Kampanya bulunamadı: {campaignId}");
-
-            var stored = product with { Id = _products[campaignId].Id };
-            _products[campaignId] = stored;
-            _campaigns[index] = _campaigns[index] with
-            {
-                ProductName = stored.Name,
-                SalesModel = stored.SalesModel,
-                Country = stored.Country
-            };
-            return Task.CompletedTask;
+            var now = _time.GetUtcNow();
+            var stored = ToProduct(NextGuid('d'), product, now, now);
+            _products[stored.Id] = stored;
+            return Task.FromResult(stored);
         }
     }
 
-    public Task<IcpProposalDto?> GetIcpProposalAsync(string campaignId, CancellationToken ct = default)
+    public Task<ProductDto> UpdateProductAsync(string productId, ProductWriteDto product, CancellationToken ct = default)
     {
-        lock (_gate) return Task.FromResult(_proposals.GetValueOrDefault(campaignId));
+        DemoContractValidation.ForProduct(product).ThrowIfInvalid(NewTraceId());
+
+        lock (_gate)
+        {
+            if (!_products.TryGetValue(productId ?? string.Empty, out var existing)) throw NotFound();
+
+            var stored = ToProduct(existing.Id, product, existing.CreatedAt, _time.GetUtcNow());
+            _products[stored.Id] = stored;
+            return Task.FromResult(stored);
+        }
     }
 
-    public Task<ApprovedIcpDto?> GetApprovedIcpAsync(string campaignId, CancellationToken ct = default)
+    // ---- ICP ----
+
+    public Task<IcpProposalDto> ProposeIcpAsync(string campaignId, IcpProposeRequestDto request, CancellationToken ct = default)
     {
-        lock (_gate) return Task.FromResult(_approved.GetValueOrDefault(campaignId));
+        var validation = new DemoContractValidation();
+        if (!ContractEnums.IcpProposalMode.Contains(request.Mode, StringComparer.Ordinal)) validation.Add("mode", "mode must be Manual or Ai.");
+        if (request.AdditionalContext is { Length: > 2000 }) validation.Add("additionalContext", "additionalContext must be at most 2000 characters.");
+        validation.ThrowIfInvalid(NewTraceId());
+
+        lock (_gate)
+        {
+            var campaign = RequireCampaign(campaignId);
+            var product = _products[campaign.Product.Id];
+            var now = _time.GetUtcNow();
+            var proposalId = NextGuid('e');
+            var version = NextToken("pv");
+
+            var proposal = request.Mode == "Manual"
+                ? DemoIcpFactory.Manual(campaign.Id, proposalId, version, now)
+                : DemoIcpFactory.Propose(campaign.Id, proposalId, version, product, now);
+
+            // Yeni öneri öncekini geçersiz kılar (v1 §6.4: superseded proposal 409 döner).
+            _icp[campaign.Id] = new IcpState(proposal, version, proposal.Revision, null);
+            return Task.FromResult(proposal);
+        }
+    }
+
+    public Task<CurrentIcpDto> GetCurrentIcpAsync(string campaignId, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            RequireCampaign(campaignId);
+            if (!_icp.TryGetValue(campaignId, out var state)) throw NotFound();
+            return Task.FromResult(new CurrentIcpDto(state.Current, state.Approved));
+        }
+    }
+
+    public Task<IcpProposalDto> GetIcpProposalAsync(string campaignId, string proposalId, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            RequireCampaign(campaignId);
+            if (!_icp.TryGetValue(campaignId, out var state) || state.Original.ProposalId != proposalId) throw NotFound();
+            return Task.FromResult(state.Original);
+        }
     }
 
     public Task<ApprovedIcpDto> ApproveIcpAsync(string campaignId, ApproveIcpRequestDto request, CancellationToken ct = default)
     {
+        DemoContractValidation.ForApproval(request).ThrowIfInvalid(NewTraceId());
+
         lock (_gate)
         {
-            if (!_proposals.TryGetValue(campaignId, out var proposal) || proposal.Id != request.ProposalId)
-                throw new KeyNotFoundException($"ICP önerisi bulunamadı: {request.ProposalId}");
+            RequireCampaign(campaignId);
+            if (!_icp.TryGetValue(campaignId, out var state) || state.Original.ProposalId != request.ProposalId) throw NotFound();
 
-            var baseline = new IcpCriteriaDto(proposal.Segments, proposal.Countries, proposal.Industries,
-                proposal.SubIndustries, proposal.CompanySizes, proposal.JobTitles, proposal.Interests,
-                proposal.PositiveKeywords, proposal.NegativeKeywords);
+            // Eski/yanlış proposalVersion ya da eşzamanlı değişiklik: 409. Yanıt güncel sürümü AÇIKLAMAZ (v1 §12.5).
+            if (!string.Equals(state.CurrentVersion, request.ProposalVersion, StringComparison.Ordinal))
+                throw new ContractProblemException(ProblemKind.IcpVersionConflict, traceId: NewTraceId());
 
-            var revision = _approved.TryGetValue(campaignId, out var previous) ? previous.Revision + 1 : 1;
             var approved = new ApprovedIcpDto(
-                proposal.Id,
-                new IcpEditsDto(Diff(request.Criteria, baseline), Diff(baseline, request.Criteria)),
-                _time.GetUtcNow(),
-                request.Criteria,
-                revision);
+                campaignId, state.Original.ProposalId, state.CurrentVersion, NextToken("iv"),
+                (state.Approved?.Revision ?? state.CurrentRevision) + 1, "Approved", request.Profile,
+                state.Original.IsMock, _time.GetUtcNow());
 
-            _approved[campaignId] = approved;
-
-            var index = _campaigns.FindIndex(c => c.Id == campaignId);
-            if (index >= 0 && _campaigns[index].Status == "IcpDraft")
-                _campaigns[index] = _campaigns[index] with { Status = "IcpApproved" };
-
+            _icp[campaignId] = state with { Approved = approved };
             return Task.FromResult(approved);
         }
     }
+
+    /// <summary>
+    /// YALNIZCA TEST/DEMO: kampanyanın güncel öneri sürümünü, başka bir istemcinin öneriyi değiştirmiş gibi yeniler.
+    /// Sonraki onay, eski <c>proposalVersion</c> ile 409 (<c>icp-version-conflict</c>) alır.
+    /// </summary>
+    public void SimulateProposalChange(string campaignId)
+    {
+        lock (_gate)
+        {
+            if (!_icp.TryGetValue(campaignId, out var state)) throw NotFound();
+            _icp[campaignId] = state with { CurrentVersion = NextToken("pv"), CurrentRevision = state.CurrentRevision + 1 };
+        }
+    }
+
+    // ---- Lead ----
 
     public async Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default)
     {
@@ -141,63 +219,105 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         if (string.Equals(query.DemoState, "error", StringComparison.OrdinalIgnoreCase))
             throw new DataSourceUnavailableException("DEMO: hata durumu isteğiyle üretilen yapay hata.");
 
-        List<LeadDetailDto> all;
-        lock (_gate) all = _leads.TryGetValue(campaignId, out var list) ? list.ToList() : new List<LeadDetailDto>();
+        DemoContractValidation.ForLeadQuery(query).ThrowIfInvalid(NewTraceId());
 
+        List<LeadRecord> all;
+        lock (_gate)
+        {
+            RequireCampaign(campaignId);
+            all = _leads.TryGetValue(campaignId, out var list) ? list.ToList() : [];
+        }
+
+        // Facet'ler filtrelenmemiş tüm kampanya kümesinden hesaplanır (v1 §10).
         var facets = new LeadFacetsDto(
-            Distinct(all.Select(l => l.Candidate.SourceType)),
-            Distinct(all.Select(l => l.Candidate.Industry)),
-            Distinct(all.Select(l => l.Candidate.Location)));
+            Facet(all.Select(l => l.Detail.Candidate.SourceType)),
+            Facet(all.Select(l => l.Detail.Candidate.Industry)),
+            Facet(all.Select(l => l.Detail.Candidate.Location)));
 
         var filtered = all.Where(l => Matches(l, query));
         var sorted = query.Sort switch
         {
-            "score_asc" => filtered.OrderBy(l => l.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
+            "score_asc" => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenBy(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
             "name_asc" => filtered.OrderBy(Name, StringComparer.OrdinalIgnoreCase),
-            "date_desc" => filtered.OrderByDescending(l => l.Candidate.CollectedAt).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
-            _ => filtered.OrderByDescending(l => l.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase)
+            "date_desc" => filtered.OrderByDescending(l => l.Detail.Candidate.CollectedAt).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
+            _ => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenByDescending(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase)
         };
 
         var ordered = sorted.ToList();
-        var pageSize = Math.Clamp(query.PageSize, 1, 100);
-        var pages = Math.Max(1, (int)Math.Ceiling(ordered.Count / (double)pageSize));
-        var page = Math.Clamp(query.Page, 1, pages);
-
-        var items = ordered.Skip((page - 1) * pageSize).Take(pageSize).Select(ToListItem).ToList();
-        return new LeadPageDto(items, page, pageSize, ordered.Count, facets);
+        var items = ordered.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).Select(ToListItem).ToList();
+        return new LeadPageDto(items, query.Page, query.PageSize, ordered.Count, facets);
     }
 
-    public Task<LeadDetailDto?> GetLeadAsync(string campaignId, string leadId, CancellationToken ct = default)
+    public Task<LeadDetailDto> GetLeadAsync(string campaignId, string leadId, CancellationToken ct = default)
     {
         lock (_gate)
         {
-            var lead = _leads.TryGetValue(campaignId, out var list) ? list.FirstOrDefault(l => l.Id == leadId) : null;
-            return Task.FromResult(lead);
+            RequireCampaign(campaignId);
+            var lead = _leads.TryGetValue(campaignId, out var list) ? list.FirstOrDefault(l => l.LeadId == leadId) : null;
+            return Task.FromResult(lead?.Detail ?? throw NotFound());
         }
     }
 
-    private static string Name(LeadDetailDto lead) => lead.Candidate.DisplayName;
+    // ---- Yardımcılar ----
 
-    private static bool Matches(LeadDetailDto lead, LeadQuery q)
+    /// <summary>Eksik kayıt ve başka kiracının kaydı aynı 404'ü alır (v1 §12.3).</summary>
+    private static ContractProblemException NotFound() => new(ProblemKind.NotFound, traceId: NewTraceId());
+
+    private CampaignSummaryDto RequireCampaign(string campaignId) =>
+        _campaigns.FirstOrDefault(c => c.Id == campaignId) ?? throw NotFound();
+
+    /// <summary>Türetilen alanları (ürün özeti, icpStatus, leadCount, containsMockData) güncel duruma göre yeniden hesaplar.</summary>
+    private CampaignSummaryDto Summarize(CampaignSummaryDto stored)
     {
-        var score = lead.Score.TotalScore;
-        if (score < q.MinScore || score > q.MaxScore) return false;
-        if (q.ReviewRequiredOnly && !lead.ReviewRequired) return false;
-        if (!In(q.Categories, lead.Score.Category)) return false;
-        if (!In(q.Platforms, lead.Candidate.SourceType)) return false;
-        if (!In(q.Industries, lead.Candidate.Industry)) return false;
-        if (!In(q.Locations, lead.Candidate.Location)) return false;
+        var product = _products[stored.Product.Id];
+        _icp.TryGetValue(stored.Id, out var icp);
+        var leads = _leads.TryGetValue(stored.Id, out var list) ? list : [];
 
-        if (!string.IsNullOrWhiteSpace(q.Text))
+        var mock = icp is { Original.IsMock: true }
+                   || leads.Any(l => l.Detail.Candidate.IsMock || l.Detail.Analysis.IsMock);
+
+        return stored with
         {
-            var text = q.Text.Trim();
-            var haystack = new[]
-            {
-                lead.Candidate.DisplayName, lead.Candidate.CompanyName, lead.Candidate.SourceContext,
-                lead.PrimarySignal, lead.AnalysisSummary
-            }.Concat(lead.Candidate.PublicSignals);
+            Product = new ProductSummaryDto(product.Id, product.Name, product.SalesModel, product.Country),
+            IcpStatus = icp is null ? "None" : icp.Approved is null ? "Proposed" : "Approved",
+            LeadCount = leads.Count,
+            ContainsMockData = mock
+        };
+    }
 
-            if (!haystack.Any(h => h is not null && TurkishCompare.IndexOf(h, text, CompareOptions.IgnoreCase) >= 0)) return false;
+    private static ProductDto ToProduct(string id, ProductWriteDto p, DateTimeOffset created, DateTimeOffset updated) => new(
+        id, p.Name.Trim(), p.Description, p.SolvedProblem, p.Country, p.Region, p.MinPrice, p.MaxPrice, p.Currency,
+        p.SalesModel, p.TargetIndustries, p.Notes, created, updated);
+
+    private string NextGuid(char prefix) => $"{prefix}1000000-0000-4000-8000-{_sequence++:D12}";
+
+    private string NextToken(string prefix) => $"{prefix}_demo{_sequence++:D4}";
+
+    private static string NewTraceId() => $"00-{Guid.NewGuid():N}-{Guid.NewGuid().ToString("N")[..16]}-01";
+
+    private static string Name(LeadRecord lead) => lead.Detail.Candidate.DisplayName;
+
+    private static bool Matches(LeadRecord lead, LeadQuery q)
+    {
+        var score = lead.Detail.Score.TotalScore;
+        // Puansız adaylar (tüm metrikler null) skor filtresiyle eşleşmez (v1 §10).
+        if ((q.MinScore is not null || q.MaxScore is not null) && score is null) return false;
+        if (q.MinScore is { } min && score < min) return false;
+        if (q.MaxScore is { } max && score > max) return false;
+
+        if (q.PrefilterDecision is not null && lead.Detail.Prefilter.Decision != q.PrefilterDecision) return false;
+        if (!In(q.Category, lead.Detail.Score.Category)) return false;
+        if (!In(q.Platform, lead.Detail.Candidate.SourceType)) return false;
+        if (!In(q.Industry, lead.Detail.Candidate.Industry)) return false;
+        if (!In(q.Location, lead.Detail.Candidate.Location)) return false;
+
+        if (!string.IsNullOrWhiteSpace(q.Q))
+        {
+            // v1: yalnızca görünen ad, şirket ve unvan aranır.
+            var text = q.Q.Trim();
+            var c = lead.Detail.Candidate;
+            if (!new[] { c.DisplayName, c.CompanyName, c.JobTitle }.Any(h => h is not null && TurkishCompare.IndexOf(h, text, CompareOptions.IgnoreCase) >= 0))
+                return false;
         }
 
         return true;
@@ -206,31 +326,34 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
     private static bool In(IReadOnlyList<string>? selected, string? value) =>
         selected is not { Count: > 0 } || (value is not null && selected.Contains(value, StringComparer.Ordinal));
 
-    private static List<string> Distinct(IEnumerable<string?> values) =>
-        values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!).Distinct().Order(StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true)).ToList();
+    private static List<FacetValueDto> Facet(IEnumerable<string?> values) =>
+        values.Where(v => !string.IsNullOrWhiteSpace(v)).GroupBy(v => v!, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, TurkishOrder)
+            .Select(g => new FacetValueDto(g.Key, g.Count()))
+            .ToList();
 
-    private static LeadListItemDto ToListItem(LeadDetailDto d) => new(
-        d.Id, d.Candidate,
-        new LeadScoreSummaryDto(d.Score.TotalScore, d.Score.Category, d.Score.Confidence),
-        d.PrimarySignal, d.AnalysisSummary, d.Analysis.IntentLevel, d.ReviewRequired, d.ReviewReason);
+    private static LeadListItemDto ToListItem(LeadRecord l) => new(
+        l.LeadId, l.Detail.Candidate,
+        new LeadScoreSummaryDto(l.Detail.Score.TotalScore, l.Detail.Score.Category, l.Detail.Score.Confidence),
+        l.PrimarySignal, l.AnalysisSummary, l.IntentLevel, l.Detail.Prefilter.Decision, l.Detail.Prefilter.ReviewReason);
 
-    /// <summary>a içinde olup b içinde olmayan değerler (alan bazında).</summary>
-    private static IcpCriteriaDto Diff(IcpCriteriaDto a, IcpCriteriaDto b) => new(
-        Minus(a.Segments, b.Segments), Minus(a.Countries, b.Countries), Minus(a.Industries, b.Industries),
-        Minus(a.SubIndustries, b.SubIndustries), Minus(a.CompanySizes, b.CompanySizes), Minus(a.JobTitles, b.JobTitles),
-        Minus(a.Interests, b.Interests), Minus(a.PositiveKeywords, b.PositiveKeywords), Minus(a.NegativeKeywords, b.NegativeKeywords));
-
-    private static List<string> Minus(IReadOnlyList<string> a, IReadOnlyList<string> b) =>
-        a.Where(x => !b.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList();
+    private sealed record IcpState(IcpProposalDto Original, string CurrentVersion, int CurrentRevision, ApprovedIcpDto? Approved)
+    {
+        /// <summary>Özgün öneri, güncel sürüm belirteci ve revizyonla.</summary>
+        public IcpProposalDto Current => Original with { ProposalVersion = CurrentVersion, Revision = CurrentRevision };
+    }
 
     private sealed record Fixture(
-        List<CampaignDto> Campaigns,
+        List<CampaignSummaryDto> Campaigns,
         List<ProductEntry> Products,
         List<IcpProposalDto> IcpProposals,
-        List<ApprovedEntry> ApprovedIcps,
-        List<LeadsEntry> Leads);
+        List<ApprovedIcpDto> ApprovedIcps,
+        List<LeadGroup> Leads);
 
-    private sealed record ProductEntry(string CampaignId, ProductInputDto Product);
-    private sealed record ApprovedEntry(string CampaignId, ApprovedIcpDto Approved);
-    private sealed record LeadsEntry(string CampaignId, List<LeadDetailDto> Items);
+    private sealed record ProductEntry(string CampaignId, ProductDto Product);
+
+    private sealed record LeadGroup(string CampaignId, List<LeadRecord> Items);
+
+    /// <summary>Liste satırına özgü alanlar (primarySignal, analysisSummary, intentLevel) detay DTO'sunda yoktur (v1 §10–11).</summary>
+    private sealed record LeadRecord(string LeadId, string? PrimarySignal, string? AnalysisSummary, string IntentLevel, LeadDetailDto Detail);
 }

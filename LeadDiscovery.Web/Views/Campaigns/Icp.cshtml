@@ -19,8 +19,22 @@
 </div>
 
 <form asp-controller="Campaigns" asp-action="ApproveIcp" asp-route-id="@Model.Header.Id" method="post" data-busy-form>
+    @* Opak kimlik ve sürüm belirteci: arayüz bunları değiştirmez, ayrıştırmaz; aynen geri gönderir (v1 §6.2). *@
     <input type="hidden" name="ProposalId" value="@Model.ProposalId" />
+    <input type="hidden" name="ProposalVersion" value="@Model.ProposalVersion" />
     <div asp-validation-summary="All" role="alert"><strong>ICP onaylanamadı:</strong></div>
+
+    @if (Model.ProposalChanged)
+    {
+        <div class="notice notice-warn mb-4" role="alert" id="proposal-changed">
+            <partial name="_Icon" model="@("alert-triangle")" />
+            <div>
+                <span class="notice__title">Öneri siz düzenlerken güncellendi</span>
+                Düzenlemeleriniz korundu ve aşağıdaki öneriler güncel sürüme göre yenilendi. Değişiklikleri gözden geçirip
+                yeniden onaylayın; onaylamadığınız hiçbir kriter uygulanmaz.
+            </div>
+        </div>
+    }
 
     <div class="icp-layout">
         <div>
@@ -79,7 +93,11 @@
                     </h3>
                     @if (Model.IsMock)
                     {
-                        <p class="mb-2"><partial name="_DemoBadge" /> <span class="text-small text-secondary-ink">Yapay zekâ çıktısı değil, örnek şablon · sürüm @Model.Version</span></p>
+                        <p class="mb-2"><partial name="_DemoBadge" /> <span class="text-small text-secondary-ink">Yapay zekâ çıktısı değil, örnek şablon</span></p>
+                    }
+                    @if (Model.ProvenanceText is not null)
+                    {
+                        <p class="text-small text-secondary-ink mb-2">Üreten: @Model.ProvenanceText · öneri revizyonu @Model.ProposalRevision</p>
                     }
                     <p class="text-small text-secondary-ink mb-0">@Model.ReasoningSummary</p>
                 </div>
@@ -101,18 +119,23 @@
                 </div>
             }
 
-            @if (Model.PlatformSuggestions.Count > 0)
+            @if (Model.PlatformOptions.Count > 0)
             {
                 <div class="panel">
                     <div class="panel__body">
                         <h3>Önerilen mecralar</h3>
-                        <ul class="reasons text-small">
-                            @foreach (var platform in Model.PlatformSuggestions)
+                        <fieldset>
+                            <legend class="visually-hidden">Önerilen mecralar</legend>
+                            <p class="form-hint mt-0">Onayladığınız profile dahil edilir. Mecra seçimi ve izin onayı bir sonraki adımda yapılacak (henüz bu sürümde yok).</p>
+                            @foreach (var platform in Model.PlatformOptions)
                             {
-                                <li>@platform</li>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="PlatformSuggestions" id="platform-@platform.Value" value="@platform.Value" checked="@platform.Selected" />
+                                    <label class="form-check-label" for="platform-@platform.Value">@platform.Label@(platform.Suggested ? " · önerilen" : null)</label>
+                                </div>
                             }
-                        </ul>
-                        <p class="form-hint mb-0">Mecra seçimi ve izin onayı bir sonraki adımda yapılacak (henüz bu sürümde yok).</p>
+                        </fieldset>
+                        @Html.ValidationMessage("PlatformSuggestions", new { @class = "field-validation-error" })
                     </div>
                 </div>
             }

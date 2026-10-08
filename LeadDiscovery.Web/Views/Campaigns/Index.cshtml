@@ -53,13 +53,13 @@ else
                         <th scope="row" class="fw-normal">
                             <a class="campaign-name" asp-controller="Campaigns" asp-action="Icp" asp-route-id="@c.Id">@c.Name</a>
                             <span class="text-small">@c.ProductName</span>
-                            @if (c.IsMock)
+                            @if (c.ContainsMockData)
                             {
                                 <partial name="_DemoBadge" />
                             }
                         </th>
                         <td>@c.SalesModelLabel</td>
-                        <td>@(c.Country ?? "—")</td>
+                        <td>@(c.CountryLabel ?? "—")</td>
                         <td><span class="status-pill" data-status="@c.StatusKey">@c.StatusLabel</span></td>
                         <td class="num">@c.LeadCount</td>
                         <td class="nowrap">@c.CreatedText</td>
@@ -75,6 +75,10 @@ else
             </tbody>
         </table>
     </div>
+    @if (Model.TotalCount > Model.Campaigns.Count)
+    {
+        <p class="form-hint">@Model.Campaigns.Count / @Model.TotalCount kampanya gösteriliyor (en yeniler).</p>
+    }
 }
 
 @section Head {

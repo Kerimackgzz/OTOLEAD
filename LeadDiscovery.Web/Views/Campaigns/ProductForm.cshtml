@@ -45,6 +45,16 @@ else
         <fieldset class="form-section">
             <legend>Ürün veya hizmet</legend>
 
+            @if (!isEdit)
+            {
+                <div class="field">
+                    <label asp-for="CampaignName" class="form-label">Kampanya adı <span class="optional">(isteğe bağlı)</span></label>
+                    <input asp-for="CampaignName" class="form-control" autocomplete="off" aria-describedby="CampaignName-hint CampaignName-error" />
+                    <p class="form-hint" id="CampaignName-hint">Boş bırakırsanız ürün adı kullanılır.</p>
+                    <span asp-validation-for="CampaignName" id="CampaignName-error" class="field-validation-error"></span>
+                </div>
+            }
+
             <div class="field">
                 <label asp-for="Name" class="form-label">Ad <span class="required">(zorunlu)</span></label>
                 <input asp-for="Name" class="form-control" autocomplete="off" aria-describedby="Name-error" />
@@ -78,14 +88,18 @@ else
             <div class="grid-2 field">
                 <div>
                     <label asp-for="Country" class="form-label">Hedef ülke <span class="optional">(isteğe bağlı)</span></label>
-                    <input asp-for="Country" class="form-control" list="country-suggestions" autocomplete="off" />
-                    <datalist id="country-suggestions">
-                        @foreach (var country in ProductFormViewModel.CountrySuggestions)
+                    <select asp-for="Country" class="form-select" aria-describedby="Country-error">
+                        <option value="">Seçilmedi</option>
+                        @foreach (var (code, countryName) in ViewText.CountryOptions)
                         {
-                            <option value="@country"></option>
+                            <option value="@code" selected="@(Model.Country == code)">@countryName (@code)</option>
                         }
-                    </datalist>
-                    <span asp-validation-for="Country" class="field-validation-error"></span>
+                        @if (!string.IsNullOrEmpty(Model.Country) && ViewText.CountryOptions.All(o => o.Code != Model.Country))
+                        {
+                            <option value="@Model.Country" selected>@Model.Country</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Country" id="Country-error" class="field-validation-error"></span>
                 </div>
                 <div>
                     <label asp-for="Region" class="form-label">Bölge <span class="optional">(isteğe bağlı)</span></label>

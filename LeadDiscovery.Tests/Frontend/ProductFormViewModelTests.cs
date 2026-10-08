@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Campaigns;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -107,8 +108,77 @@ public class ProductFormViewModelTests
         Assert.True(HasError(Validate(model), "TargetIndustries"));
     }
 
+    [Theory]
+    [InlineData("GB", true)]
+    [InlineData("", true)]          // isteğe bağlı
+    [InlineData(null, true)]
+    [InlineData("gb", false)]       // v1: ISO 3166-1 alpha-2, büyük harf
+    [InlineData("İngiltere", false)]
+    [InlineData("GBR", false)]
+    public void Country_is_an_optional_iso_alpha_2_code(string? value, bool valid)
+    {
+        var model = Valid();
+        model.Country = value;
+        Assert.Equal(valid, !HasError(Validate(model), "Country"));
+    }
+
     [Fact]
-    public void ToDto_trims_normalizes_and_splits_industries()
+    public void Field_length_limits_follow_the_v1_contract()
+    {
+        var model = Valid();
+        model.Name = new string('a', 201);
+        model.Description = new string('d', 4001);
+        model.SolvedProblem = new string('s', 2001);
+        model.Region = new string('r', 101);
+        model.Notes = new string('n', 4001);
+        model.CampaignName = new string('c', 201);
+
+        var results = Validate(model);
+
+        foreach (var member in new[] { "Name", "Description", "SolvedProblem", "Region", "Notes", "CampaignName" })
+            Assert.True(HasError(results, member), member);
+
+        model.Name = new string('a', 200);
+        model.Description = new string('d', 4000);
+        model.SolvedProblem = new string('s', 2000);
+        model.Region = new string('r', 100);
+        model.Notes = new string('n', 4000);
+        model.CampaignName = new string('c', 200);
+        Assert.Empty(Validate(model));
+    }
+
+    [Theory]
+    [InlineData(null, "PocketWise")]
+    [InlineData("", "PocketWise")]
+    [InlineData("   ", "PocketWise")]
+    [InlineData("  Yaz kampanyası ", "Yaz kampanyası")]
+    public void Campaign_name_defaults_to_the_product_name(string? campaignName, string expected)
+    {
+        var model = Valid();
+        model.CampaignName = campaignName;
+        Assert.Equal(expected, model.EffectiveCampaignName);
+    }
+
+    [Fact]
+    public void ToWriteDto_always_sends_every_field_with_null_for_empty_optional_ones()
+    {
+        var dto = Valid().ToWriteDto();
+
+        Assert.Null(dto.SolvedProblem);
+        Assert.Null(dto.Country);
+        Assert.Null(dto.Region);
+        Assert.Null(dto.MinPrice);
+        Assert.Null(dto.MaxPrice);
+        Assert.Null(dto.Currency);
+        Assert.Null(dto.Notes);
+        Assert.NotNull(dto.TargetIndustries);       // v1: zorunlu dizi, boş olabilir
+        Assert.Empty(dto.TargetIndustries);
+        Assert.Equal(11, typeof(ProductWriteDto).GetProperties().Length);
+        Assert.Null(typeof(ProductWriteDto).GetProperty("IsMock"));       // ürün kullanıcı girdisidir: sahte isMock yok
+    }
+
+    [Fact]
+    public void ToWriteDto_trims_normalizes_and_splits_industries()
     {
         var model = new ProductFormViewModel
         {
@@ -122,7 +192,7 @@ public class ProductFormViewModelTests
             TargetIndustries = "Kişisel finans\r\n kişisel FİNANS \nDijital bankacılık\n\n"
         };
 
-        var dto = model.ToDto();
+        var dto = model.ToWriteDto();
 
         Assert.Equal("PocketWise", dto.Name);
         Assert.Equal("açıklama", dto.Description);
@@ -135,13 +205,16 @@ public class ProductFormViewModelTests
     [Fact]
     public void FromDto_round_trips_and_marks_edit_mode()
     {
-        var dto = Valid().ToDto() with { MinPrice = 1, MaxPrice = 2, Currency = "EUR", TargetIndustries = new[] { "A", "B" } };
-        var model = ProductFormViewModel.FromDto("cmp-1", dto);
+        var dto = new ProductDto(
+            DemoIds.FintechProduct, "PocketWise", "Açıklama", null, "GB", null, 1m, 2m, "EUR", "B2C", ["A", "B"], null,
+            DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
+        var model = ProductFormViewModel.FromDto(DemoIds.FintechCampaign, dto);
 
         Assert.True(model.IsEdit);
-        Assert.Equal("cmp-1", model.CampaignId);
+        Assert.Equal(DemoIds.FintechCampaign, model.CampaignId);
         Assert.Equal("A\nB", model.TargetIndustries);
         Assert.Equal(2, model.MaxPrice);
+        Assert.Equal("GB", model.Country);
     }
 }
 
