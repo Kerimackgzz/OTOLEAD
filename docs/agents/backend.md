@@ -5,7 +5,7 @@
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
 - Başlangıç main commit: `6a31a89`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Validate bekleniyor
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Validate başarılı
 
 ## Tamamlanan işler
 
@@ -59,20 +59,21 @@
 - `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 145/145 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
+- GitHub Actions [Validate run 37739081440](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739081440) — başarılı, PostgreSQL 17 servisiyle 145/145 test.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, tenant 404, owner-filtreli liste, foreign Product reddi, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
 
 ## Blokajlar ve doğruluk notu
 
-- Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde çalışacaktır; CI sonucu görülmeden tamamlandı denmeyecektir.
-- PR #31 açıldı; son commit için GitHub Validate sonucu bekleniyor.
+- Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
+- PR #31 açıktır ve Agent 1 merge incelemesini beklemektedir.
 - BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
 
 ## Sıradaki adım
 
-- PR #31 Validate sonucunu beklemek; hata varsa aynı dalda düzeltmek.
-- Agent 1 merge incelemesinden ve main güncellemesinden sonra `feat/backend-lead-scoring` dalında yalnızca BACK-03 kapsamına geçmek.
+- Agent 1 merge incelemesini beklemek; yeni commit veya CI hatası oluşursa aynı dalda düzeltmek.
+- PR #31 main'e birleştikten sonra güncel main'den `feat/backend-lead-scoring` dalında yalnızca BACK-03 kapsamına geçmek.
 
 ## Diğer ajanlara bildirimler
 
