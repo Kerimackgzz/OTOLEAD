@@ -8,7 +8,8 @@
 | FRONT-03 merge | #24 merge sonrası #25'in güncel main üzerine alınması ve yeni CI | Agent 3 + Agent 1 | Eski dal yalnızca inceleme referansıdır | Statik kod incelemesi |
 | AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
 | AI-01 merge | #28'de Application abstraction sınırı, sızdırmaz exception, varsayılan request retention yok ve provider provenance kontrolü | Agent 4 | Mock AI entegre sayılmaz | AI-02/03 tasarımı |
-| BACK-02 | Product/Campaign CRUD PR'ı, ownership testleri ve PostgreSQL migration doğrulaması | Agent 2 | Backend foundation ve sözleşme hazır | Birim testleri |
+| BACK-02 merge | #31'de v1 `totalCount` zarfı, gerçek ISO kod doğrulaması, ProblemDetails content-type testleri ve güncel main üzerinde yeni CI | Agent 2 | Controller inceliği, tenant sorguları ve PostgreSQL FK testi olumlu | BACK-03 tasarımı |
+| AI-02 merge | #28 düzeltilip merge edildikten sonra #32'nin güncel main'e rebase edilmesi ve yeni CI | Agent 4 | Mock şema/validator incelemesi sürebilir | AI-03 mock kaynak tasarımı |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
 | Sprint 1 smoke | BACK-02/BACK-03, AI-01/02/03 ve gerçek INTEG-01/02 merge | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
