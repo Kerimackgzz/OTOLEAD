@@ -1,0 +1,39 @@
+// REFERANS — Controllers/ Agent 2'nin sahipliğindedir. Frontend'in beklediği rota ve model bağlama sözleşmesini gösterir;
+// iş mantığı yoktur, her şey sunum katmanına (WorkspacePresenter / LeadWorkspacePresenter) devredilir.
+// Bkz. docs/agents/frontend-issue-drafts.md §2.
+using LeadDiscovery.Web.ViewModels.Adapters;
+using LeadDiscovery.Web.ViewModels.Leads;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LeadDiscovery.Web.Controllers;
+
+[Route("campaigns/{campaignId}/leads")]
+public sealed class LeadsController : Controller
+{
+    private readonly LeadWorkspacePresenter _presenter;
+
+    public LeadsController(LeadWorkspacePresenter presenter) => _presenter = presenter;
+
+    [HttpGet("")]
+    public async Task<IActionResult> Index(string campaignId, [FromQuery] LeadQueryViewModel query, CancellationToken ct)
+    {
+        var model = await _presenter.LeadWorkspaceAsync(campaignId, query, ct);
+        if (model is null)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View("NotFoundPage");
+        }
+
+        if (model.State == LeadListState.Error) Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return View(model);
+    }
+
+    /// <summary>Sağ panelin JavaScript ile yenilenmesi için yalnızca detay parçasını döner.</summary>
+    [HttpGet("{leadId}/detail")]
+    public async Task<IActionResult> Detail(string campaignId, string leadId, CancellationToken ct)
+    {
+        var detail = await _presenter.LeadDetailAsync(campaignId, leadId, ct);
+        if (detail is null) return NotFound();
+        return PartialView("_LeadDetail", detail);
+    }
+}

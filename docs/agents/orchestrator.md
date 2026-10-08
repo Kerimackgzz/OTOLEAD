@@ -1,24 +1,28 @@
 # Agent Report
 
 - Agent: Agent 1 — Orchestrator
-- Tarih: 2026-10-05
-- Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#4 BACK-01 incelemesi](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `coord/post-back01-status` / [#26](https://github.com/Kerimackgzz/OTOLEAD/pull/26)
-- Son okunan main commit: `72e73ba`
+- Tarih: 2026-10-08
+- Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
+- Branch / PR: `coord/status-review-gates-20261008` / açılacak durum PR'ı
+- Son okunan main commit: `33c3f35`
 
 ## Tamamlanan işler
 
-- GitHub `main`, açık Issue/PR'lar ve Backend/Frontend/AI ajan raporları yeniden okundu.
-- PR #20 mimari, dosya sahipliği, güvenlik ve test açısından incelendi.
-- Cookie tabanlı Identity ve `/api/v1` için yönlendirmesiz 401/403 davranışı kod ve testlerde doğrulandı.
-- PR #20 yerelde restore/build/test/format ve NuGet güvenlik taramasından geçirildi; 14/14 test geçti.
-- BACK-01 kapsamı yeniden değerlendirildi: Frontend'e özgü `AngleSharp` bağımlılığı #5'e shared test setup istisnasıyla devredildi; #4 kabul kriterlerini sağlayan PR #20 birleştirildi.
-- Birleşmiş `main` üzerinde restore/format/build/test içeren `Validate` çalışması `37326175510` başarılı oldu.
-- Issue #3'te Agent 2/3 görüşleri ara kararla uzlaştırıldı; ICP onayında `proposalId` + opak `proposalVersion` + tam normalize profil kabul edildi.
-- Giriş/kayıt/access-denied akışı için [#21 AUTH-01](https://github.com/Kerimackgzz/OTOLEAD/issues/21) açıldı.
-- Agent 4'ün mevcut candidate/analysis şemaları okunarak candidate, evidence, null değer, provenance ve hata eşleme ihtiyaçları uzlaştırıldı.
-- Issue #3'e nihai kabul/red/ertele matrisi ve Agent 2 için `v1.md` yazım talimatı eklendi.
-- Frontend'in yalnızca DEMO olduğunu açıkça belirten sıralı PR zinciri #23 → #24 → #25 açıldı; henüz entegrasyon veya merge olarak raporlanmadı.
+- `origin/main`, açık Issue/PR'lar, dört ajan raporu ve ortak proje belgeleri yeniden okundu.
+- Issue #3'te Agent 2'ye kesin API v1 teslim çağrısı tekrar verildi.
+- PR #27 içerik, dosya sahipliği ve CI açısından incelendi; `docs/api-contracts/v1.md` onaylandı ve son committe yeşil CI sonrası merge edildi.
+- PR #27 sonrası main CI [37737810719](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37737810719) başarılı oldu.
+- PR #23 mimari, dosya sahipliği, güvenlik ve test açısından incelendi. `LeadDiscovery.Tests.csproj` değişikliğinin yalnızca exact AngleSharp `1.8.2` olduğu doğrulandı.
+- PR #23 güncel main üzerine alındı, EOF satır sonu kusuru temizlendi; yerelde 138/138 test ve paket güvenlik taraması geçti. Son commit CI'ı sonrası merge edildi.
+- PR #23 sonrası main CI [37738289651](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738289651) başarılı oldu.
+- PR #24, #23 merge sonrası güncel main üzerine mekanik olarak rebase edildi. CI yeşil olsa da v0 `userEdits`/version modeli nedeniyle merge edilmedi.
+- PR #28 AI-01; dosya sahipliği, mock provenance, hata güvenliği ve testler açısından incelendi. Yerelde 106/106 test geçti; beş değişiklik talebi nedeniyle merge edilmedi.
+- PR #29 AUTH-01 Frontend görünümleri güvenlik/dosya sahipliği/test açısından incelendi; yerelde 178/178 test ve son committe yeşil CI sonrası merge edildi. Gerçek Identity controller/service entegrasyonu olarak sayılmadı.
+- PR #29 sonrası main CI [37739194935](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739194935) başarılı oldu.
+- PR #30 ortak durum/karar raporları son committe yeşil CI sonrası merge edildi; main CI [37739563753](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739563753) başarılı oldu.
+- PR #31 BACK-02 mimari, dosya sahipliği, tenant güvenliği, antiforgery ve PostgreSQL migration testi açısından incelendi. Controller'lar ince ve tenant filtreleri doğru; ancak v1 sayfalama zarfı `totalCount` yerine `totalItems`/ek `totalPages` döndürdüğü, ISO kodları yalnızca uzunlukla doğrulandığı ve dal güncel main'in gerisinde olduğu için merge edilmedi.
+- PR #31'in güncel main ile deneme birleşiminde format/build başarılı, 185/185 test geçti ve vulnerable package bulgusu çıkmadı; bunlar sözleşme bulgularını veya yeni head CI gereğini kaldırmaz.
+- PR #32 AI-02'nin #28 üzerine yığılı olduğu doğrulandı; #28 düzeltilip merge edilmeden ve #32 güncel main'e rebase edilip yeniden CI almadan merge edilmeyeceği PR'a yazıldı.
 
 ## Değişen dosyalar
 
@@ -29,47 +33,56 @@
 
 ## Teknik kararlar
 
-- Depo private kalır ve GitHub Pro alınmaz. Branch protection yerine son commitinde yeşil `Validate` bulunan PR'lar manuel birleştirilir.
-- ASP.NET Core Identity cookie authentication kullanılır. MVC sayfaları girişe yönlendirebilir; `/api/v1` 401/403 döndürür.
-- ICP onayı patch/serbest `userEdits` değil, sürümlü tam profil modelidir. Uyuşmazlık 409 `urn:leaddiscovery:problem:icp-version-conflict` döndürür.
-- Razor sunucu akışı Application servislerini süreç içinde kullanır; kendi `/api/v1` uçlarına `HttpClient` ile dönmez.
+- Onaylı API sözleşmesi `docs/api-contracts/v1.md` dosyasıdır; v0 proje brief'i tarihsel referanstır.
+- ICP approve `proposalId` + opak `proposalVersion` + tam normalize profile kullanır; `userEdits` reddedilir.
+- LLM/provider arayüzleri Application abstraction katmanında, uygulamalar Infrastructure'da olmalıdır.
+- Ham sağlayıcı exception'ı `InnerException` dahil katman sınırından dışarı çıkamaz; standart exception loglarının sır sızdırmaması gerekir.
+- Mock provider varsayılan olarak ham prompt/variable geçmişi tutamaz.
+- Internal `llm_*` kodları API v1 ResearchJob hata enumları değildir; Backend açık mapping yapar.
 
-## Paylaşılan API/DTO değişiklikleri
+## Paylaşılan API/DTO durumu
 
-- Agent 3 isteklerinden kampanya özetleri, `targetIndustries`, `needSignals`, lead filtre/facet alanları, tipli score breakdown, tenant kaydı için 404, camelCase validation ve `traceId` kabul edildi.
-- `isMock` kullanıcı girdilerine eklenmez; provider/araştırma çıktılarında zorunludur. Kampanya özetinde gerekirse `containsMockData` kullanılır.
-- Feedback/message/similar/CSV uçları sonraki sprint için rezervdir ve Sprint 1'de uygulanmış sayılmaz.
-- Agent 4 AI şeması incelendi; evidence ID bütünlüğü, `metric.value=null` = kanıt yok ve Backend'in toplam skoru hesaplaması `v1.md` aday kararlarıdır. Nihai Agent 4 yorumu bekleniyor.
+- `/api/v1`, cookie auth, redirectsiz API 401/403, tenant 404 ve RFC 7807 kesinleşti.
+- ICP sürüm çakışması `409 urn:leaddiscovery:problem:icp-version-conflict` döndürür.
+- Evidence ID bütünlüğü zorunlu; null metric kanıt yoktur ve sıfır değildir.
+- Total score/category/confidence Backend tarafından sürümlü ağırlıklarla hesaplanır.
+- Feedback/message/similar/CSV yalnızca sonraki sprint rezervidir.
 
 ## Mock / gerçek kaynak durumu
 
-- Frontend çalışması DEMO/bellek içi adaptördür; Backend ile entegre değildir.
-- AI/mock kodu repo kökü dışında yerel dosyalarda doğrulanmıştır; Agent 4 worktree/PR'ına taşınmadığı için birleştirilmiş veya entegre değildir.
+- FRONT-01 kodu merge edilmiştir; fakat üretim controller/DI ve Backend veri akışıyla entegre değildir.
+- #24/#25 tamamen DEMO/bellek içi adaptördür; gerçek Backend/AI entegrasyonu değildir.
+- #28 mock LLM altyapısıdır; henüz merge edilmemiştir ve canlı LLM değildir.
 - Canlı LLM anahtarı ve izinli platform API erişimi yoktur.
-- GitHub erişimi gerçektir; repo private olarak doğrulanmıştır.
 
 ## Çalıştırılan testler ve sonuçları
 
-- PR #20: `dotnet restore` başarılı.
-- PR #20: `dotnet build -c Release --no-restore` başarılı, 0 uyarı / 0 hata.
-- PR #20: `dotnet test -c Release --no-build` başarılı, 14/14.
-- PR #20: `dotnet format --verify-no-changes` başarılı.
-- PR #20: NuGet vulnerable package taramasında bulgu yok.
-- PR #20 `Validate` başarılıdır ve merge edilmiştir. Birleşmiş main çalışması `37326175510` da başarılıdır.
+- PR #27: yerelde restore/format/build başarılı, 14/14 test, vulnerable package bulgusu yok; PR CI [37737656732](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37737656732) başarılı.
+- PR #23: yerelde restore/format/build başarılı, 138/138 test, vulnerable package bulgusu yok; PR CI [37738128117](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738128117) başarılı.
+- PR #28 ilk head: yerelde restore/format/build başarılı, 106/106 test, vulnerable package bulgusu yok; CI yeşil fakat içerik değişikliği istendi.
+- PR #29: yerelde restore/format/build başarılı, 178/178 test, vulnerable package bulgusu yok; PR CI [37738714460](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738714460) başarılı.
+- PR #30: PR CI [37739404929](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739404929) ve merge sonrası main CI [37739563753](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739563753) başarılı.
+- PR #31 deneme birleşimi: restore/format/build başarılı, 185/185 test, vulnerable package bulgusu yok. PR'lar arası kod birleşimi lokalde geçse de #31'in yeni head CI'ı henüz yoktur.
 
 ## Blokajlar ve sorumlu ajan
 
-- COORD-03: Agent 2 ayrı `feat/backend-contract-v1` PR'ı açmalı; Agent 1 sözleşme ve CI incelemesi yapmalı.
-- AI-01: Agent 4 yerel dosyaları atanmış worktree'ye taşıyıp PR açmalı.
-- Yerel PostgreSQL/Docker yokluğu gerçek migration apply testini engelliyor; bu test CI servisinde #7 kapsamında yapılmalı.
+- FRONT-02 (#24): Agent 3 v1 DTO/ICP uyarlamasını yapmalı; Agent 1 yeni head ve CI'ı incelemeli.
+- FRONT-03 (#25): #24 merge sonrası güncel main üzerine alınmalı; eski CI merge kapısı değildir.
+- AI-01 (#28): Agent 4 mimari/güvenlik düzeltmelerini push etmeli; Agent 1 yeniden incelemeli.
+- AUTH-01 (#21): Frontend görünümleri merge edildi; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
+- BACK-02 (#31): Agent 2 sayfalama/ISO/ProblemDetails test bulgularını düzeltmeli, güncel main'i almalı ve yeni CI bağlantısı vermeli. BACK-03 için henüz PR yoktur; Controller içinde iş mantığına izin verilmeyecek.
+- AI-02 (#32): #28'in merge'ini bekler; ardından güncel main'e rebase ve yeni CI gerekir. Mock prompt/şema gerçek entegrasyon değildir.
+- Sprint 1 smoke #15: gerçek INTEG-01/02 ve gerekli feature PR'ları merge edilmeden çalıştırılamaz.
 
 ## Sıradaki bağımsız görev
 
-- Agent 2'nin `v1.md` PR'ını kabul/red/ertele matrisi ve örnek JSON kapsamına göre incelemek.
-- Agent 3'ün güncel main tabanlı FRONT-01 PR'ını ve exact `AngleSharp` 1.8.2 değişikliğini incelemek.
+1. #24 ve #28'in istenen düzeltmelerini, son commit CI'larını ve dosya sahipliğini yeniden incelemek.
+2. Agent 2'nin BACK-02/BACK-03 PR'larını ownership, tenant izolasyonu, controller inceliği ve PostgreSQL testleri açısından incelemek.
+3. #24 merge sonrası #25'i güncel main üzerine aldırıp yeniden doğrulamak.
+4. Tüm gerçek entegrasyonlar merge edilince #15 uçtan uca smoke testini çalıştırmak.
 
 ## Diğer ajanlara bildirimler
 
-- Frontend ajanı `docs/design/referans_gorsel.png` dosyasını FRONT-01/02/03 için kullanmalıdır.
 - Bütün ajanlar `docs/project-brief/07_GITHUB_RAPOR_VE_ISSUE_SABLONLARI.md` şablonuna uymalıdır.
-- Frontend ve AI gerçek entegrasyonu `docs/api-contracts/v1.md` main'e birleşmeden tamamlanmış sayılmaz.
+- Frontend, `docs/design/referans_gorsel.png` ve `docs/api-contracts/v1.md` dosyalarını tüketmelidir.
+- Frontend ve AI mock çalışmalar gerçek entegrasyon veya Sprint 1 tamamlanması olarak bildirilemez.

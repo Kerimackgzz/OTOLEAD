@@ -4,7 +4,7 @@
 - Tarih: 2026-10-08
 - Issue: [#11 AI-02 — ICP prompt v1, JSON şeması ve validator](https://github.com/Kerimackgzz/OTOLEAD/issues/11) (+ [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) analiz/kanıt sözleşmesi); önceki iş: [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
 - Branch / PR: `feat/ai-icp-schema` / [PR #32](https://github.com/Kerimackgzz/OTOLEAD/pull/32) (AI-02), AI-01 PR'ı [#28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) üzerine yığılmıştır (base: `feat/ai-provider-foundation`). AI-03 (`feat/ai-mock-source`) bunun üzerine ayrı PR olarak gelecektir; **henüz repoda değildir**.
-- Son okunan main commit: `33c3f35` (#30). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
+- Son okunan main commit: `07fe1a5` (#33). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
@@ -118,10 +118,10 @@ Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **263/263 başarılı**: `main` tabanı 14 + AI-01 103 + AI-02 146 yeni test.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **427/427 başarılı**: güncel `main` tabanı 178 + AI-01 103 + AI-02 146 yeni test. Güncel `origin/main` (`07fe1a5`) AI-01 üzerinden bu branch'e alındı.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
-GitHub Actions `Validate`: AI-01 PR #28 düzeltme commitinde başarılı; bu PR için push sonrası PR üzerinde izlenir.
+GitHub Actions `Validate`: PR #32 `5149bf2` için yeşildi; güncel `main` ile hizalı son commit için PR üzerinde izlenir. PR #28: `5adb918` için yeşil, son commit izleniyor.
 
 AI-02 test kapsamı: ICP şeması (fixture'lar, on üç zorunlu özelliğin her birinin eksikliği, geçersiz değerler, v1 sunucu alanlarının reddi, sınır aşımı, şema–`SourceType` tutarlılığı, enum adlandırması, sayısal enum reddi); prompt (sürüm kimliği, enjeksiyon kaçışı, `additionalContext`, kurallar); servis (B2B/B2C mock, eksik girdi, dil, modelin yanlış "eksik" iddiası, B2C temizliği, dayanaksız ülke, normalizasyon, anahtar kelime çatışması → onarım ve kalıcı hata, geçersiz JSON onarımı, onarım sınırı, sunucu alanı reddi, bütçe, iptal, tipli sağlayıcı hatası); analiz sözleşmesi (iki fixture, v1 kriter kümesi, null≠0, Backend alanlarının reddi, değer aralığı, kanıtsız değer, kanıtlı null, 9 metrik sınırı, bilinmeyen kriter/kaynak türü, `http/https` dışı bağlantı, kanıt kimliği, referans bütünlüğü, yinelenen kimlik/kriter, kimlik bilgili URL, UTC zaman, provenance, istemci + doğrulayıcı onarım döngüsü).
 

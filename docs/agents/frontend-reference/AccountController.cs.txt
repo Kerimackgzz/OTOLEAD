@@ -1,0 +1,59 @@
+// REFERANS — Controllers/ Agent 2'nin sahipliğindedir (#21 AUTH-01). Frontend görünümlerinin beklediği rota, görünüm adı ve
+// model bağlama sözleşmesini gösterir. Identity/SignInManager çağrıları YOKTUR; yerlerine model durumu simülasyonu konmuştur.
+// Gerçek controller şunları yapar:
+//   Login POST    -> SignInManager.PasswordSignInAsync(email, password, RememberMe, lockoutOnFailure: true); e-posta/parola/token loglanmaz.
+//                    Başarı: Url.IsLocalUrl(ReturnUrl) ? LocalRedirect(ReturnUrl) : /campaigns (open redirect yasak).
+//                    Hata: AccountMessages.InvalidCredentials / AccountMessages.LockedOut.
+//   Register POST -> UserManager.CreateAsync; her IdentityError için AccountMessages.FromIdentityCode(error.Code); başarıda oturum açıp yönlendirme.
+//   Logout POST   -> yalnızca POST + antiforgery.
+// Sözleşme tartışması: https://github.com/Kerimackgzz/OTOLEAD/issues/21 (Frontend yorumu).
+using LeadDiscovery.Web.ViewModels.Account;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LeadDiscovery.Web.Controllers;
+
+[AllowAnonymous]
+[Route("account")]
+public sealed class AccountController : Controller
+{
+    [HttpGet("login")]
+    public IActionResult Login(string? returnUrl = null) => View(new LoginViewModel { ReturnUrl = returnUrl });
+
+    [HttpPost("login")]
+    [ValidateAntiForgeryToken]
+    public IActionResult Login(LoginViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        // Gerçek controller: SignInManager.PasswordSignInAsync(..., lockoutOnFailure: true).
+        if (model.Email.StartsWith("kilitli@", StringComparison.Ordinal))
+            ModelState.AddModelError(string.Empty, AccountMessages.LockedOut);
+        else
+            ModelState.AddModelError(string.Empty, AccountMessages.InvalidCredentials);
+
+        return View(model);
+    }
+
+    [HttpGet("register")]
+    public IActionResult Register(string? returnUrl = null) => View(new RegisterViewModel { ReturnUrl = returnUrl });
+
+    [HttpPost("register")]
+    [ValidateAntiForgeryToken]
+    public IActionResult Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        // Gerçek controller: UserManager.CreateAsync; her IdentityError için AccountMessages.FromIdentityCode(error.Code).
+        ModelState.AddModelError(string.Empty, AccountMessages.FromIdentityCode("DuplicateEmail"));
+        ModelState.AddModelError(string.Empty, AccountMessages.FromIdentityCode("PasswordRequiresUpper"));
+        return View(model);
+    }
+
+    [HttpPost("logout")]
+    [ValidateAntiForgeryToken]
+    public IActionResult Logout() => RedirectToAction(nameof(Login));
+
+    [HttpGet("access-denied")]
+    public IActionResult AccessDenied() => View();
+}
