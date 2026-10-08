@@ -37,7 +37,8 @@ public sealed class StructuredLlmClient(ILlmProvider provider)
 
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
-        Converters = { new JsonStringEnumConverter() },
+        // Sayısal enum değerleri kabul edilmez: sözleşme yalnızca sabit İngilizce string anahtarlar tanımlar.
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
         PropertyNameCaseInsensitive = true
     };
 

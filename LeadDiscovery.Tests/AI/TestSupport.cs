@@ -1,4 +1,7 @@
+using System.Text.Json.Nodes;
 using LeadDiscovery.Infrastructure.AI;
+using LeadDiscovery.Infrastructure.AI.Icp;
+using LeadDiscovery.Infrastructure.AI.Mock;
 using LeadDiscovery.Infrastructure.AI.Prompts;
 using Microsoft.Extensions.Logging;
 
@@ -24,6 +27,50 @@ internal static class TestSupport
     public const string ValidEchoJson = """{ "name": "alpha", "count": 3 }""";
 
     public static readonly DateTimeOffset Now = new(2026, 10, 8, 9, 30, 0, TimeSpan.Zero);
+
+    /// <summary>Altyapı derlemesine gömülü şema/fixture dosyasını okur.</summary>
+    public static string ReadEmbedded(string fileName)
+    {
+        var assembly = typeof(MockLlmProvider).Assembly;
+        var resource = assembly.GetManifestResourceNames()
+            .Single(name => name.EndsWith("." + fileName, StringComparison.OrdinalIgnoreCase));
+        using var stream = assembly.GetManifestResourceStream(resource)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>Fixture JSON'unu düzenleyip döndürür; geçersiz varyantlar üretmek için.</summary>
+    public static string Mutate(string json, Action<JsonObject> change)
+    {
+        var node = JsonNode.Parse(json)!.AsObject();
+        change(node);
+        return node.ToJsonString();
+    }
+
+    public static ProductBrief FintechB2C(string? country = "GB") => new()
+    {
+        Name = "Örnek Dijital Kart Uygulaması",
+        SalesModel = SalesModel.B2C,
+        Description = "Bireysel kullanıcılar için sanal kart ve harcama takibi.",
+        SolvedProblem = "Yurt dışı kart ücretleri ve dağınık harcama takibi.",
+        Country = country,
+        MinPrice = 0,
+        MaxPrice = 10,
+        Currency = "GBP"
+    };
+
+    public static ProductBrief SaasB2B(string? country = "GB") => new()
+    {
+        Name = "Örnek Gider Yönetimi",
+        SalesModel = SalesModel.B2B,
+        Description = "KOBİ'ler için gider ve harcama yönetimi.",
+        SolvedProblem = "Ay sonu kapanışının gecikmesi.",
+        Country = country,
+        MinPrice = 200,
+        MaxPrice = 2000,
+        Currency = "GBP",
+        TargetIndustries = ["Software"]
+    };
 
     public static PromptTemplate EchoPrompt() =>
         new("test.echo", "1.0.0", "system rules", "Echo this name: {{name}}", EchoSchema);

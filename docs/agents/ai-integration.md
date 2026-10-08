@@ -2,109 +2,119 @@
 
 - Agent: Agent 4 — AI & Integration
 - Tarih: 2026-10-08
-- Issue: [#6 AI-01 — LLM arayüzü, mock provider ve hata modeli](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `feat/ai-provider-foundation` / bu PR (AI-01). AI-02 (`feat/ai-icp-schema`) ve AI-03 (`feat/ai-mock-source`) AI-01 üzerine yığılmış ayrı PR'lar olarak gelecektir; **henüz repoda değildir**.
+- Issue: [#11 AI-02 — ICP prompt v1, JSON şeması ve validator](https://github.com/Kerimackgzz/OTOLEAD/issues/11) (+ [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) analiz/kanıt sözleşmesi); önceki iş: [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
+- Branch / PR: `feat/ai-icp-schema` / bu PR (AI-02), AI-01 PR'ı [#28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) üzerine yığılmıştır (base: `feat/ai-provider-foundation`). AI-03 (`feat/ai-mock-source`) bunun üzerine ayrı PR olarak gelecektir; **henüz repoda değildir**.
 - Son okunan main commit: `6a31a89` (#23). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
 | Görev | Durum | Not |
 |---|---|---|
-| AI-01 LLM arayüzü, mock provider, hata modeli | Bu PR'da | Sağlayıcıdan bağımsız `ILlmProvider`; deterministik `MockLlmProvider`; `ResilientLlmProvider` (timeout/retry/iptal/bütçe); `StructuredLlmClient` (JSON + şema doğrulama + sınırlı onarım); tipli hata modeli |
-| AI-02 ICP prompt/şema/validator + analiz çıktı sözleşmesi | **Repoda yok** | Repo dışı yerel taslak var; API v1 kararına göre yeniden düzenlenip ayrı PR'da gelecek |
-| AI-03 `ICandidateSource` + `MockCandidateSource` | **Repoda yok** | Repo dışı yerel taslak var; ayrı PR'da gelecek |
+| AI-01 LLM arayüzü, mock provider, hata modeli | PR #28 (`Validate` yeşil) | Sağlayıcıdan bağımsız `ILlmProvider`; deterministik `MockLlmProvider`; `ResilientLlmProvider`; `StructuredLlmClient`; tipli, sızdırmaz hata modeli |
+| AI-02 ICP prompt v1 + 11 dizili JSON şeması + validator | **Bu PR** | `icp.generate@1.0.0`; v1 tam normalize profil; sunucuya ait alanlar reddedilir; deterministik temizleme + onarım |
+| Analiz çıktı sözleşmesi (#3 nihai karar) | **Bu PR** | 9 kriter, `0..100\|null`, kanıt referans bütünlüğü, Backend'e ait alanların yokluğu. **Yalnızca sözleşme:** analizi yapan prompt/servis/`ILeadAnalyzer` yok |
+| AI-03 `ICandidateSource` + `MockCandidateSource` | **Repoda yok** | Repo dışı yerel taslak var; sonraki PR'da (v1 `SourceType`/`publicSignals` kararlarına göre yeniden yazılacak) |
+| Mecra önerisi (`IChannelRecommender`) | **Taşınmadı** | Sprint 1 kapsamında değil ve Issue'su yok; repo dışı taslak olduğu gibi kaldı, tamamlanmış sayılmaz |
 | INTEG-01 Backend–AI entegrasyonu | **Başlamadı (bloklu)** | `v1.md` `main`'de, ancak ilgili Backend servisleri (BACK-02/BACK-03: ICP/ResearchJob/Lead servisleri, Application sözleşmeleri) `main`'de yok |
 
-Repo dışındaki eski yerel çalışmadan yalnızca kaynak/test/fixture dosyaları ve yalnızca AI-01 kapsamındakiler taşındı; `bin/` ve `obj/` taşınmadı. Taşınan kod Issue #3'teki Agent 1 nihai kararına (hata modeli, provenance, güvenli hata ayrıntısı) göre yeniden yazıldı; birebir kopya değildir.
+Repo dışındaki eski yerel çalışmadan yalnızca kaynak/test/fixture dosyaları, yalnızca ilgili PR kapsamındakiler taşınır; `bin/` ve `obj/` taşınmaz. Taşınan kod #3'teki Agent 1 nihai kararına ve merge edilmiş `v1.md`'ye göre yeniden yazıldı; birebir kopya değildir (örn. kaynak türleri `linkedin` yerine `LinkedIn`, kanıt kimlikleri tamsayı yerine string, `informationConfidence` ve `fieldRationales` kaldırıldı).
 
 ## Değişen dosyalar
 
+AI-01 (PR #28) dosyaları: `AI/AiProvenance`, `ILlmProvider`, `LlmRequest/Response`, hata modeli, `LlmCostBudget`, `ResilientLlmProvider`, `StructuredLlmClient`, `Mock/MockLlmProvider`, `Prompts/PromptTemplate`, `Validation/JsonSchemaValidator|SchemaViolation` ve testleri; `LeadDiscovery.Infrastructure.csproj` (ortak dosya: yalnızca `JsonSchema.Net 9.4.0` + `EmbeddedResource` deseni).
+
+Bu PR (AI-02):
+
 ```text
 LeadDiscovery.Infrastructure/
-  LeadDiscovery.Infrastructure.csproj      (ORTAK DOSYA — yalnızca JsonSchema.Net 9.4.0 + EmbeddedResource deseni eklendi)
-  AI/AiProvenance.cs, ILlmProvider.cs, LlmRequest.cs, LlmResponse.cs
-  AI/LlmFailureKind.cs, LlmProviderException.cs, LlmInvalidResponseException.cs
-  AI/LlmCostBudget.cs, LlmResilienceOptions.cs, ResilientLlmProvider.cs, StructuredLlmClient.cs
-  AI/Mock/MockLlmProvider.cs
-  AI/Prompts/PromptTemplate.cs
-  AI/Validation/JsonSchemaValidator.cs, SchemaViolation.cs
+  Integrations/SourceType.cs                         (v1 SourceType enum'u; AI-03'ün temeli)
+  AI/EmbeddedResources.cs
+  AI/StructuredLlmClient.cs                          (değişti: sayısal enum değerleri kabul edilmez)
+  AI/Prompts/IcpPromptV1.cs
+  AI/Icp/IcpModels.cs, IcpProposalRules.cs, IcpSuggestionService.cs
+  AI/Mock/MockIcpResponder.cs, MockLlmProviderExtensions.cs
+  AI/Analysis/AnalysisCriterion.cs, LeadAnalysisContract.cs, LeadAnalysisValidator.cs
+  AI/Validation/HttpUrlRule.cs
+  AI/Schemas/icp-proposal.v1.schema.json, lead-analysis.v1.schema.json
+  AI/Fixtures/icp-proposal.{b2c,b2b}.sample.json, lead-analysis.{strong-signal,insufficient-data}.sample.json
 LeadDiscovery.Tests/AI/
-  TestSupport.cs, AiProvenanceTests.cs, LlmFailureModelTests.cs, MockLlmProviderTests.cs,
-  ResilientLlmProviderTests.cs, LlmCostBudgetTests.cs, StructuredLlmClientTests.cs,
-  JsonSchemaValidatorTests.cs, PromptTemplateTests.cs
+  TestSupport.cs (genişledi), IcpSchemaTests.cs, IcpPromptTests.cs, IcpSuggestionServiceTests.cs,
+  LeadAnalysisContractTests.cs (+ HttpUrlRuleTests)
 docs/agents/ai-integration.md
 ```
 
-`.sln`, `Program.cs`, DI kaydı, `Directory.Build.props` ve `Application/`/`Domain/` klasörlerine dokunulmadı.
+Ortak dosyalara (`.sln`, `Program.cs`, DI, `Directory.Build.props`, Application, Domain, test `.csproj`) bu PR'da dokunulmadı.
 
 ## Teknik kararlar
 
-1. **İzlenebilirlik zorunludur.** Her `LlmResponse`, `AiProvenance` taşır: `provider`, `model`, `promptVersion` (tam kimlik, ör. `icp.generate@1.0.0`), `isMock`, `analysedAt` (UTC). Yapıcı boş alanı ve UTC olmayan zaman damgasını reddeder. `ResilientLlmProvider`, sağlayıcının `IsMock` değeriyle çelişen veya istenen prompt sürümünü taşımayan yanıtı `InvalidResponse` olarak reddeder: gerçek yanıt mock, mock yanıt gerçek gibi sunulamaz.
-2. **Tipli hata modeli.** `LlmFailureKind` (Timeout, RateLimited, Transient, InvalidRequest, Authentication, BudgetExceeded, InvalidResponse, ProviderError) → sabit `Code` (`llm_timeout` …), `IsRetryable`, `RetryAfter?`. `Message` her zaman tür başına sabittir; ham sağlayıcı metni yalnızca `InnerException`'dadır. Dekoratörden yalnızca `LlmProviderException` veya çağıranın iptali (`OperationCanceledException`) çıkar; bilinmeyen adaptör istisnası `ProviderError`/`Transient`/`Timeout` olarak sarılır.
-3. **Geçersiz çıktı tipli ve sızdırmaz.** `LlmInvalidResponseException` ham içeriği taşımaz; `ValidationErrors` yalnızca `"/konum: kural"` biçimindedir (değer yok). Onarım isteği (modele giden) ihlal ayrıntısını içerir, istisna içermez. Onarım sayısı `0..3` ile sınırlıdır; aşırı büyük yanıt (>200 000 karakter) ayrıştırılmadan reddedilir. Şemanın ifade edemediği kurallar için isteğe bağlı `semanticValidator` bağlanabilir (AI-02 kullanacak).
-4. **Loglama.** Yalnızca prompt kimliği/sürümü, sağlayıcı adı, hata kodu ve deneme sayısı loglanır. İstek/yanıt metni, değişkenler, anahtar ve istisna iletisi loglanmaz; `LlmRequest`/`LlmResponse` `ToString()` çıktısı prompt ve ham içeriği gizler. Testle doğrulanır.
-5. **Dayanıklılık.** Deneme başına zaman aşımı (30 sn), en fazla 3 deneme, üstel geri çekilme (0,5→8 sn; `Retry-After` öncelikli); yalnızca Timeout/RateLimited/Transient yeniden denenir. `LlmCostBudget` iş bazında paylaşılır; sınır aşıldıktan sonraki çağrılar sağlayıcıya gitmeden reddedilir (maliyet çağrı sonunda yazıldığı için eşzamanlı çağrılar sınırı uçuştaki çağrı sayısı kadar aşabilir).
-6. **Mock deterministiktir.** Aynı istek aynı içeriği üretir; zaman damgası `TimeProvider`'dan gelir. Kayıtlı işleyici yoksa ve senaryo kuyruğu boşsa sessizce örnek veri üretmez, `InvalidRequest` verir.
-7. **Arayüzün yeri (açık koordinasyon noktası).** `docs/architecture/overview.md` sağlayıcı arayüzlerinin Application katmanında olacağını söyler; Application Agent 2'nindir ve şu an yalnızca `IUnitOfWork` içerir. `ILlmProvider` bu PR'da kendi klasörümde (`Infrastructure/AI`) durur ve SDK/EF'e bağlı değildir; INTEG-01'de Agent 2'nin Application sözleşmesiyle birleştirilecektir (ad alanı taşıma + adaptör). Bunun için başka ajanın dosyasına dokunulmadı.
-8. **Adlandırma.** Arayüz adı mimari belgeyle uyumlu `ILlmProvider` yapıldı (eski yerel taslakta `ILLMProvider`).
+AI-01 kararları (PR #28): zorunlu `AiProvenance` (provider, model, promptVersion `id@sürüm`, isMock, analysedAt UTC) ve mock/gerçek çelişkisinin reddi; sabit kodlu, sabit iletili, sızdırmaz `LlmFailureKind`/`LlmProviderException`; geçersiz çıktıda ham içerik taşımayan `LlmInvalidResponseException`; prompt/değişken/anahtar loglanmaz; timeout/retry/iptal/bütçe; deterministik mock. `ILlmProvider` şimdilik `Infrastructure/AI`'dadır (mimari belge Application'da olmasını söyler; Application Agent 2'nindir — INTEG-01'de birleştirilecek).
+
+AI-02 kararları:
+
+1. **v1 ile birebir hizalama.** `platformSuggestions` ve kanıt `sourceType` değerleri v1 `SourceType` adlarıdır (`LinkedIn`, `Reddit`, `CompanyWebsite`, `IndustryForum`, `OtherPermitted`; kanıtta ayrıca `Mock`). `Mock` ICP önerisinde şema ve kuralla yasaktır. Şema–enum tutarlılığı testle korunur. Tam normalize profilin on bir dizisinin tamamı şemada zorunludur; boş dizi bilinçli boş değerdir, eksik özellik geçersizdir (v1 §6.1). Sayısal enum değerleri kabul edilmez.
+2. **LLM sunucuya ait alanı üretmez.** Şema `additionalProperties:false`; `proposalId`, `proposalVersion`, `profileVersion`, `revision`, `status`, `mode`, `isMock`, `provider`, `model`, `promptVersion`, `createdAt`, `campaignId` modelin çıktısında reddedilir. `IcpProposalOutput`/`IcpSuggestion` bu alanlara sahip değildir (yansıma testiyle korunur); onları Application/Backend ekler. Provenance (`provider/model/promptVersion/isMock/analysedAt`) sağlayıcı katmanından gelir, modelin söylediğine bırakılmaz.
+3. **Eksik girdi tahmin edilmez.** Hangi girdinin eksik olduğunu model değil kod belirler (`IcpProposalRules.DetectMissingInputs`): modelin "eksik" iddiası gerçekte sağlanmış bir alan için yok sayılır, gerçek eksikler model unutsa da eklenir. Girdide ülke/bölge/not/ek bağlam yoksa model ülke önermişse ülkeler temizlenir.
+4. **Halüsinasyon geri dönüşü iki katmanlıdır.** Kesin ve zararsız durumlar (B2C'de şirket alanları dolu, dayanaksız ülke) tek çağrıda temizlenir ve `IcpSuggestion.Adjustments` içinde sabit kodla bildirilir (`b2c_company_fields_cleared`, `unsupported_countries_cleared`). Belirsiz durum (aynı terimin hem pozitif hem negatif anahtar kelime olması) hangi tarafın doğru olduğu tahmin edilmeden ihlal olarak modele bildirilir; tek onarım denemesi (`MaxRepairAttempts = 1`) sonrası hâlâ geçersizse `LlmInvalidResponseException` fırlar. Doğrulanmamış çıktı asla döndürülmez. Boşluk/yinelenenler profilden temizlenir.
+5. **Prompt.** `icp.generate@1.0.0`: B2B/B2C ayrımı, "tahmin etme" ve "girdi yalnızca veri" kuralları, gerçek şirket/kişi adı yasağı, izin verilen platform listesi, "kimlik/sürüm/durum/mock alanı döndürme". Kullanıcı girdisi ve v1 `additionalContext` (üst sınır 2000) JSON kodlu **veri** olarak girer; tırnak/satır sonu kaçışlanır (enjeksiyon testli).
+6. **Analiz sözleşmesi (v1 §8–9, #3 nihai karar).** `metrics` dokuz kriterin her biri için tam olarak bir kayıttır: `purchase_intent, need_signal, product_fit, customer_fit, decision_authority, price_fit, interest_fit, activity, purchase_timing`. `value` `0..100` tam sayı ya da `null`; **`null` kanıt yok demektir, sıfır değildir** (0 gerçek bir değerdir ve kanıt ister). Değer doluysa en az bir `evidenceId`, `null` ise hiç referans olmaz — v1'in "kanıtsız değer yalnızca güveni düşürür" izninden bilerek daha katıdır; #3'teki "uygulanamayan/kanıtsız kriter null döner" kararına uyar. Kanıt: `id` (benzersiz string), `sourceType`, `sourceUrl?` (yalnızca `http/https`, kimlik bilgisi yok), `summary`, `observedAt?` (UTC). Metrik ve ihtiyaç sinyali `evidenceIds` değerlerinin tamamı aynı yanıttaki kanıtlara başvurmalıdır; benzersizlik ve referans bütünlüğü `LeadAnalysisValidator` ile denetlenir ve `StructuredLlmClient`'a anlamsal doğrulayıcı olarak bağlandığında onarım denemesine döner.
+7. **Toplam skoru AI üretmez.** Analiz şeması `totalScore`, `category`, `confidence`, `breakdown`, ağırlık, `weightVersion` ve provenance alanlarını reddeder (v1 §8.3: Backend hesaplar). Önceki taslaktaki `informationConfidence` bu yüzden kaldırıldı. Provenance, `LeadAnalysisResult` içinde analizle birlikte taşınır (`isMock` dahil).
+8. **Mock.** `MockLlmProvider.UseIcpResponder()` açıkça çağrılmadıkça `icp.generate` için yanıtlayıcı yoktur; yanıtlar deterministiktir, `reasoningSummary` `[ÖRNEK/MOCK — gerçek AI analizi değil]` ile başlar, ülke yalnızca girdiden alınır.
 
 ## Paylaşılan API/DTO değişiklikleri
 
-Yok. Bu PR hiçbir DTO, endpoint veya veritabanı şeması eklemez; `docs/api-contracts/v1.md` (main, #27) ile çelişen bir şey eklemez. Backend'in `ResearchJobError` (v1 §7.2) eşlemesi için iç hata türü sabit `Code`, `IsRetryable` ve `RetryAfter` (süre; v1'de `retryAfter` zaman damgasıdır, Backend saatle çevirir) taşır. Eşleme **önerisi** (karar ve kod INTEG-01'de Agent 2/1'indir):
+`docs/api-contracts/v1.md` ile çelişen bir değişiklik yoktur; DTO/endpoint eklenmedi. Agent 2/1 için açık noktalar (karar onlarındır, ben değer uydurmadım):
 
-| `LlmFailureKind` (`Code`) | v1 `ResearchJobError.code` | ResearchJob durumu | `retryable` |
-|---|---|---|---|
-| `Timeout` (`llm_timeout`) | `Timeout` | `Failed` | evet |
-| `RateLimited` (`llm_rate_limited`) | `RateLimited` (+`retryAfter`) | `Failed` | evet |
-| `Transient` (`llm_transient`) | `TransientProviderFailure` | `Failed` | evet |
-| `InvalidResponse` (`llm_invalid_response`) | `InvalidProviderResponse` | `Failed` | hayır |
-| `Authentication` (`llm_authentication`) | `PermissionDenied` | `Blocked` | hayır |
-| `InvalidRequest`, `BudgetExceeded`, `ProviderError` | **v1'de karşılığı yok** | — | hayır |
-
-Son satır açık bir sözleşme sorusudur: bu üç tür için ya v1'e ek kod(lar) önerilmeli (v1 §15: enum değeri eklemek gözden geçirilmiş sözleşme değişikliğidir) ya da Backend bilinçli bir geçici eşleme seçmelidir. Ben bir değer uydurmadım.
+1. **`missingInputs[]`**: AI çıktısında vardır ama v1 ICP proposal DTO'sunda karşılığı yok. Ya v1'e eklemeli (geriye uyumlu, §15) ya da Backend yok saymalı — kullanıcı "ürün bilgisi eksik" uyarısını ancak o zaman görebilir.
+2. **`adjustments[]`** (`IcpSuggestion`): bilgilendiricidir, API'ye açılması gerekmez; loglanabilir.
+3. **Lead listesi alanları** `analysisSummary`, `primarySignal`, `intentLevel` için kaynak v1'de tanımlı değil. Öneri: `analysisSummary` = AI `summary`, `primarySignal` = ilk `needSignals[].summary`, `intentLevel` = Backend'in `purchase_intent` değerinden türetmesi.
+4. **Provenance değerleri**: Backend sağlayıcının döndürdüğü `provider/model/promptVersion` değerlerini olduğu gibi saklamalıdır (mock: `mock` / `mock-llm-1` / `icp.generate@1.0.0`). v1'deki `deterministic-mock` / `mock-icp-v1` / `icp-v1` değerleri örnektir.
+5. **Eşleme**: `ProductBrief` v1 Product'tan, `IcpProposalOutput` v1 `NormalizedIcpProfile` + `reasoningSummary`'den eşlenir; `description` v1'de zorunludur, AI katmanı savunmacı olarak boş olabilir kabul eder.
+6. **`ResearchJobError` eşlemesi** (AI-01 raporundaki açık soru): `InvalidRequest`, `BudgetExceeded`, `ProviderError` için v1 kodu yok.
 
 ## Mock / gerçek kaynak durumu
 
 | Bileşen | Durum |
 |---|---|
-| LLM | **Yalnızca mock** (`MockLlmProvider`, `isMock=true`). Gerçek sağlayıcı adaptörü yok: sağlayıcı kararı ve API anahtarı yok. |
+| LLM | **Yalnızca mock** (`isMock=true`). Gerçek sağlayıcı adaptörü yok: sağlayıcı kararı ve API anahtarı yok. ICP promptu ve şemalar yalnızca mock ve birim testlerle sınanmıştır; gerçek bir modelin bu şemaya ne kadar uyduğu **ölçülmedi**. |
+| ICP önerisi | Mock yanıtlayıcı + fixture (`[ÖRNEK/MOCK]` etiketli). |
+| Aday analizi | Yalnızca çıktı sözleşmesi, şema, doğrulayıcı ve fixture. Analizi yapan prompt/servis **yok**. |
 | Aday kaynağı | Bu PR'da yok (AI-03). |
-| Veri | Kişisel veri, gerçek müşteri verisi veya API anahtarı kullanılmadı. Test dizgeleri kurgusaldır. |
+| Veri | Kişisel veri, gerçek müşteri verisi veya API anahtarı kullanılmadı. Fixture'lardaki şirket/kişi adları kurgusaldır, bağlantılar `demo.invalid`'dir. |
 
-Gerçek LLM ile hiçbir deneme yapılmadı; gerçek gecikme, maliyet ve başarı oranı **ölçülmedi**. Birim fiyat/model varsayımı yapılmadı.
+Maliyet: sağlayıcı seçilmediği için birim fiyat/model varsayımı yapılmadı. Ölçülmemiş kaba büyüklük: ICP çağrısı sistem prompt'u + şema + girdi ≈ 1–1,5 bin girdi ve ≈ 0,7–1 bin çıktı token; onarım denemesi çağrıyı en fazla ikiye katlar. Gerçek sağlayıcı bağlanınca ölçülüp buraya yazılacaktır.
 
 ## Çalıştırılan testler ve sonuçları
 
-Yerelde (Windows, .NET SDK 10.0.301):
+Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **106/106 başarılı** (main tabanı 14 + AI-01 için 92 yeni test).
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **251/251 başarılı**: `main` tabanı 14 + AI-01 92 + AI-02 145 yeni test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
-GitHub Actions `Validate` (restore, format, build, test) PR #28'in ilk commitinde **başarılı** ([run 37738368963](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738368963)); bu rapor güncellemesinin commitinde yeniden çalışır.
+GitHub Actions `Validate` sonucu PR üzerinde izlenir (AI-01 PR #28: başarılı).
 
-Yeni testlerin kapsamı: provenance zorunluluğu ve UTC, hata kodu/yeniden denenebilirlik tablosu, sabit ve sızdırmaz iletiler, mock determinizmi ve iptal, retry/backoff/`Retry-After`/zaman aşımı/iptal/bütçe, adaptör istisnasının sarılması, mock/gerçek işaret çelişkisinin reddi, log içeriği (prompt/değişken/anahtar yok), yapılandırılmış istemcinin çit ayıklaması, onarım ve onarım sınırı, anlamsal doğrulayıcı, aşırı büyük/obje olmayan yanıt, şema doğrulayıcının eşzamanlılığı ve aynı `$id` çakışmaması.
+AI-02 test kapsamı: ICP şeması (fixture'lar, on üç zorunlu özelliğin her birinin eksikliği, geçersiz değerler, v1 sunucu alanlarının reddi, sınır aşımı, şema–`SourceType` tutarlılığı, enum adlandırması, sayısal enum reddi); prompt (sürüm kimliği, enjeksiyon kaçışı, `additionalContext`, kurallar); servis (B2B/B2C mock, eksik girdi, dil, modelin yanlış "eksik" iddiası, B2C temizliği, dayanaksız ülke, normalizasyon, anahtar kelime çatışması → onarım ve kalıcı hata, geçersiz JSON onarımı, onarım sınırı, sunucu alanı reddi, bütçe, iptal, tipli sağlayıcı hatası); analiz sözleşmesi (iki fixture, v1 kriter kümesi, null≠0, Backend alanlarının reddi, değer aralığı, kanıtsız değer, kanıtlı null, 9 metrik sınırı, bilinmeyen kriter/kaynak türü, `http/https` dışı bağlantı, kanıt kimliği, referans bütünlüğü, yinelenen kimlik/kriter, kimlik bilgili URL, UTC zaman, provenance, istemci + doğrulayıcı onarım döngüsü).
 
 ## Blokajlar ve sorumlu ajan
 
 | blocked task | beklenen çıktı | sorumlu | en küçük geçici çözüm | bu sırada |
 |---|---|---|---|---|
-| INTEG-01 (#13) | BACK-02/BACK-03 servisleri ve Application sözleşmeleri `main`'de (v1.md hazır) | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | AI-02, AI-03 |
-| `ResearchJobError` eşlemesi | `InvalidRequest`/`BudgetExceeded`/`ProviderError` için v1 kodu veya geçici eşleme kararı | Agent 1 / Agent 2 | Eşleme önerisi bu raporda | — |
+| INTEG-01 (#13) | BACK-02/BACK-03 servisleri ve Application sözleşmeleri `main`'de (v1.md hazır) | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | AI-03 |
+| `ILlmProvider`/`ICandidateSource`'ın Application'a taşınması | Agent 2'nin Application sözleşme yapısı | Agent 2 / Agent 1 | Arayüzler `Infrastructure/AI` ve `Infrastructure/Integrations`'ta | INTEG-01 |
+| `ResearchJobError` ve `missingInputs` kararları | Yukarıdaki "açık noktalar" | Agent 1 / Agent 2 | Öneriler bu raporda | — |
 | Gerçek LLM adaptörü | Sağlayıcı kararı + API anahtarı (repoya yazılmadan) | Proje sahibi | `MockLlmProvider` | — |
-| `ILlmProvider`'ın Application'a taşınması | Agent 2'nin Application sözleşme yapısı | Agent 2 / Agent 1 | Arayüz `Infrastructure/AI`'da | INTEG-01 |
 | Gerçek kaynak adaptörleri | Resmî API erişimi + hukuki (UK GDPR/kaynak koşulları) onayı | Proje sahibi / Agent 1 | Yalnızca `mock` | — |
 
 ## Sıradaki bağımsız görev
 
-1. AI-02 (`feat/ai-icp-schema`): ICP promptu + 11 diziyi içeren JSON şeması + doğrulayıcı + analiz çıktı sözleşmesi (9 kriter, `null` = kanıt yok, kanıt referans bütünlüğü).
-2. AI-03 (`feat/ai-mock-source`): `ICandidateSource`, açıkça DEMO `MockCandidateSource`, tipli `SourceUnavailable`.
-3. INTEG-01 yalnızca API v1 ve Backend servisleri `main`'e girdikten sonra.
+1. AI-03 (`feat/ai-mock-source`): `ICandidateSource`, açıkça DEMO `MockCandidateSource`, tipli `SourceUnavailable`, imleç/iptal testleri; v1 `SourceType` ve `Candidate` alanlarıyla.
+2. Analizi yapan `lead.analyze` promptu + servis + mock yanıtlayıcı (bu PR'daki sözleşmeyi kullanır); INTEG-01'den bağımsız ve Issue açılmasını gerektirir.
+3. INTEG-01 yalnızca Backend servisleri `main`'e girdikten sonra.
 
 ## Diğer ajanlara bildirimler
 
-- **Agent 2:** (a) `LeadDiscovery.Infrastructure.csproj`'a yalnızca `JsonSchema.Net 9.4.0` paketi ve `<EmbeddedResource Include="AI\Schemas\*.json;AI\Fixtures\*.json;Integrations\Fixtures\*.json" />` eklendi (AI-02/03 için de yetecek şekilde); çakışırsa iki satırı koruyun. (b) DI kaydı ve Application arayüzü INTEG-01'de sizinle birleştirilecek; bu PR DI'a dokunmaz. (c) Yukarıdaki hata kodu → ResearchJob eşlemesi bir öneridir.
-- **Agent 1:** Bu PR Issue #6'nın kabul kriterlerini karşılar (SDK'dan bağımsız, `isMock` + model + prompt sürümü, tipli timeout/iptal/geçersiz çıktı, anahtar/prompt loglanmıyor, deterministik testler, rapor güncel). `Validate` yeşil olmadan birleştirilmemelidir. AI-02 ve AI-03 bu branch üzerine yığılacağı için AI-01 birleştikten sonra rebase edilecektir.
-- **Agent 3:** Etkisi yok.
+- **Agent 2:** (a) "Paylaşılan API/DTO" bölümündeki altı açık nokta. (b) `MockLlmProvider.UseIcpResponder()` ve `IcpSuggestionService` INTEG-01'de DI'a kaydedilecek (`ILlmProvider` = `ResilientLlmProvider(MockLlmProvider)`); bu PR DI'a dokunmaz. (c) Test `.csproj`'una dokunulmadı.
+- **Agent 1:** Bu PR #11'in kabul kriterlerini karşılar: B2B/B2C ve eksik bilgi davranışı tanımlı; pozitif/negatif kriterler ve platform önerileri şemalı; geçersiz JSON, eksik alan ve halüsinasyon geri dönüşü testli; promptVersion ve mock provenance korunur; DTO değişikliği yapılmadı (açık noktalar yukarıda). `Validate` yeşil olmadan birleştirilmemelidir; PR #28 birleşmeden bu PR birleştirilmemelidir (yığılı).
+- **Agent 3:** `SourceType` değerleri v1 ile aynıdır; mock ICP/analiz çıktıları `[ÖRNEK/MOCK]` etiketlidir ve `isMock=true` taşır. Örnek çıktılar: `Infrastructure/AI/Fixtures/`.

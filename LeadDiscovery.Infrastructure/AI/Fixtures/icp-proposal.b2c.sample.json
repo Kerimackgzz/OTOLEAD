@@ -1,0 +1,23 @@
+{
+  "segments": [
+    "Günlük harcamalarını takip etmek isteyen genç çalışanlar",
+    "Yurt dışı harcamalarında komisyondan kaçınmak isteyen sık seyahat edenler",
+    "Kişisel ve yan gelir harcamalarını ayırmak isteyen serbest çalışanlar"
+  ],
+  "countries": ["GB"],
+  "industries": [],
+  "subIndustries": [],
+  "companySizes": [],
+  "jobTitles": [],
+  "interests": ["personal budgeting", "digital banking", "virtual cards", "saving goals", "travel money"],
+  "positiveKeywords": ["digital bank card", "virtual card", "budgeting app", "spending tracker", "no foreign transaction fees", "open banking"],
+  "negativeKeywords": ["payday loan", "crypto giveaway", "hiring", "job vacancy"],
+  "platformSuggestions": ["Reddit", "IndustryForum"],
+  "needSignals": [
+    "Mevcut banka kartının yurt dışı ücretlerinden şikâyet eden paylaşımlar",
+    "Dijital banka kartı veya sanal kart alternatifi soran konular",
+    "Harcama takibi/bütçe uygulaması önerisi isteyen paylaşımlar"
+  ],
+  "missingInputs": [],
+  "reasoningSummary": "Ürün bireysel kullanıcılara yönelik bir fintech çözümü olduğu için ICP, sektör/şirket boyutu yerine tüketici segmentleri, ilgi alanları ve ihtiyaç sinyalleri üzerine kuruldu. Ülke ürün girdisinden alındı; fiyat uyumu ayrıca analiz aşamasında değerlendirilecek."
+}

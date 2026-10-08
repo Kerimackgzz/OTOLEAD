@@ -1,0 +1,20 @@
+{
+  "metrics": [
+    { "criterion": "purchase_intent", "value": null, "evidenceIds": [], "summary": "Herkese açık sinyal bulunmadığı için niyet değerlendirilemedi." },
+    { "criterion": "need_signal", "value": null, "evidenceIds": [], "summary": "İhtiyaca işaret eden herkese açık içerik yok." },
+    { "criterion": "product_fit", "value": null, "evidenceIds": [], "summary": "Ürün/problem eşleşmesi için içerik yok." },
+    { "criterion": "customer_fit", "value": null, "evidenceIds": [], "summary": "Konum, sektör ve şirket büyüklüğü bilgisi yok." },
+    { "criterion": "decision_authority", "value": null, "evidenceIds": [], "summary": "Pozisyon bilgisi yok." },
+    { "criterion": "price_fit", "value": null, "evidenceIds": [], "summary": "Fiyat bilgisi yok." },
+    { "criterion": "interest_fit", "value": null, "evidenceIds": [], "summary": "İlgi alanı çıkarımı için içerik yok." },
+    { "criterion": "activity", "value": null, "evidenceIds": [], "summary": "Aktivite verisi yok." },
+    { "criterion": "purchase_timing", "value": null, "evidenceIds": [], "summary": "Zamanlama sinyali yok." }
+  ],
+  "needSignals": [],
+  "evidence": [],
+  "uncertainties": ["Aday hakkında hiçbir çıkarım yapılamıyor; hedef dışı olduğu da varsayılmadı."],
+  "whyFit": [],
+  "whyNotHigher": ["Değerlendirmeye esas alınabilecek herkese açık bir sinyal yok."],
+  "missingData": ["Konum", "Pozisyon", "Herkese açık içerik veya aktivite"],
+  "summary": "Yeterli veri yok; hiçbir kriter için kanıt bulunmadığından tüm ölçümler boş (null) bırakıldı. Aday elenmemeli, ek veri toplanana kadar incelenmeli. [ÖRNEK/MOCK veri]"
+}

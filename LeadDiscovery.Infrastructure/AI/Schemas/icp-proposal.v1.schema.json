@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://leaddiscovery.local/schemas/icp-proposal.v1.schema.json",
+  "title": "IcpProposalOutput v1",
+  "description": "Output the LLM returns for prompt 'icp.generate@1.x'. It is the full normalized ICP profile of API v1 (eleven arrays) plus missingInputs and reasoningSummary. The LLM never returns proposalId, proposalVersion, revision, status, isMock, provider, model or promptVersion; the application adds them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "segments", "countries", "industries", "subIndustries", "companySizes", "jobTitles",
+    "interests", "positiveKeywords", "negativeKeywords", "platformSuggestions",
+    "needSignals", "missingInputs", "reasoningSummary"
+  ],
+  "properties": {
+    "segments": {
+      "description": "Target customer segments (B2B: company groups, B2C: consumer groups).",
+      "type": "array", "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "countries": {
+      "description": "ISO 3166-1 alpha-2 country codes. Empty when the input gives no basis for a country.",
+      "type": "array", "maxItems": 10, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Z]{2}$" }
+    },
+    "industries": {
+      "description": "Target industries. Empty for B2C products.",
+      "type": "array", "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "subIndustries": {
+      "description": "Target sub-industries. Empty for B2C products.",
+      "type": "array", "maxItems": 15,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "companySizes": {
+      "description": "Employee-count bands. Empty for B2C products.",
+      "type": "array", "maxItems": 7, "uniqueItems": true,
+      "items": { "enum": ["1-10", "11-50", "51-200", "201-500", "501-1000", "1001-5000", "5001+"] }
+    },
+    "jobTitles": {
+      "description": "Decision-maker and influencer roles. Empty for B2C products.",
+      "type": "array", "maxItems": 12,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "interests": {
+      "type": "array", "maxItems": 12,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "positiveKeywords": {
+      "description": "Short search and pre-filter terms (1-4 words).",
+      "type": "array", "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "negativeKeywords": {
+      "description": "Terms that clearly exclude irrelevant audiences. Must not repeat a positive keyword.",
+      "type": "array", "maxItems": 20,
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "platformSuggestions": {
+      "description": "API v1 SourceType values. 'Mock' is deliberately not allowed.",
+      "type": "array", "maxItems": 5, "uniqueItems": true,
+      "items": { "enum": ["LinkedIn", "Reddit", "CompanyWebsite", "IndustryForum", "OtherPermitted"] }
+    },
+    "needSignals": {
+      "description": "Possible need or buying signals to look for. They are signals, not proof of purchase intent.",
+      "type": "array", "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "missingInputs": {
+      "description": "Product inputs that are missing and needed for a good ICP. They are reported, never guessed.",
+      "type": "array", "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "suggestion"],
+        "properties": {
+          "field": { "enum": ["name", "description", "solvedProblem", "country", "region", "priceRange", "salesModel", "targetIndustries", "notes"] },
+          "suggestion": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "reasoningSummary": {
+      "type": "string", "minLength": 1, "maxLength": 1200
+    }
+  }
+}
