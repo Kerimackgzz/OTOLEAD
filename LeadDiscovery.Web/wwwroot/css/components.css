@@ -633,3 +633,26 @@ textarea.form-control { min-height: 5.5rem; }
   gap: var(--space-2) var(--space-4);
   margin-top: var(--space-1);
 }
+
+/* ---- Oturum göstergesi (üst çubuk) ---- */
+
+.app-account {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.app-account__name {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-account__form { margin: 0; }
+
+@media (max-width: 767.98px) {
+  .app-account { justify-content: space-between; }
+}

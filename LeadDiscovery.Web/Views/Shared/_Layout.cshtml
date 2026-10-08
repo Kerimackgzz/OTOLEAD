@@ -5,6 +5,10 @@
     // Gezinme bağlantıları yalnızca ilgili rota gerçekten varsa üretilir (Url.Action yoksa null döner).
     var campaignsUrl = Url.Action("Index", "Campaigns");
     var newCampaignUrl = Url.Action("New", "Campaigns");
+    // Oturum bağlantıları da yalnızca rota gerçekten varsa üretilir (giriş/çıkış controller'ı Agent 2'nindir).
+    var loginUrl = Url.Action("Login", "Account");
+    var logoutUrl = Url.Action("Logout", "Account");
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -51,6 +55,25 @@
                         <input type="radio" name="theme" id="theme-dark" value="dark" /><label for="theme-dark">Koyu</label>
                     </div>
                 </fieldset>
+
+                @if (isSignedIn)
+                {
+                    <div class="app-account">
+                        <span class="app-account__name">@User.Identity!.Name</span>
+                        @if (logoutUrl is not null)
+                        {
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="app-account__form">
+                                <button type="submit" class="btn btn-secondary btn-sm">Çıkış</button>
+                            </form>
+                        }
+                    </div>
+                }
+                else if (loginUrl is not null)
+                {
+                    <div class="app-account">
+                        <a class="btn btn-secondary btn-sm" href="@loginUrl">Giriş yap</a>
+                    </div>
+                }
             </div>
         </div>
     </header>
@@ -62,9 +85,9 @@
                 <partial name="_Icon" model="@("flask")" />
                 <p class="mb-0">
                     <strong>DEMO VERİSİ.</strong>
-                    Kampanyalar, adaylar, skorlar ve ICP önerileri örnektir; gerçek bir kaynaktan aday bulunmamış,
-                    backend ve yapay zekâ servislerine bağlanılmamıştır. Yaptığınız değişiklikler yalnızca uygulama
-                    yeniden başlayana kadar saklanır.
+                    Kampanya, aday, skor ve ICP verileri örnektir; gerçek bir kaynaktan aday bulunmamış,
+                    bu veriler backend ve yapay zekâ servislerine bağlanmamıştır. Kampanya ve ICP değişiklikleriniz
+                    yalnızca uygulama yeniden başlayana kadar saklanır.
                 </p>
             </div>
         </section>

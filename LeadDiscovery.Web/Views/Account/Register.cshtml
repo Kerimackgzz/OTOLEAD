@@ -1,0 +1,56 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+    var loginUrl = Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl });
+}
+
+<div class="auth-card">
+    <div class="page-header">
+        <div>
+            <h1>Kayıt ol</h1>
+            <p class="page-header__lead">E-posta adresiniz ve bir parolayla hesap oluşturun.</p>
+        </div>
+    </div>
+
+    <form asp-controller="Account" asp-action="Register" method="post" data-busy-form>
+        <div asp-validation-summary="All" role="alert"><strong>Kayıt tamamlanamadı:</strong></div>
+
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <div class="field">
+            <label asp-for="Email" class="form-label">E-posta</label>
+            <input asp-for="Email" type="email" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="Email-error" />
+            <span asp-validation-for="Email" id="Email-error" class="field-validation-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Password" class="form-label">Parola</label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+            <p class="form-hint" id="Password-hint">@AccountMessages.PasswordRequirements</p>
+            <span asp-validation-for="Password" id="Password-error" class="field-validation-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="ConfirmPassword" class="form-label">Parolayı tekrar yazın</label>
+            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" aria-describedby="ConfirmPassword-error" />
+            <span asp-validation-for="ConfirmPassword" id="ConfirmPassword-error" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" data-busy-text="Kayıt oluşturuluyor…">Kayıt ol</button>
+        </div>
+    </form>
+
+    @if (loginUrl is not null)
+    {
+        <p class="auth-card__alt">Zaten hesabınız var mı? <a href="@loginUrl">Giriş yapın</a></p>
+    }
+</div>
+
+@section Head {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

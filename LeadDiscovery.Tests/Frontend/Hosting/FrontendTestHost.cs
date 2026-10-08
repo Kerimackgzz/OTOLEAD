@@ -22,7 +22,9 @@ internal sealed class FrontendTestHost : IAsyncDisposable
 
     private FrontendTestHost(WebApplication app) => _app = app;
 
-    public static async Task<FrontendTestHost> StartAsync(Action<IServiceCollection>? configure = null)
+    public static async Task<FrontendTestHost> StartAsync(
+        Action<IServiceCollection>? configure = null,
+        Action<WebApplication>? configureApp = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -42,6 +44,8 @@ internal sealed class FrontendTestHost : IAsyncDisposable
         configure?.Invoke(builder.Services);
 
         var app = builder.Build();
+        // Test kimliği gibi hat başı davranışlar (UseRouting'ten önce çalışır).
+        configureApp?.Invoke(app);
         // Sunucu Türkçe kültürde çalışsa bile sayfalar doğru davranmalı (ondalık, tarih, arama): istek kültürü tr-TR.
         app.UseRequestLocalization(new RequestLocalizationOptions().SetDefaultCulture("tr-TR"));
         app.UseStatusCodePagesWithReExecute("/error/{0}");
@@ -75,9 +79,13 @@ public class FrontendHostFixture : IAsyncLifetime
     {
     }
 
+    protected virtual void ConfigureApp(WebApplication app)
+    {
+    }
+
     public HttpClient CreateClient() => _host!.CreateClient();
 
-    public async Task InitializeAsync() => _host = await FrontendTestHost.StartAsync(ConfigureServices);
+    public async Task InitializeAsync() => _host = await FrontendTestHost.StartAsync(ConfigureServices, ConfigureApp);
 
     public async Task DisposeAsync()
     {
