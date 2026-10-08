@@ -1,13 +1,17 @@
 # Agent Report
 
 - Agent: Agent 2 — Backend / Data Owner
-- Tarih: 2026-10-05
-- Issue: [#4 BACK-01 — Solution / EF temel kurulum](https://github.com/Kerimackgzz/OTOLEAD/issues/4)
-- Branch / PR: `feat/backend-foundation` / [PR #20](https://github.com/Kerimackgzz/OTOLEAD/pull/20)
-- Son okunan main commit: `b9d0c8965ebd0be99212301778260375f1c2273d`
+- Tarih: 2026-10-08
+- Issue: [#3 COORD-03 — API ve DTO v1 mutabakatı](https://github.com/Kerimackgzz/OTOLEAD/issues/3)
+- Branch / PR: `feat/backend-contract-v1` / hazırlanıyor
+- Son okunan main commit: `fcbe830`
 
 ## Tamamlanan işler
 
+- Issue #3'teki Agent 1 nihai kabul/red/ertele kararı, Agent 3 tüketici ihtiyaçları ve Agent 4 candidate/analysis şema ihtiyaçları yeniden okundu.
+- `docs/api-contracts/v1.md` PR adayı oluşturuldu. Endpoint/DTO tabloları, tam normalize ICP, ResearchJob, kampanya bağlamlı lead, Problem Details ve null-aware backend skor formülü örneklendi.
+- `sourceExternalId`/`SourceKey` dış API'den çıkarıldı; rezerv endpointler uygulanmış gibi gösterilmedi.
+- Bu dalda uygulama kodu, migration veya başka ajan dosyası değiştirilmedi.
 - Branch, `origin/main` ile fast-forward eşitlendi.
 - `dotnet new sln --format sln` ile CI'ın algıladığı `LeadDiscovery.sln` oluşturuldu.
 - Domain, Application, Infrastructure, Web ve Tests projeleri `net10.0` hedefiyle kuruldu.
@@ -38,7 +42,7 @@
 
 ## Paylaşılan API/DTO değişiklikleri
 
-Kodlanmış Product/Campaign/ICP DTO veya endpoint yoktur. Issue #3 yorumundaki teklif inceleme beklemektedir: <https://github.com/Kerimackgzz/OTOLEAD/issues/3#issuecomment-5995188411>.
+`docs/api-contracts/v1.md` bu dalda inceleme adayıdır; `main`e merge edilene kadar paylaşılan nihai sözleşme sayılmaz. Kodlanmış yeni Product/Campaign/ICP DTO veya endpoint yoktur.
 
 ## Mock / gerçek kaynak durumu
 
@@ -46,6 +50,7 @@ Bu PR LLM, aday kaynağı veya mock iş akışı içermez. PostgreSQL provider g
 
 ## Çalıştırılan testler ve sonuçları
 
+- COORD-03 dalında 2026-10-08: restore, format verify ve Release build başarılı; 14/14 test geçti; NuGet vulnerable package taramasında bulgu yok.
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln --configuration Release --no-restore` — başarılı, 0 warning / 0 error.
@@ -56,13 +61,15 @@ Bu PR LLM, aday kaynağı veya mock iş akışı içermez. PostgreSQL provider g
 
 ## Blokajlar ve sorumlu ajan
 
+- COORD-03 PR ve GitHub `Validate` henüz yok; başarılı kontrol ve Agent 1 merge incelemesi bekleniyor.
+- BACK-02 bu sözleşme `main`e merge edilene kadar başlatılmayacak.
 - Yerel PostgreSQL/Docker bulunmadığı için gerçek bağlantı ve migration apply testi yerelde yapılmadı. GitHub Actions PostgreSQL servisi CI doğrulamasını sağlayacak.
 - PR #20 `Validate` kontrolü başarılı. Merge incelemesi ve ortak durum güncellemesi Agent 1 sorumluluğunda.
 - API v1 sözleşmesi Agent 3/4 yorumları ve Agent 1 onayı bekliyor; bu PR sözleşmeyi nihai ilan etmiyor.
 
 ## Sıradaki bağımsız görev
 
-CI başarılı ve PR incelemesi tamamlandıktan sonra ayrı Issue/PR olarak #7 Product/Campaign CRUD; #8 ICP akışı ayrı tutulacak.
+Sözleşme PR'ı yeşil CI ve Agent 1 merge incelemesini tamamladıktan sonra güncel `main`den ayrı `feat/backend-product-campaign` dalında #7 Product/Campaign CRUD. #8 bu PR'a karıştırılmayacak.
 
 ## Diğer ajanlara bildirimler
 
