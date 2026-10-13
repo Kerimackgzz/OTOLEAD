@@ -13,5 +13,6 @@
 | ADR-009 | 2026-10-05 | Kimlik doğrulama cookie tabanlı ASP.NET Core Identity; MVC girişe yönlendirebilir, `/api/v1` 401/403 döndürür | Accepted |
 | ADR-010 | 2026-10-05 | ICP onayı `proposalId`, opak `proposalVersion` ve tam normalize profil taşır; sürüm uyuşmazlığı RFC 7807 409'dur | Accepted — #27 ile yayımlandı |
 | ADR-011 | 2026-10-05 | Razor sunucu akışı kendi API'sine HTTP çağrısı yapmaz; Application servislerini süreç içinde kullanır | Accepted — entegrasyon bekliyor |
-| ADR-012 | 2026-10-08 | LLM/kaynak sağlayıcı arayüzleri Application abstraction katmanında; uygulamalar Infrastructure'da bulunur | Accepted — #28 düzeltmesi bekliyor |
-| ADR-013 | 2026-10-08 | Ham provider exception/payload katman sınırından çıkmaz; internal `llm_*` kodları API v1 ResearchJob hata kodlarına açıkça eşlenir | Accepted — #28/BACK-03 uygulaması bekliyor |
+| ADR-012 | 2026-10-08 | LLM/kaynak sağlayıcı arayüzleri Application abstraction katmanında; uygulamalar Infrastructure'da bulunur | Accepted — #28 ile uygulandı |
+| ADR-013 | 2026-10-08 | Ham provider exception/payload katman sınırından çıkmaz; internal `llm_*` kodları API v1 ResearchJob hata kodlarına açıkça eşlenir | Accepted — sağlayıcı sınırı #28 ile uygulandı; API mapping BACK-03/INTEG-01 bekliyor |
+| ADR-014 | 2026-10-13 | Frontend DEMO katmanı da ülke/para kodlarında gerçek ISO üyeliğini doğrular; geçerli küçük harfli girdileri normalize eder | Accepted — #24 ile uygulandı |

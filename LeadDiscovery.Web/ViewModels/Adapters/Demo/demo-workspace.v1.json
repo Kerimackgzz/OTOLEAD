@@ -1,0 +1,1250 @@
+{
+  "_uyari": "DEMO VERİSİ. Aşağıdaki kampanyalar, adaylar ve analizler kurgusaldır; hiçbir gerçek kişi, hesap veya kaynaktan alınmamıştır. Şekil docs/api-contracts/v1.md sözleşmesinin frontend yansımasıdır (bkz. ContractDtos.cs); sözleşmede tanımlı olmayan 'leads[].primarySignal/analysisSummary/intentLevel' yalnızca liste satırı içindir.",
+  "campaigns": [
+    {
+      "id": "c0a00000-0000-4000-8000-000000000001",
+      "name": "Kart ve bütçe uygulaması — İngiltere",
+      "description": null,
+      "status": "Active",
+      "product": {"id":"d0a00000-0000-4000-8000-000000000001","name":"PocketWise (örnek ürün)","salesModel":"B2C","country":"GB"},
+      "icpStatus": "Approved",
+      "leadCount": 12,
+      "containsMockData": true,
+      "createdAt": "2026-09-22T08:30:00Z",
+      "updatedAt": "2026-09-28T09:40:00Z"
+    },
+    {
+      "id": "c0a00000-0000-4000-8000-000000000002",
+      "name": "Ödeme altyapısı — Almanya",
+      "description": null,
+      "status": "Draft",
+      "product": {"id":"d0a00000-0000-4000-8000-000000000002","name":"PayBridge API (örnek ürün)","salesModel":"B2B","country":"DE"},
+      "icpStatus": "Proposed",
+      "leadCount": 0,
+      "containsMockData": true,
+      "createdAt": "2026-09-29T14:05:00Z",
+      "updatedAt": "2026-09-29T14:05:00Z"
+    }
+  ],
+  "products": [
+    {
+      "campaignId": "c0a00000-0000-4000-8000-000000000001",
+      "product": {
+        "id": "d0a00000-0000-4000-8000-000000000001",
+        "name": "PocketWise (örnek ürün)",
+        "description": "Kart, ödeme ve bütçe yönetimini tek uygulamada toplayan, yurt dışı harcamalarda komisyon almayan bireysel finans uygulaması.",
+        "solvedProblem": "Yurt dışı kart komisyonları ve dağınık bütçe takibi",
+        "country": "GB",
+        "region": null,
+        "minPrice": 0,
+        "maxPrice": 12,
+        "currency": "GBP",
+        "salesModel": "B2C",
+        "targetIndustries": ["Kişisel finans","Dijital bankacılık"],
+        "notes": "18–50 yaş arası bireysel kullanıcılar. Örnek veridir.",
+        "createdAt": "2026-09-22T08:30:00Z",
+        "updatedAt": "2026-09-22T08:30:00Z"
+      }
+    },
+    {
+      "campaignId": "c0a00000-0000-4000-8000-000000000002",
+      "product": {
+        "id": "d0a00000-0000-4000-8000-000000000002",
+        "name": "PayBridge API (örnek ürün)",
+        "description": "E-ticaret şirketleri için birden çok ödeme sağlayıcısına yönlendirme yapan ve ödeme dönüşümünü izleyen API.",
+        "solvedProblem": "Ödeme reddi oranları ve tek sağlayıcıya bağımlılık",
+        "country": "DE",
+        "region": null,
+        "minPrice": 500,
+        "maxPrice": 5000,
+        "currency": "EUR",
+        "salesModel": "B2B",
+        "targetIndustries": ["E-ticaret","SaaS"],
+        "notes": null,
+        "createdAt": "2026-09-29T14:05:00Z",
+        "updatedAt": "2026-09-29T14:05:00Z"
+      }
+    }
+  ],
+  "icpProposals": [
+    {
+      "proposalId": "e0a00000-0000-4000-8000-000000000001",
+      "campaignId": "c0a00000-0000-4000-8000-000000000001",
+      "proposalVersion": "pv_demo0001",
+      "revision": 1,
+      "status": "Proposed",
+      "mode": "Ai",
+      "profile": {
+        "segments": ["Bireysel kullanıcılar (18–50 yaş)","Sık seyahat edenler","Bütçesini takip etmek isteyenler"],
+        "countries": ["GB"],
+        "industries": ["Kişisel finans","Dijital bankacılık","Ödeme ve seyahat kartları"],
+        "subIndustries": ["Bütçe uygulamaları","Döviz kartları"],
+        "companySizes": [],
+        "jobTitles": [],
+        "interests": ["Seyahat","Bütçe yönetimi","Nakitsiz ödeme","Cashback"],
+        "positiveKeywords": ["döviz kartı","komisyonsuz","bütçe uygulaması","dijital banka","seyahat kartı"],
+        "negativeKeywords": ["trading","yatırım tavsiyesi","kripto","kurumsal muhasebe"],
+        "platformSuggestions": ["Reddit","IndustryForum"],
+        "needSignals": ["Yurt dışı harcamalarda kart komisyonundan şikâyet","Harcamaların birden çok uygulamada dağınık izlenmesi"]
+      },
+      "reasoningSummary": "ÖRNEK (mock) öneri: Ürün bireysel kullanıcılara yönelik olduğundan kişi düzeyinde ilgi ve niyet sinyalleri öne çıkarıldı; şirket büyüklüğü ve unvan kriterleri boş bırakıldı. Yatırım odaklı konuşmalar ürün kapsamı dışında sayıldı.",
+      "provider": "deterministic-mock",
+      "model": "mock-icp-v1",
+      "promptVersion": "icp-v1",
+      "isMock": true,
+      "createdAt": "2026-09-22T08:35:00Z"
+    },
+    {
+      "proposalId": "e0a00000-0000-4000-8000-000000000002",
+      "campaignId": "c0a00000-0000-4000-8000-000000000002",
+      "proposalVersion": "pv_demo0001",
+      "revision": 1,
+      "status": "Proposed",
+      "mode": "Ai",
+      "profile": {
+        "segments": ["Orta ölçekli e-ticaret şirketleri","SaaS abonelik satıcıları"],
+        "countries": ["DE"],
+        "industries": ["E-ticaret","SaaS","Perakende teknolojisi"],
+        "subIndustries": ["Çevrimiçi moda","Dijital ürün satışı"],
+        "companySizes": ["51-200","201-500"],
+        "jobTitles": ["Finans Direktörü","CTO","Ödeme Ürün Yöneticisi"],
+        "interests": ["Ödeme dönüşüm oranı","Chargeback yönetimi"],
+        "positiveKeywords": ["ödeme entegrasyonu","checkout dönüşümü","ödeme sağlayıcısı değişimi"],
+        "negativeKeywords": ["ücretsiz","öğrenci projesi"],
+        "platformSuggestions": ["LinkedIn","CompanyWebsite"],
+        "needSignals": ["Yüksek ödeme reddi oranı","Tek ödeme sağlayıcısına bağımlılık"]
+      },
+      "reasoningSummary": "ÖRNEK (mock) öneri: B2B satış modeli için karar verici unvanlar ve şirket büyüklüğü kriterleri eklendi.",
+      "provider": "deterministic-mock",
+      "model": "mock-icp-v1",
+      "promptVersion": "icp-v1",
+      "isMock": true,
+      "createdAt": "2026-09-29T14:10:00Z"
+    }
+  ],
+  "approvedIcps": [
+    {
+      "campaignId": "c0a00000-0000-4000-8000-000000000001",
+      "proposalId": "e0a00000-0000-4000-8000-000000000001",
+      "proposalVersion": "pv_demo0001",
+      "profileVersion": "iv_demo0001",
+      "revision": 2,
+      "status": "Approved",
+      "profile": {
+        "segments": ["Bireysel kullanıcılar (18–50 yaş)","Sık seyahat edenler","Bütçesini takip etmek isteyenler"],
+        "countries": ["GB"],
+        "industries": ["Kişisel finans","Dijital bankacılık","Ödeme ve seyahat kartları"],
+        "subIndustries": ["Bütçe uygulamaları","Döviz kartları"],
+        "companySizes": [],
+        "jobTitles": [],
+        "interests": ["Seyahat","Bütçe yönetimi","Nakitsiz ödeme","Cashback"],
+        "positiveKeywords": ["döviz kartı","komisyonsuz","bütçe uygulaması","dijital banka","seyahat kartı"],
+        "negativeKeywords": ["trading","yatırım tavsiyesi","kripto","kurumsal muhasebe","reklam"],
+        "platformSuggestions": ["Reddit","IndustryForum"],
+        "needSignals": ["Yurt dışı harcamalarda kart komisyonundan şikâyet","Harcamaların birden çok uygulamada dağınık izlenmesi"]
+      },
+      "isMock": true,
+      "approvedAt": "2026-09-23T10:15:00Z"
+    }
+  ],
+  "leads": [
+    {
+      "campaignId": "c0a00000-0000-4000-8000-000000000001",
+      "items": [
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000001",
+          "primarySignal": "Seyahat kartı arıyor, yakında yurt dışına gidecek",
+          "analysisSummary": "Yakın tarihli seyahat planı olan ve kart seçeneklerini karşılaştıran kullanıcı; ürünle güçlü örtüşme.",
+          "intentLevel": "High",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000001",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_gezgin_01",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Londra, GB",
+              "industry": "Seyahat kartı",
+              "companySizeBand": null,
+              "publicSignals": ["Seyahat için en iyi kart önerisi var mı?"],
+              "collectedAt": "2026-09-28T09:10:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 100,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":89,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":90,"evidenceIds":["ev-2"],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":85,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":90,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":80,"evidenceIds":["ev-2"],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":90,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":90,"evidenceIds":[],"summary":"Satın almanın zamanlamasına dair ipucu."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [
+                {"summary":"Seyahat kartı arıyor","evidenceIds":["ev-1"]},
+                {"summary":"Yakın zamanda yurt dışı planı","evidenceIds":["ev-2"]}
+              ],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Gönderide gelecek ay yurt dışına gidileceği ve döviz komisyonlarından kaçınılmak istendiği belirtiliyor.",
+                  "observedAt": "2026-09-28T09:10:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Seyahat için en iyi kart önerisi var mı?»",
+                  "observedAt": "2026-09-28T09:10:00Z"
+                }
+              ],
+              "uncertainties": ["Bütçe aralığı belirtilmemiş"],
+              "whyFit": [
+                "Yakın tarihli seyahat planı ve kart karşılaştırma isteği",
+                "Ürünün yurt dışında komisyonsuz harcama özelliğiyle doğrudan örtüşüyor",
+                "Son üç gün içinde aktif"
+              ],
+              "whyNotHigher": ["Ücret beklentisini açıkça belirtmemiş","Aktivite tek topluluğa sınırlı"],
+              "missingData": ["Gelir / bütçe aralığı"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-28T09:40:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 92,
+              "category": "Hot",
+              "confidence": 88,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":100,"weight":0.3061,"weightedScore":30.61},
+                {"criterion":"need_signal","rawScore":89,"weight":0.1531,"weightedScore":13.62},
+                {"criterion":"product_fit","rawScore":90,"weight":0.1531,"weightedScore":13.78},
+                {"criterion":"customer_fit","rawScore":85,"weight":0.102,"weightedScore":8.67},
+                {"criterion":"price_fit","rawScore":90,"weight":0.102,"weightedScore":9.18},
+                {"criterion":"activity","rawScore":80,"weight":0.0816,"weightedScore":6.53},
+                {"criterion":"interest_fit","rawScore":90,"weight":0.051,"weightedScore":4.59},
+                {"criterion":"purchase_timing","rawScore":90,"weight":0.051,"weightedScore":4.59},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000002",
+          "primarySignal": "Bütçe yönetimi için uygulama arıyor",
+          "analysisSummary": "Bütçe uygulaması arayan ve günlük kullanım beklentisi olan kullanıcı.",
+          "intentLevel": "High",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000002",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_butce_yeni",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Manchester, GB",
+              "industry": "Bütçe uygulaması",
+              "companySizeBand": null,
+              "publicSignals": ["Bütçe yönetimi için iyi bir uygulama var mı?"],
+              "collectedAt": "2026-09-25T18:20:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 93,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":82,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":90,"evidenceIds":["ev-2"],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":80,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":80,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":80,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":90,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [
+                {"summary":"Bütçe uygulaması arıyor","evidenceIds":["ev-1"]},
+                {"summary":"Günlük kullanım beklentisi","evidenceIds":["ev-2"]}
+              ],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Gönderide harcamaları tek yerde izlemek istediği ve ücretsiz denemeye açık olduğu belirtiliyor.",
+                  "observedAt": "2026-09-25T18:20:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Bütçe yönetimi için iyi bir uygulama var mı?»",
+                  "observedAt": "2026-09-25T18:20:00Z"
+                }
+              ],
+              "uncertainties": ["Hangi bankayı kullandığı bilinmiyor"],
+              "whyFit": ["Bütçe takibi doğrudan ürünün ana işlevi","Ücretsiz denemeye açık olduğunu belirtmiş"],
+              "whyNotHigher": ["Kesin bir satın alma zamanı belirtmemiş"],
+              "missingData": ["Kullandığı banka / kart"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-26T07:05:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 87,
+              "category": "Hot",
+              "confidence": 80,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":93,"weight":0.3226,"weightedScore":30},
+                {"criterion":"need_signal","rawScore":82,"weight":0.1613,"weightedScore":13.23},
+                {"criterion":"product_fit","rawScore":90,"weight":0.1613,"weightedScore":14.52},
+                {"criterion":"customer_fit","rawScore":80,"weight":0.1075,"weightedScore":8.6},
+                {"criterion":"price_fit","rawScore":80,"weight":0.1075,"weightedScore":8.6},
+                {"criterion":"activity","rawScore":80,"weight":0.086,"weightedScore":6.88},
+                {"criterion":"interest_fit","rawScore":90,"weight":0.0538,"weightedScore":4.84},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000003",
+          "primarySignal": "Maaşını yönetmek için uygulama arıyor",
+          "analysisSummary": "Maaş ve harcamalarını tek uygulamada toplamak isteyen kullanıcı; fiyat konusunda esnek görünüyor.",
+          "intentLevel": "High",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000003",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_maas_takip",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Edinburgh, GB",
+              "industry": "Dijital banka",
+              "companySizeBand": null,
+              "publicSignals": ["Maaşımı yönetmek için uygulama arıyorum"],
+              "collectedAt": "2026-09-27T12:00:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 88,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":80,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":85,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":78,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":85,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":87,"evidenceIds":["ev-2"],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":70,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [
+                {"summary":"Maaş yönetimi","evidenceIds":["ev-1"]},
+                {"summary":"Tek uygulamada toplama isteği","evidenceIds":["ev-2"]}
+              ],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Birden çok uygulamayı bırakıp tek uygulamaya geçmek istediğini yazıyor.",
+                  "observedAt": "2026-09-27T12:00:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Maaşımı yönetmek için uygulama arıyorum»",
+                  "observedAt": "2026-09-27T12:00:00Z"
+                }
+              ],
+              "uncertainties": ["Aylık ücret beklentisi belirsiz"],
+              "whyFit": ["Ürünün ana kullanım senaryosunu tarif ediyor","Son iki günde aktif"],
+              "whyNotHigher": ["İlgi alanları ürünle kısmen örtüşüyor"],
+              "missingData": ["Aylık ücret beklentisi"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-27T13:10:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 84,
+              "category": "Hot",
+              "confidence": 73,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":88,"weight":0.3226,"weightedScore":28.39},
+                {"criterion":"need_signal","rawScore":80,"weight":0.1613,"weightedScore":12.9},
+                {"criterion":"product_fit","rawScore":85,"weight":0.1613,"weightedScore":13.71},
+                {"criterion":"customer_fit","rawScore":78,"weight":0.1075,"weightedScore":8.39},
+                {"criterion":"price_fit","rawScore":85,"weight":0.1075,"weightedScore":9.14},
+                {"criterion":"activity","rawScore":87,"weight":0.086,"weightedScore":7.48},
+                {"criterion":"interest_fit","rawScore":70,"weight":0.0538,"weightedScore":3.76},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000004",
+          "primarySignal": "Döviz kuru düşük kart araştırıyor",
+          "analysisSummary": "Kart karşılaştıran ama henüz karar aşamasında olmayan kullanıcı.",
+          "intentLevel": "Medium",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000004",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_kart_kasifi",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Londra, GB",
+              "industry": "Kredi kartı",
+              "companySizeBand": null,
+              "publicSignals": ["En düşük döviz kuru veren kart hangisi?"],
+              "collectedAt": "2026-09-18T16:45:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 83,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":68,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":80,"evidenceIds":["ev-2"],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":72,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":75,"evidenceIds":[],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":80,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":80,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Döviz kuru karşılaştırması","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Farklı kartların kur farklarını soruyor; seyahat tarihi belirtmiyor.",
+                  "observedAt": "2026-09-18T16:45:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «En düşük döviz kuru veren kart hangisi?»",
+                  "observedAt": "2026-09-18T16:45:00Z"
+                }
+              ],
+              "uncertainties": ["Seyahat planı olup olmadığı belirsiz","Fiyata duyarlılığı bilinmiyor"],
+              "whyFit": ["Döviz kuru konusu ürünün değer önerisiyle örtüşüyor"],
+              "whyNotHigher": ["Belirli bir satın alma zamanı yok","İlgisi karşılaştırma aşamasında"],
+              "missingData": ["Seyahat planı","Bütçe"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-19T08:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 78,
+              "category": "Warm",
+              "confidence": 70,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":83,"weight":0.3226,"weightedScore":26.77},
+                {"criterion":"need_signal","rawScore":68,"weight":0.1613,"weightedScore":10.97},
+                {"criterion":"product_fit","rawScore":80,"weight":0.1613,"weightedScore":12.9},
+                {"criterion":"customer_fit","rawScore":72,"weight":0.1075,"weightedScore":7.74},
+                {"criterion":"price_fit","rawScore":75,"weight":0.1075,"weightedScore":8.06},
+                {"criterion":"activity","rawScore":80,"weight":0.086,"weightedScore":6.88},
+                {"criterion":"interest_fit","rawScore":80,"weight":0.0538,"weightedScore":4.3},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000005",
+          "primarySignal": "Dijital bankaların avantajlarını öğreniyor",
+          "analysisSummary": "Dijital bankaları öğrenme aşamasında; ürüne ilgisi genel.",
+          "intentLevel": "Medium",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000005",
+              "sourceType": "IndustryForum",
+              "sourceUrl": null,
+              "displayName": "demo_dijital_banka",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Manchester, GB",
+              "industry": "Dijital banka",
+              "companySizeBand": null,
+              "publicSignals": ["Dijital bankaların avantajları neler?"],
+              "collectedAt": "2026-09-20T10:30:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 73,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":60,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":70,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":66,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":70,"evidenceIds":[],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":67,"evidenceIds":["ev-2"],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":70,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Dijital banka merakı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Geleneksel bankadan dijital bankaya geçişi düşündüğünü yazıyor.",
+                  "observedAt": "2026-09-20T10:30:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Dijital bankaların avantajları neler?»",
+                  "observedAt": "2026-09-20T10:30:00Z"
+                }
+              ],
+              "uncertainties": ["Ne zaman karar vereceği bilinmiyor"],
+              "whyFit": ["Dijital bankacılık ICP sektörleriyle eşleşiyor"],
+              "whyNotHigher": ["Satın alma niyeti dolaylı","Aktivite eski"],
+              "missingData": ["Karar zamanı"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-21T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 69,
+              "category": "Warm",
+              "confidence": 63,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":73,"weight":0.3226,"weightedScore":23.55},
+                {"criterion":"need_signal","rawScore":60,"weight":0.1613,"weightedScore":9.68},
+                {"criterion":"product_fit","rawScore":70,"weight":0.1613,"weightedScore":11.29},
+                {"criterion":"customer_fit","rawScore":66,"weight":0.1075,"weightedScore":7.1},
+                {"criterion":"price_fit","rawScore":70,"weight":0.1075,"weightedScore":7.53},
+                {"criterion":"activity","rawScore":67,"weight":0.086,"weightedScore":5.76},
+                {"criterion":"interest_fit","rawScore":70,"weight":0.0538,"weightedScore":3.76},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000006",
+          "primarySignal": "Öğrenciler için dijital banka soruyor",
+          "analysisSummary": "Öğrenci profili; fiyata duyarlı, ürünün ücretsiz katmanıyla ilgilenebilir.",
+          "intentLevel": "Medium",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000006",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_ogrenci_hayat",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Leeds, GB",
+              "industry": "Dijital banka",
+              "companySizeBand": null,
+              "publicSignals": ["Öğrenciler için en iyi dijital banka hangisi?"],
+              "collectedAt": "2026-09-27T20:15:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 66,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":62,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":70,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":60,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":65,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":67,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":70,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Öğrenci hesabı arıyor","evidenceIds":["ev-1"]},{"summary":"Fiyata duyarlı","evidenceIds":["ev-2"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Ücretsiz seçenekleri öncelediğini ve harcamalarını takip etmek istediğini yazıyor.",
+                  "observedAt": "2026-09-27T20:15:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Öğrenciler için en iyi dijital banka hangisi?»",
+                  "observedAt": "2026-09-27T20:15:00Z"
+                }
+              ],
+              "uncertainties": ["Ücretli plana geçiş isteği belirsiz"],
+              "whyFit": ["Bütçe takibi ilgisi var","Yakın tarihte aktif"],
+              "whyNotHigher": ["Fiyat beklentisi ürünün ücretli planının altında olabilir"],
+              "missingData": ["Gelir durumu"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-28T07:30:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 66,
+              "category": "Warm",
+              "confidence": 65,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":66,"weight":0.3226,"weightedScore":21.29},
+                {"criterion":"need_signal","rawScore":62,"weight":0.1613,"weightedScore":10},
+                {"criterion":"product_fit","rawScore":70,"weight":0.1613,"weightedScore":11.29},
+                {"criterion":"customer_fit","rawScore":60,"weight":0.1075,"weightedScore":6.45},
+                {"criterion":"price_fit","rawScore":65,"weight":0.1075,"weightedScore":6.99},
+                {"criterion":"activity","rawScore":67,"weight":0.086,"weightedScore":5.76},
+                {"criterion":"interest_fit","rawScore":70,"weight":0.0538,"weightedScore":3.76},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000007",
+          "primarySignal": "Bütçe yönetim yöntemi arıyor",
+          "analysisSummary": "Tablo mu uygulama mı diye düşünüyor; ilgi var ancak aktivite eski.",
+          "intentLevel": "Medium",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000007",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_butce_kurdu",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Londra, GB",
+              "industry": "Bütçe uygulaması",
+              "companySizeBand": null,
+              "publicSignals": ["Bütçe için tablo mu uygulama mı kullanmalıyım?"],
+              "collectedAt": "2026-09-10T08:00:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 52,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":50,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":60,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":55,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":50,"evidenceIds":[],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":60,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":50,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Bütçe yöntemi arayışı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Elle tablo tutmaktan yorulduğunu ancak uygulamalara güvenmediğini yazıyor.",
+                  "observedAt": "2026-09-10T08:00:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Bütçe için tablo mu uygulama mı kullanmalıyım?»",
+                  "observedAt": "2026-09-10T08:00:00Z"
+                }
+              ],
+              "uncertainties": ["Güncel aktivite yok"],
+              "whyFit": ["Bütçe takibi ihtiyacı açık"],
+              "whyNotHigher": ["Uygulamalara güvensizlik","Son aktivite 2+ hafta önce"],
+              "missingData": ["Güncel aktivite","Bütçe"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-12T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 54,
+              "category": "Potential",
+              "confidence": 55,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":52,"weight":0.3226,"weightedScore":16.77},
+                {"criterion":"need_signal","rawScore":50,"weight":0.1613,"weightedScore":8.06},
+                {"criterion":"product_fit","rawScore":60,"weight":0.1613,"weightedScore":9.68},
+                {"criterion":"customer_fit","rawScore":55,"weight":0.1075,"weightedScore":5.91},
+                {"criterion":"price_fit","rawScore":50,"weight":0.1075,"weightedScore":5.38},
+                {"criterion":"activity","rawScore":60,"weight":0.086,"weightedScore":5.16},
+                {"criterion":"interest_fit","rawScore":50,"weight":0.0538,"weightedScore":2.69},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000008",
+          "primarySignal": "Yeni ödeme yöntemi denemeyi düşünüyor",
+          "analysisSummary": "Genel ödeme merakı; konum ve kaynak bilgisi eksik olduğundan kesin karar verilemedi.",
+          "intentLevel": "Medium",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000008",
+              "sourceType": "IndustryForum",
+              "sourceUrl": null,
+              "displayName": "demo_para_yonet",
+              "companyName": null,
+              "jobTitle": null,
+              "location": null,
+              "industry": "Dijital banka",
+              "companySizeBand": null,
+              "publicSignals": ["Yeni bir ödeme yöntemi denemeli miyim?"],
+              "collectedAt": "2026-09-14T11:00:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"NeedsReview","reviewReason":"Konum bilgisi eksik; ICP ülke kriteri doğrulanamadı."},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 43,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":45,"evidenceIds":[],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":50,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":50,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":45,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":53,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":50,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Ödeme yöntemi merakı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Kısa bir soru; ayrıntı veya bağlam yok.",
+                  "observedAt": "2026-09-14T11:00:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Yeni bir ödeme yöntemi denemeli miyim?»",
+                  "observedAt": "2026-09-14T11:00:00Z"
+                }
+              ],
+              "uncertainties": ["Konum bilinmiyor","Bağlam çok kısa"],
+              "whyFit": ["Ödeme yöntemlerine ilgi var"],
+              "whyNotHigher": ["Bağlam yetersiz","Konum doğrulanamadı"],
+              "missingData": ["Konum","Bütçe","Kullanım amacı"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-15T09:30:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 47,
+              "category": "Potential",
+              "confidence": 50,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":43,"weight":0.3226,"weightedScore":13.87},
+                {"criterion":"need_signal","rawScore":45,"weight":0.1613,"weightedScore":7.26},
+                {"criterion":"product_fit","rawScore":50,"weight":0.1613,"weightedScore":8.06},
+                {"criterion":"customer_fit","rawScore":50,"weight":0.1075,"weightedScore":5.38},
+                {"criterion":"price_fit","rawScore":45,"weight":0.1075,"weightedScore":4.84},
+                {"criterion":"activity","rawScore":53,"weight":0.086,"weightedScore":4.56},
+                {"criterion":"interest_fit","rawScore":50,"weight":0.0538,"weightedScore":2.69},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000009",
+          "primarySignal": "Genel bilgi arıyor",
+          "analysisSummary": "Uluslararası ödeme konusunda bilgi topluyor; kısa vadede satın alma sinyali zayıf.",
+          "intentLevel": "Low",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000009",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_nakitsiz_ay",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Belfast, GB",
+              "industry": "Uluslararası ödeme",
+              "companySizeBand": null,
+              "publicSignals": ["Yeni bir ödeme yöntemi kullanmalı mıyım?"],
+              "collectedAt": "2026-09-05T14:10:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 35,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":35,"evidenceIds":[],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":40,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":40,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":40,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":40,"evidenceIds":["ev-2"],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":40,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Genel merak","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Somut bir ihtiyaç veya zaman belirtmiyor.",
+                  "observedAt": "2026-09-05T14:10:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Yeni bir ödeme yöntemi kullanmalı mıyım?»",
+                  "observedAt": "2026-09-05T14:10:00Z"
+                }
+              ],
+              "uncertainties": ["İhtiyaç belirsiz"],
+              "whyFit": ["ICP ülkesinde ve konusunda"],
+              "whyNotHigher": ["Satın alma niyeti düşük","Aktivite eski"],
+              "missingData": ["Somut ihtiyaç"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-07T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 38,
+              "category": "Cold",
+              "confidence": 58,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":35,"weight":0.3226,"weightedScore":11.29},
+                {"criterion":"need_signal","rawScore":35,"weight":0.1613,"weightedScore":5.65},
+                {"criterion":"product_fit","rawScore":40,"weight":0.1613,"weightedScore":6.45},
+                {"criterion":"customer_fit","rawScore":40,"weight":0.1075,"weightedScore":4.3},
+                {"criterion":"price_fit","rawScore":40,"weight":0.1075,"weightedScore":4.3},
+                {"criterion":"activity","rawScore":40,"weight":0.086,"weightedScore":3.44},
+                {"criterion":"interest_fit","rawScore":40,"weight":0.0538,"weightedScore":2.15},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000010",
+          "primarySignal": "Yalnızca kampanya ve indirim arıyor",
+          "analysisSummary": "Kampanya odaklı; aktivite tarihi belirsiz olduğundan ayrıca incelenmesi önerilir.",
+          "intentLevel": "Low",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000010",
+              "sourceType": "IndustryForum",
+              "sourceUrl": null,
+              "displayName": "demo_kampanya_avi",
+              "companyName": null,
+              "jobTitle": null,
+              "location": null,
+              "industry": "Kredi kartı",
+              "companySizeBand": null,
+              "publicSignals": ["Sadece kampanya arıyorum"],
+              "collectedAt": "2026-09-12T09:45:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"NeedsReview","reviewReason":"Son aktivite tarihi belirsiz."},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 31,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":30,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":35,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {"criterion":"price_fit","value":35,"evidenceIds":[],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":40,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":30,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Kampanya avcılığı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Ürün özelliklerinden çok kampanyalarla ilgileniyor.",
+                  "observedAt": "2026-09-12T09:45:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "IndustryForum",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Sadece kampanya arıyorum»",
+                  "observedAt": "2026-09-12T09:45:00Z"
+                }
+              ],
+              "uncertainties": ["Aktivite tarihi belirsiz","Konum bilinmiyor"],
+              "whyFit": ["Kredi kartı konusuyla ilgili"],
+              "whyNotHigher": ["Kampanya dışında ürün ilgisi yok","Fiyat odaklı"],
+              "missingData": ["Konum","Aktivite tarihi"],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-13T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 33,
+              "category": "Cold",
+              "confidence": 45,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":31,"weight":0.3614,"weightedScore":11.2},
+                {"criterion":"need_signal","rawScore":30,"weight":0.1807,"weightedScore":5.42},
+                {"criterion":"product_fit","rawScore":35,"weight":0.1807,"weightedScore":6.33},
+                {"criterion":"customer_fit","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"price_fit","rawScore":35,"weight":0.1205,"weightedScore":4.22},
+                {"criterion":"activity","rawScore":40,"weight":0.0964,"weightedScore":3.86},
+                {"criterion":"interest_fit","rawScore":30,"weight":0.0602,"weightedScore":1.81},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000011",
+          "primarySignal": "Sadece indirim ve cashback arıyor",
+          "analysisSummary": "Fiyat odaklı, ürünün ücretli özelliklerine ilgisi düşük.",
+          "intentLevel": "Low",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000011",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_indirim_yakala",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Bristol, GB",
+              "industry": "Bütçe uygulaması",
+              "companySizeBand": null,
+              "publicSignals": ["Sadece indirim ve cashback arıyorum"],
+              "collectedAt": "2026-09-01T19:30:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 23,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":20,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":25,"evidenceIds":["ev-2"],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":30,"evidenceIds":[],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":25,"evidenceIds":[],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":27,"evidenceIds":[],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":20,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Cashback odaklı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Ücretli bir uygulamaya para vermek istemediğini belirtiyor.",
+                  "observedAt": "2026-09-01T19:30:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Sadece indirim ve cashback arıyorum»",
+                  "observedAt": "2026-09-01T19:30:00Z"
+                }
+              ],
+              "uncertainties": [],
+              "whyFit": ["Bütçe uygulaması konusunda gönderi paylaşmış"],
+              "whyNotHigher": ["Ücretli ürüne ilgi yok","Aktivite eski"],
+              "missingData": [],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-03T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 24,
+              "category": "Cold",
+              "confidence": 60,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":23,"weight":0.3226,"weightedScore":7.42},
+                {"criterion":"need_signal","rawScore":20,"weight":0.1613,"weightedScore":3.23},
+                {"criterion":"product_fit","rawScore":25,"weight":0.1613,"weightedScore":4.03},
+                {"criterion":"customer_fit","rawScore":30,"weight":0.1075,"weightedScore":3.23},
+                {"criterion":"price_fit","rawScore":25,"weight":0.1075,"weightedScore":2.69},
+                {"criterion":"activity","rawScore":27,"weight":0.086,"weightedScore":2.32},
+                {"criterion":"interest_fit","rawScore":20,"weight":0.0538,"weightedScore":1.08},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        },
+        {
+          "leadId": "f0a00000-0000-4000-8000-000000000012",
+          "primarySignal": "Yatırım platformu arıyor (negatif kriter)",
+          "analysisSummary": "Yatırım odaklı; ürün kapsamı dışında. Negatif anahtar kelime eşleşmesi.",
+          "intentLevel": "Low",
+          "detail": {
+            "campaignId": "c0a00000-0000-4000-8000-000000000001",
+            "candidate": {
+              "id": "f0a00000-0000-4000-8000-000000000012",
+              "sourceType": "Reddit",
+              "sourceUrl": null,
+              "displayName": "demo_yatirim_odak",
+              "companyName": null,
+              "jobTitle": null,
+              "location": "Londra, GB",
+              "industry": "Yatırım (hedef dışı)",
+              "companySizeBand": null,
+              "publicSignals": ["Yatırım için en iyi platform hangisi?"],
+              "collectedAt": "2026-08-31T07:20:00Z",
+              "isMock": true
+            },
+            "prefilter": {"decision":"Included","reviewReason":null},
+            "analysis": {
+              "metrics": [
+                {
+                  "criterion": "purchase_intent",
+                  "value": 11,
+                  "evidenceIds": ["ev-1","ev-2"],
+                  "summary": "Satın alma isteğini gösteren ifadeler."
+                },
+                {"criterion":"need_signal","value":8,"evidenceIds":["ev-1","ev-2"],"summary":"İhtiyaca işaret eden sinyaller."},
+                {"criterion":"product_fit","value":15,"evidenceIds":[],"summary":"Ürünün kapsamıyla örtüşme."},
+                {"criterion":"customer_fit","value":10,"evidenceIds":["ev-2"],"summary":"Hedef müşteri profiliyle örtüşme."},
+                {"criterion":"price_fit","value":10,"evidenceIds":["ev-2"],"summary":"Fiyat beklentisi ile ürün fiyatı."},
+                {"criterion":"activity","value":20,"evidenceIds":["ev-2"],"summary":"Son dönemdeki aktivite."},
+                {"criterion":"interest_fit","value":10,"evidenceIds":[],"summary":"İlgi alanlarının ürünle örtüşmesi."},
+                {"criterion":"purchase_timing","value":null,"evidenceIds":[],"summary":"Bu ölçüt için güvenilir kanıt yok."},
+                {
+                  "criterion": "decision_authority",
+                  "value": null,
+                  "evidenceIds": [],
+                  "summary": "Bireysel adayda uygulanamaz: karar verici ayrımı yok."
+                }
+              ],
+              "needSignals": [{"summary":"Yatırım platformu arayışı","evidenceIds":["ev-1"]}],
+              "evidence": [
+                {
+                  "id": "ev-1",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Yalnızca yatırım ve trading araçlarından söz ediyor.",
+                  "observedAt": "2026-08-31T07:20:00Z"
+                },
+                {
+                  "id": "ev-2",
+                  "sourceType": "Reddit",
+                  "sourceUrl": null,
+                  "summary": "Herkese açık gönderi: «Yatırım için en iyi platform hangisi?»",
+                  "observedAt": "2026-08-31T07:20:00Z"
+                }
+              ],
+              "uncertainties": [],
+              "whyFit": [],
+              "whyNotHigher": ["Yatırım odaklı; ürün kapsamı dışında","Negatif anahtar kelime: yatırım tavsiyesi / trading"],
+              "missingData": [],
+              "provider": "deterministic-mock",
+              "model": "mock-analysis-v1",
+              "promptVersion": "lead-analysis-v1",
+              "analysedAt": "2026-09-02T09:00:00Z",
+              "isMock": true
+            },
+            "score": {
+              "totalScore": 12,
+              "category": "OutOfScope",
+              "confidence": 73,
+              "breakdown": [
+                {"criterion":"purchase_intent","rawScore":11,"weight":0.3226,"weightedScore":3.55},
+                {"criterion":"need_signal","rawScore":8,"weight":0.1613,"weightedScore":1.29},
+                {"criterion":"product_fit","rawScore":15,"weight":0.1613,"weightedScore":2.42},
+                {"criterion":"customer_fit","rawScore":10,"weight":0.1075,"weightedScore":1.08},
+                {"criterion":"price_fit","rawScore":10,"weight":0.1075,"weightedScore":1.08},
+                {"criterion":"activity","rawScore":20,"weight":0.086,"weightedScore":1.72},
+                {"criterion":"interest_fit","rawScore":10,"weight":0.0538,"weightedScore":0.54},
+                {"criterion":"purchase_timing","rawScore":null,"weight":0,"weightedScore":null},
+                {"criterion":"decision_authority","rawScore":null,"weight":0,"weightedScore":null}
+              ],
+              "weightVersion": "b2c-v1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
