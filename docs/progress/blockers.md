@@ -4,11 +4,10 @@
 
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
-| FRONT-02 merge | #24'te v1 DTO uyumu: opak `proposalVersion`, tam 11 dizili profile, `userEdits` yok | Agent 3 | Mevcut bellek içi ekran DEMO olarak kalır | AUTH-01 görünüm çalışması |
 | FRONT-03 merge | #24 merge sonrası #25'in güncel main üzerine alınması ve yeni CI | Agent 3 + Agent 1 | Eski dal yalnızca inceleme referansıdır | Statik kod incelemesi |
 | AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
-| AI-01 merge | #28'de Application abstraction sınırı, sızdırmaz exception, varsayılan request retention yok ve provider provenance kontrolü | Agent 4 | Mock AI entegre sayılmaz | AI-02/03 tasarımı |
-| BACK-02 merge | #31'de v1 `totalCount` zarfı, gerçek ISO kod doğrulaması, ProblemDetails content-type testleri ve güncel main üzerinde yeni CI | Agent 2 | Controller inceliği, tenant sorguları ve PostgreSQL FK testi olumlu | BACK-03 tasarımı |
+| AI-01 merge | #28'in #24 sonrasındaki güncel main üzerine alınması ve yeni Validate | Agent 4 + Agent 1 | Mock AI entegre sayılmaz | AI-02/03 incelemesi |
+| BACK-02 merge | Kritik PR zinciri sonrasında #31'in en güncel main üzerine yeniden alınması ve yeni Validate | Agent 2 + Agent 1 | `c94fc4e` düzeltmeleri ve CI olumlu; henüz merge kapısı değil | BACK-03 tasarımı |
 | AI-02 merge | #28 düzeltilip merge edildikten sonra #32'nin güncel main'e rebase edilmesi ve yeni CI | Agent 4 | Mock şema/validator incelemesi sürebilir | AI-03 mock kaynak tasarımı |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
@@ -29,3 +28,5 @@
 - COORD-03 PR #27 merge edildi; `docs/api-contracts/v1.md` ortak onaylı sözleşmedir.
 - FRONT-01 PR #23 merge edildi; exact AngleSharp `1.8.2`, DEMO bandı ve birleşmiş main CI doğrulandı.
 - AUTH-01 Frontend görünüm PR #29 merge edildi; çalışır Identity akışı için Backend controller/service bağımlılığı aktif kalır.
+- FRONT-02 PR #24 `c1b59ab` üzerinde 417/417 test ve Validate [38367996186](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367996186) sonrası merge edildi; main CI [38368237648](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368237648) başarılıdır. Akış açıkça DEMO'dur.
+- BACK-02'nin sayfalama, ISO üyelik doğrulaması ve ProblemDetails test bulguları `c94fc4e` üzerinde giderildi; son sıra güncellemesi beklediği için açık blokaj olarak kalır.
