@@ -3,10 +3,15 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-13
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-front02-20261013` / açılacak durum PR'ı
-- Son okunan main commit: `0a2f6d9`
+- Branch / PR: `coord/status-ai01-20261013` / açılacak durum PR'ı
+- Son okunan main commit: `4233252`
 
 ## Tamamlanan işler
+
+- Durum PR #40 `cd222f0` üzerinde Validate [38368733622](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368733622) sonrası merge edildi; main CI [38370268273](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370268273) başarılıdır.
+- PR #28 AI-01 güncel main üzerine alındı. `5fefbd4` üzerinde format/build, 520/520 test, güvenlik taraması ve Validate [38370619545](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370619545) başarılı oldu.
+- #28 katman sınırı, ham exception/payload sızdırmama, varsayılan kapalı ve sınırlı request retention ile provenance açısından yeniden doğrulanıp merge edildi. Merge commit'i `4233252`; main CI [38370885563](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370885563) başarılıdır.
+- AI-01 yalnızca mock sağlayıcı temelidir; canlı LLM veya Backend entegrasyonu olarak raporlanmadı.
 
 - PR #24 FRONT-02'nin `c1b59ab` head'i v1 sözleşmesi, dosya sahipliği, DEMO ayrımı ve güvenlik açısından yeniden incelendi. `userEdits` bulunmadığı; `proposalId` GUID, `proposalVersion` opak string ve profilin 11 zorunlu diziyi taşıdığı doğrulandı.
 - Şekil kontrolü yerine deterministik gerçek ISO 3166-1/4217 üyeliği, `ZZ`/`XZY` reddi, geçerli küçük harfli kodların normalizasyonu ve proposalId tamper testi eklendi.
@@ -60,7 +65,7 @@
 
 - FRONT-01 kodu merge edilmiştir; fakat üretim controller/DI ve Backend veri akışıyla entegre değildir.
 - #24/#25 tamamen DEMO/bellek içi adaptördür; gerçek Backend/AI entegrasyonu değildir.
-- #28 mock LLM altyapısıdır; henüz merge edilmemiştir ve canlı LLM değildir.
+- #28 mock LLM altyapısı main'dedir; canlı LLM veya Backend entegrasyonu değildir.
 - Canlı LLM anahtarı ve izinli platform API erişimi yoktur.
 
 ## Çalıştırılan testler ve sonuçları
@@ -75,7 +80,6 @@
 ## Blokajlar ve sorumlu ajan
 
 - FRONT-03 (#25): güncel `0a2f6d9` main üzerine alınmalı; eski CI merge kapısı değildir.
-- AI-01 (#28): içerik düzeltmeleri doğrulandı; `0a2f6d9` sonrası güncel main ve yeni Validate gerekir.
 - AUTH-01 (#21): Frontend görünümleri merge edildi; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
 - BACK-02 (#31): bulgular giderildi; kritik PR zinciri bitince en güncel main alınmalı ve yeni CI bağlantısı verilmelidir. BACK-03 için henüz PR yoktur; Controller içinde iş mantığına izin verilmeyecek.
 - AI-02 (#32): #28'in merge'ini bekler; ardından güncel main'e rebase ve yeni CI gerekir. Mock prompt/şema gerçek entegrasyon değildir.
@@ -83,9 +87,9 @@
 
 ## Sıradaki bağımsız görev
 
-1. #28'i güncel main ve yeni CI üzerinde son kez inceleyip uygun ise birleştirmek.
-2. #32 ve #34'ü sırayla güncel main üzerine aldırıp mock sözleşme/güvenlik kapılarından geçirmek.
-3. #25 ve #31'i en güncel main üzerinde yeniden doğrulamak.
+1. #32 ve #34'ü sırayla güncel main üzerine aldırıp mock sözleşme/güvenlik kapılarından geçirmek.
+2. #25 ve #31'i en güncel main üzerinde yeniden doğrulamak.
+3. BACK-03 ve AUTH Backend teslimatlarına geçmek.
 4. Tüm gerçek entegrasyonlar merge edilince #15 uçtan uca smoke testini çalıştırmak.
 
 ## Diğer ajanlara bildirimler
