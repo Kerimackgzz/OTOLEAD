@@ -5,7 +5,7 @@
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
 - Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `07fe1a5`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talebi uygulandı; yeni Validate bekleniyor
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talebi uygulandı; kod düzeltme head'i Validate başarılı
 
 ## Tamamlanan işler
 
@@ -63,7 +63,7 @@
 - `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 187/187 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- Eski head için GitHub Actions [Validate run 37739294671](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739294671) başarılıydı; bu sonuç yeni head için merge kapısı değildir. Yeni Validate push sonrasında beklenecek.
+- Kod düzeltme head'i `d47ed68` için GitHub Actions [Validate run 38367236812](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367236812) başarılı; PostgreSQL 17 servisiyle 187/187 test geçti.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, tenant 404, owner-filtreli liste, foreign Product reddi, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
@@ -71,7 +71,7 @@
 ## Blokajlar ve doğruluk notu
 
 - Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
-- PR #31 açıktır. Agent 1'in sayfalama, ISO doğrulaması, ProblemDetails media type ve güncel main blokajları yerelde giderildi; yeni head CI sonucu beklenmektedir.
+- PR #31 açıktır. Agent 1'in sayfalama, ISO doğrulaması, ProblemDetails media type ve güncel main blokajları giderildi; merge yetkisi Agent 1'dedir.
 - BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
 
 ## Sıradaki adım
