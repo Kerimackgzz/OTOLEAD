@@ -21,11 +21,16 @@ internal static class HtmlClient
 
     /// <summary>Formu GET ile açıp anti-forgery belirtecini alır, alanlarla birlikte POST eder.</summary>
     public static async Task<HttpResponseMessage> PostFormAsync(
-        this HttpClient client, string formUrl, string postUrl, Dictionary<string, string> fields)
+        this HttpClient client, string formUrl, string postUrl, Dictionary<string, string> fields) =>
+        await client.PostFormPairsAsync(formUrl, postUrl, fields);
+
+    /// <summary>Aynı alan adı birden çok kez gönderilebilir (onay kutusu grupları).</summary>
+    public static async Task<HttpResponseMessage> PostFormPairsAsync(
+        this HttpClient client, string formUrl, string postUrl, IEnumerable<KeyValuePair<string, string>> fields)
     {
         var form = await client.GetDocumentAsync(formUrl);
-        fields["__RequestVerificationToken"] = form.QuerySelector("input[name=__RequestVerificationToken]")!.GetAttribute("value")!;
-        using var content = new FormUrlEncodedContent(fields);
+        var token = form.QuerySelector("input[name=__RequestVerificationToken]")!.GetAttribute("value")!;
+        using var content = new FormUrlEncodedContent(fields.Append(new KeyValuePair<string, string>("__RequestVerificationToken", token)));
         return await client.PostAsync(new Uri(postUrl, UriKind.Relative), content);
     }
 }

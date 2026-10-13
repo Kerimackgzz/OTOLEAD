@@ -1,0 +1,25 @@
+@* Liste değerleri için etiket düzenleyici. JavaScript yoksa "her satıra bir değer" yazılan bir textarea olarak çalışır. *@
+@model TagEditorViewModel
+@{
+    var id = Model.Name;
+    var helpId = id + "-help";
+    var hasError = ViewData.ModelState[Model.Name]?.Errors.Count > 0;
+}
+<fieldset class="tag-editor"
+          data-tag-editor
+          data-label="@Model.Label"
+          data-placeholder="@Model.Placeholder"
+          data-suggested="@System.Text.Json.JsonSerializer.Serialize(Model.Suggested)"
+          data-track-origin="@(Model.TrackOrigin ? "true" : null)">
+    <legend>@Model.Label</legend>
+    <p class="form-hint mt-0 mb-1" id="@helpId">@Model.Help</p>
+
+    <div data-tag-fallback>
+        <textarea class="form-control @(hasError ? "input-validation-error" : null)" id="@id" name="@Model.Name" rows="3" aria-label="@Model.Label"
+                  data-tag-source aria-describedby="@helpId @(id)-fallback">@Model.Value</textarea>
+        <p class="form-hint" id="@(id)-fallback">Her satıra bir değer yazın.</p>
+    </div>
+
+    @* JavaScript açıkken textarea gizlenir, etiket arayüzü onun yerine geçer; gönderilen değer yine textarea'dadır. *@
+    @Html.ValidationMessage(Model.Name, new { @class = "field-validation-error" })
+</fieldset>
