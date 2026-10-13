@@ -23,8 +23,7 @@ public sealed class ProductService(
             result.Items.Select(Map).ToArray(),
             page,
             pageSize,
-            result.TotalItems,
-            (int)Math.Ceiling(result.TotalItems / (double)pageSize));
+            result.TotalItems);
     }
 
     public async Task<ProductResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
@@ -88,14 +87,15 @@ public sealed class ProductService(
         ValidateOptional(request.Region, 100, "region", errors);
         ValidateOptional(request.Notes, 4000, "notes", errors);
 
-        if (country is not null && (country.Length != 2 || !country.All(char.IsAsciiLetter)))
+        if (country is not null && !IsoCodeCatalog.IsCountry(country))
             errors["country"] = ["country must be an ISO 3166-1 alpha-2 code."];
         if (request.MinPrice < 0)
             errors["minPrice"] = ["minPrice must be greater than or equal to 0."];
         if (request.MaxPrice < 0 || request.MaxPrice < request.MinPrice)
             errors["maxPrice"] = ["maxPrice must be greater than or equal to minPrice."];
-        if ((request.MinPrice is not null || request.MaxPrice is not null)
-            && (currency is null || currency.Length != 3 || !currency.All(char.IsAsciiLetter)))
+        if (currency is not null && !IsoCodeCatalog.IsCurrency(currency))
+            errors["currency"] = ["currency must be an ISO 4217 code."];
+        else if ((request.MinPrice is not null || request.MaxPrice is not null) && currency is null)
             errors["currency"] = ["currency must be a three-letter ISO 4217 code when a price is provided."];
         if (request.SalesModel is null || !Enum.IsDefined(request.SalesModel.Value))
             errors["salesModel"] = ["salesModel is invalid."];

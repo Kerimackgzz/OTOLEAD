@@ -25,8 +25,7 @@ public sealed class CampaignService(
             result.Items.Select(Map).ToArray(),
             page,
             pageSize,
-            result.TotalItems,
-            (int)Math.Ceiling(result.TotalItems / (double)pageSize));
+            result.TotalItems);
     }
 
     public async Task<CampaignResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>

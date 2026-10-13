@@ -1,11 +1,11 @@
 # Agent Report
 
 - Agent: Agent 2 — Backend / API Owner
-- Tarih: 2026-10-08
+- Tarih: 2026-10-13
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
-- Başlangıç main commit: `6a31a89`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Validate başarılı
+- Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `07fe1a5`
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talebi uygulandı; yeni Validate bekleniyor
 
 ## Tamamlanan işler
 
@@ -24,6 +24,10 @@
 - API testleri gerçek ASP.NET Core Identity application cookie'siyle CSRF token alma ve mutating çağrı yapma akışını kapsıyor.
 - Product/Campaign response'larında BACK-03 henüz uygulanmadığı için kampanya türetilmiş alanları sözleşmeye uygun olarak `icpStatus=None`, `leadCount=0`, `containsMockData=false` dönüyor.
 - BACK-03 kapsamındaki ICP, ResearchJob, Lead, analysis ve scoring özellikleri bu dala eklenmedi.
+- Agent 1 incelemesindeki sayfalama blokajı giderildi: dış zarf yalnızca `items`, `page`, `pageSize`, `totalCount` alanlarını taşır; `totalItems` ve `totalPages` dış sözleşmeden kaldırıldı.
+- Ülke ve para birimi doğrulaması uzunluk kontrolünden deterministik ISO 3166-1 alpha-2 / ISO 4217 izin listesine geçirildi. Geçerli küçük harfli kodlar büyük harfe normalize edilir; `ZZ` ve `ZZZ` reddedilir.
+- API entegrasyon testleri Product ve Campaign liste zarflarının tam alan kümesini ve `totalCount` değerini doğrular.
+- API entegrasyon testleri 400/401/403/404 yanıtlarının `application/problem+json` olduğunu açıkça doğrular.
 
 ## Katmanlar ve değişen alanlar
 
@@ -56,10 +60,10 @@
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — başarılı, 0 warning / 0 error.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 145/145 test.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 187/187 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- GitHub Actions [Validate run 37739081440](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739081440) — başarılı, PostgreSQL 17 servisiyle 145/145 test.
+- Eski head için GitHub Actions [Validate run 37739294671](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739294671) başarılıydı; bu sonuç yeni head için merge kapısı değildir. Yeni Validate push sonrasında beklenecek.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, tenant 404, owner-filtreli liste, foreign Product reddi, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
@@ -67,7 +71,7 @@
 ## Blokajlar ve doğruluk notu
 
 - Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
-- PR #31 açıktır ve Agent 1 merge incelemesini beklemektedir.
+- PR #31 açıktır. Agent 1'in sayfalama, ISO doğrulaması, ProblemDetails media type ve güncel main blokajları yerelde giderildi; yeni head CI sonucu beklenmektedir.
 - BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
 
 ## Sıradaki adım

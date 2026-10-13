@@ -17,11 +17,27 @@ public sealed class ProductCampaignApiTests
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Null(response.Headers.Location);
+        AssertProblemJson(response);
         Assert.Equal("urn:leaddiscovery:problem:unauthorized", problem.GetProperty("type").GetString());
 
         using var postResponse = await client.PostAsJsonAsync("/api/v1/products", ProductBody());
         Assert.Equal(HttpStatusCode.Unauthorized, postResponse.StatusCode);
         Assert.Null(postResponse.Headers.Location);
+    }
+
+    [Fact]
+    public async Task AuthenticatedApiRequestWithoutRequiredAccessReturnsProblem403()
+    {
+        await using var factory = new ApiWebApplicationFactory();
+        using var client = factory.CreateApiClient(Guid.NewGuid(), hasApiAccess: false);
+
+        using var response = await client.GetAsync("/api/v1/products");
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+        AssertProblemJson(response);
+        Assert.Equal("urn:leaddiscovery:problem:forbidden", problem.GetProperty("type").GetString());
     }
 
     [Fact]
@@ -34,6 +50,7 @@ public sealed class ProductCampaignApiTests
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        AssertProblemJson(response);
         Assert.Equal("urn:leaddiscovery:problem:csrf-validation-failed", problem.GetProperty("type").GetString());
     }
 
@@ -54,7 +71,12 @@ public sealed class ProductCampaignApiTests
         var product = await createProduct.Content.ReadFromJsonAsync<JsonElement>();
         var productId = product.GetProperty("id").GetGuid();
         Assert.Equal("GB", product.GetProperty("country").GetString());
+        Assert.Equal("GBP", product.GetProperty("currency").GetString());
         Assert.Single(product.GetProperty("targetIndustries").EnumerateArray());
+
+        using var listProducts = await client.GetAsync("/api/v1/products?page=1&pageSize=20");
+        var productPage = await listProducts.Content.ReadFromJsonAsync<JsonElement>();
+        AssertPageEnvelope(productPage, 1);
 
         using var getProduct = await client.GetAsync($"/api/v1/products/{productId}");
         Assert.Equal(HttpStatusCode.OK, getProduct.StatusCode);
@@ -90,7 +112,7 @@ public sealed class ProductCampaignApiTests
 
         using var listCampaigns = await client.GetAsync("/api/v1/campaigns?page=1&pageSize=20");
         var campaignPage = await listCampaigns.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(1, campaignPage.GetProperty("totalItems").GetInt64());
+        AssertPageEnvelope(campaignPage, 1);
 
         using var deleteCampaign = await SendAsync(
             client,
@@ -132,12 +154,14 @@ public sealed class ProductCampaignApiTests
 
         Assert.Equal(HttpStatusCode.NotFound, foreignResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknownResponse.StatusCode);
+        AssertProblemJson(foreignResponse);
+        AssertProblemJson(unknownResponse);
         Assert.Contains("urn:leaddiscovery:problem:not-found", foreignProblem, StringComparison.Ordinal);
         Assert.Contains("urn:leaddiscovery:problem:not-found", unknownProblem, StringComparison.Ordinal);
 
         using var listResponse = await otherClient.GetAsync("/api/v1/products");
         var page = await listResponse.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(0, page.GetProperty("totalItems").GetInt64());
+        AssertPageEnvelope(page, 0);
     }
 
     [Fact]
@@ -159,6 +183,7 @@ public sealed class ProductCampaignApiTests
             otherCsrf);
         var validation = await invalid.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        AssertProblemJson(invalid);
         Assert.True(validation.GetProperty("errors").TryGetProperty("name", out _));
         Assert.True(validation.GetProperty("errors").TryGetProperty("targetIndustries", out _));
 
@@ -178,25 +203,60 @@ public sealed class ProductCampaignApiTests
             otherCsrf);
         var unknownValidation = await unknownField.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(HttpStatusCode.BadRequest, unknownField.StatusCode);
+        AssertProblemJson(unknownField);
         Assert.Equal(
             "urn:leaddiscovery:problem:validation",
             unknownValidation.GetProperty("type").GetString());
     }
 
-    private static object ProductBody(string name = "Treasury Flow") => new
+    [Fact]
+    public async Task ProductCountryAndCurrencyRequireRealIsoCodes()
     {
-        name,
-        description = "Cash visibility",
-        solvedProblem = (string?)null,
-        country = "gb",
-        region = (string?)null,
-        minPrice = 500m,
-        maxPrice = 2500m,
-        currency = "gbp",
-        salesModel = "B2B",
-        targetIndustries = new[] { "SaaS", "saas" },
-        notes = (string?)null
-    };
+        await using var factory = new ApiWebApplicationFactory();
+        using var client = factory.CreateApiClient(Guid.NewGuid());
+        var csrfToken = await GetCsrfTokenAsync(client);
+
+        using var invalidCountry = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/v1/products",
+            ProductBody(country: "zz"),
+            csrfToken);
+        var countryProblem = await invalidCountry.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(HttpStatusCode.BadRequest, invalidCountry.StatusCode);
+        AssertProblemJson(invalidCountry);
+        Assert.True(countryProblem.GetProperty("errors").TryGetProperty("country", out _));
+
+        using var invalidCurrency = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/v1/products",
+            ProductBody(currency: "zzz"),
+            csrfToken);
+        var currencyProblem = await invalidCurrency.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(HttpStatusCode.BadRequest, invalidCurrency.StatusCode);
+        AssertProblemJson(invalidCurrency);
+        Assert.True(currencyProblem.GetProperty("errors").TryGetProperty("currency", out _));
+    }
+
+    private static object ProductBody(
+        string name = "Treasury Flow",
+        string country = "gb",
+        string currency = "gbp") =>
+        new
+        {
+            name,
+            description = "Cash visibility",
+            solvedProblem = (string?)null,
+            country,
+            region = (string?)null,
+            minPrice = 500m,
+            maxPrice = 2500m,
+            currency,
+            salesModel = "B2B",
+            targetIndustries = new[] { "SaaS", "saas" },
+            notes = (string?)null
+        };
 
     private static object InvalidProductBody() => new
     {
@@ -249,5 +309,23 @@ public sealed class ProductCampaignApiTests
         if (body is not null)
             request.Content = JsonContent.Create(body);
         return client.SendAsync(request);
+    }
+
+    private static void AssertProblemJson(HttpResponseMessage response) =>
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+    private static void AssertPageEnvelope(JsonElement page, long totalCount)
+    {
+        var expected = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "items",
+            "page",
+            "pageSize",
+            "totalCount"
+        };
+        var actual = page.EnumerateObject().Select(property => property.Name).ToHashSet(StringComparer.Ordinal);
+
+        Assert.True(expected.SetEquals(actual));
+        Assert.Equal(totalCount, page.GetProperty("totalCount").GetInt64());
     }
 }

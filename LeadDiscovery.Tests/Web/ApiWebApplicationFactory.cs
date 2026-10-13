@@ -3,6 +3,7 @@ using System.Security.Claims;
 using LeadDiscovery.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -27,10 +28,19 @@ internal sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.AddAuthorization(options =>
+            {
+                var apiAccessPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireClaim("api-access")
+                    .Build();
+                options.DefaultPolicy = apiAccessPolicy;
+                options.FallbackPolicy = apiAccessPolicy;
+            });
         });
     }
 
-    public HttpClient CreateApiClient(Guid? userId = null)
+    public HttpClient CreateApiClient(Guid? userId = null, bool hasApiAccess = true)
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -43,11 +53,13 @@ internal sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
             var options = Services
                 .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
                 .Get(IdentityConstants.ApplicationScheme);
-            var claims = new[]
+            var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, userId.Value.ToString()),
                 new Claim(ClaimTypes.Name, $"test-{userId.Value:N}")
             };
+            if (hasApiAccess)
+                claims.Add(new Claim("api-access", "true"));
             var principal = new ClaimsPrincipal(
                 new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme));
             var now = DateTimeOffset.UtcNow;
