@@ -16,3 +16,4 @@
 | ADR-012 | 2026-10-08 | LLM/kaynak sağlayıcı arayüzleri Application abstraction katmanında; uygulamalar Infrastructure'da bulunur | Accepted — #28 ile uygulandı |
 | ADR-013 | 2026-10-08 | Ham provider exception/payload katman sınırından çıkmaz; internal `llm_*` kodları API v1 ResearchJob hata kodlarına açıkça eşlenir | Accepted — sağlayıcı sınırı #28 ile uygulandı; API mapping BACK-03/INTEG-01 bekliyor |
 | ADR-014 | 2026-10-13 | Frontend DEMO katmanı da ülke/para kodlarında gerçek ISO üyeliğini doğrular; geçerli küçük harfli girdileri normalize eder | Accepted — #24 ile uygulandı |
+| ADR-015 | 2026-10-13 | AI analiz çıktısı yalnızca dokuz ham metrik ve kanıtları üretir; `null` kanıt yoktur, toplam skor/kategori/güven Backend tarafından hesaplanır | Accepted — #32 ile uygulandı |
