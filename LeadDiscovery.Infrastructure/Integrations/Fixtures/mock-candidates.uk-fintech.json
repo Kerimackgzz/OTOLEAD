@@ -1,0 +1,138 @@
+[
+  {
+    "id": "demo-c-001",
+    "displayName": "demo_saver_lou",
+    "location": "London, GB",
+    "signals": [
+      { "kind": "Post", "text": "Looking for a virtual card without foreign transaction fees for a two-week trip around Europe.", "observedAt": "2026-03-02T09:14:00Z" },
+      { "kind": "Post", "text": "My current bank charges a fee on every payment abroad, is there a better option?", "observedAt": "2026-03-05T18:40:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-002",
+    "displayName": "demo_budgetnerd",
+    "location": "Manchester, GB",
+    "signals": [
+      { "kind": "Post", "text": "Comparing budgeting apps because my spending tracker spreadsheet is a pain to keep updated.", "observedAt": "2026-02-20T12:05:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-003",
+    "displayName": "demo_freelance_ash",
+    "location": "Bristol, GB",
+    "jobTitle": "Freelance designer",
+    "signals": [
+      { "kind": "Post", "text": "How do you separate personal and business spending as a freelancer? Considering a digital bank card just for client expenses.", "observedAt": "2026-03-11T08:30:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-004",
+    "displayName": "demo_crypto_flip",
+    "location": "London, GB",
+    "signals": [
+      { "kind": "Post", "text": "Huge crypto giveaway this weekend, follow and repost to win.", "observedAt": "2026-03-08T20:00:00Z" },
+      { "kind": "Post", "text": "Best budgeting app? asking for my giveaway followers.", "observedAt": "2026-03-09T10:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-005",
+    "displayName": "demo_student_finn",
+    "location": "Leeds, GB",
+    "jobTitle": "Student",
+    "signals": [
+      { "kind": "Post", "text": "Confused about student loan repayment thresholds, can someone explain?", "observedAt": "2026-01-14T16:22:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-006",
+    "displayName": "demo_travelpro_maya",
+    "location": "Edinburgh, GB",
+    "jobTitle": "Travel consultant",
+    "signals": [
+      { "kind": "Post", "text": "Card fees abroad are killing my budget, I travel monthly and need a virtual card that handles multiple currencies.", "observedAt": "2026-03-15T07:45:00Z" },
+      { "kind": "Post", "text": "Anyone using open banking spending trackers for travel money?", "observedAt": "2026-03-16T11:10:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-007",
+    "displayName": "demo_us_expat",
+    "location": "Austin, US",
+    "signals": [
+      { "kind": "Post", "text": "Curious how digital banks in Europe compare to US neobanks.", "observedAt": "2026-02-02T13:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-008",
+    "displayName": "demo_lurker_99",
+    "signals": []
+  },
+  {
+    "id": "demo-c-009",
+    "displayName": "Priya Example",
+    "companyName": "Northwind Demo Ltd",
+    "jobTitle": "Finance Manager",
+    "location": "London, GB",
+    "industry": "Software",
+    "companySizeBand": "51-200",
+    "signals": [
+      { "kind": "JobPosting", "text": "Northwind Demo Ltd is hiring a Finance Analyst to speed up month-end close and expense reporting.", "observedAt": "2026-03-01T00:00:00Z" },
+      { "kind": "Post", "text": "Month-end close still takes us six working days because of manual receipt chasing.", "observedAt": "2026-03-10T09:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-010",
+    "displayName": "Tom Sample",
+    "companyName": "Contoso Demo Agency",
+    "jobTitle": "Head of Finance",
+    "location": "Manchester, GB",
+    "industry": "Professional Services",
+    "companySizeBand": "11-50",
+    "signals": [
+      { "kind": "CompanyPage", "text": "Contoso Demo Agency has grown from 15 to 40 staff in two years and is opening a second office.", "observedAt": "2026-02-18T00:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-011",
+    "displayName": "Alice Placeholder",
+    "companyName": "Fabrikam Demo Retail",
+    "jobTitle": "CFO",
+    "location": "Birmingham, GB",
+    "industry": "E-commerce",
+    "companySizeBand": "201-500",
+    "signals": [
+      { "kind": "Post", "text": "Evaluating spend management tools with accounting integrations for our retail teams.", "observedAt": "2026-03-12T14:30:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-012",
+    "displayName": "Ben Fixture",
+    "companyName": "Acme Demo Studio",
+    "jobTitle": "Marketing Director",
+    "location": "London, GB",
+    "industry": "Professional Services",
+    "companySizeBand": "11-50",
+    "signals": [
+      { "kind": "Profile", "text": "Marketing leader focused on brand campaigns and events.", "observedAt": "2026-01-30T00:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-013",
+    "displayName": "Carla Demo",
+    "companyName": "Globex Demo Corp",
+    "jobTitle": "Financial Controller",
+    "location": "Leeds, GB",
+    "industry": "Software",
+    "companySizeBand": "5001+",
+    "signals": [
+      { "kind": "CompanyPage", "text": "Globex Demo Corp is a multinational with 12,000 employees and an in-house finance shared service centre.", "observedAt": "2026-02-05T00:00:00Z" }
+    ]
+  },
+  {
+    "id": "demo-c-014",
+    "displayName": "Dev Sample",
+    "companyName": "Initech Demo Ltd",
+    "jobTitle": "Operations Director",
+    "location": "Cardiff, GB",
+    "signals": []
+  }
+]
