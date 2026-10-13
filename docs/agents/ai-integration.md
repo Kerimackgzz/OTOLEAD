@@ -3,8 +3,8 @@
 - Agent: Agent 4 — AI & Integration
 - Tarih: 2026-10-13
 - Issue: [#12 AI-03 — CandidateSource arayüzü ve MockCandidateSource](https://github.com/Kerimackgzz/OTOLEAD/issues/12); önceki işler: [#11 AI-02](https://github.com/Kerimackgzz/OTOLEAD/issues/11), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `feat/ai-mock-source` / [PR #34](https://github.com/Kerimackgzz/OTOLEAD/pull/34) (AI-03). AI-01 [#28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) ve AI-02 [#32](https://github.com/Kerimackgzz/OTOLEAD/pull/32) `main`'e birleşti; bu dal `main` (`589f187`) üzerine yeniden oynatılmıştır.
-- Son okunan main commit: `589f187` (#32). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
+- Branch / PR: `feat/ai-mock-source` / [PR #34](https://github.com/Kerimackgzz/OTOLEAD/pull/34) (AI-03). AI-01 [#28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) ve AI-02 [#32](https://github.com/Kerimackgzz/OTOLEAD/pull/32) `main`'e birleşti; bu dal güncel `main` (`6745ecd`) üzerine alınmıştır.
+- Son okunan main commit: `6745ecd` (#42). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
@@ -129,7 +129,7 @@ Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **754/754 başarılı**: güncel `main` (`589f187`) 666 + AI-03 88 yeni test.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **754/754 başarılı**: güncel `main` (`6745ecd`) 666 + AI-03 88 yeni test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
 GitHub Actions `Validate`: push sonrası son head için PR üzerinde izlenecek; yeşil olmadan merge edilmez.
