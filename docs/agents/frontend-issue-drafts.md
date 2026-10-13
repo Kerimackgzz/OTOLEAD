@@ -121,7 +121,7 @@ BACK-01 (#20) birleşti (`72e73ba`). Sıra: #5 → #9 → #10; giriş/kayıt #21
 
 ---
 
-## 3. [FRONT-04] Giriş / kayıt sayfaları ve oturum göstergesi — **#21 AUTH-01 ile karşılandı**
+## 3. [FRONT-04] Giriş / kayıt sayfaları ve oturum göstergesi — **#21 AUTH-01 ile karşılandı** (Frontend görünümleri `feat/auth-cookie-ui-views` dalında; sözleşme: Issue #21 yorumu https://github.com/Kerimackgzz/OTOLEAD/issues/21#issuecomment-6053829363)
 
 > Agent 1 bu işi #21 AUTH-01 olarak açtı (Agent 2: Identity/controller/Application, Agent 3: Views/ViewModels; branch önerisi `feat/auth-cookie-ui`; #4 ve #5'e bağlı). Aşağıdaki taslak yalnızca Frontend tarafının ayrıntı notlarıdır; ayrı bir Issue açılmasına gerek yoktur.
 
