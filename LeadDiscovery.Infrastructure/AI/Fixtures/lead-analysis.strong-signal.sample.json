@@ -1,0 +1,33 @@
+{
+  "metrics": [
+    { "criterion": "purchase_intent", "value": 55, "evidenceIds": ["ev-2"], "summary": "Somut bir sorun dile getiriyor ancak aktif bir tedarikçi değerlendirmesi görünmüyor." },
+    { "criterion": "need_signal", "value": 72, "evidenceIds": ["ev-1", "ev-2"], "summary": "Finans ekibini genişletme ve manuel fiş takibi şikâyeti net ihtiyaç sinyalleridir." },
+    { "criterion": "product_fit", "value": 78, "evidenceIds": ["ev-1", "ev-2"], "summary": "Ay sonu kapanışı ve gider raporlama sorunu ürünün çözdüğü problemle doğrudan örtüşüyor." },
+    { "criterion": "customer_fit", "value": 80, "evidenceIds": ["ev-3"], "summary": "51-200 çalışanlı yazılım şirketi ve Londra konumu onaylı ICP ile uyumlu." },
+    { "criterion": "decision_authority", "value": 65, "evidenceIds": ["ev-3"], "summary": "Finance Manager unvanı gider araçları kararını etkileyebilir; nihai bütçe sahibi bilinmiyor." },
+    { "criterion": "price_fit", "value": null, "evidenceIds": [], "summary": "Bütçe veya fiyat beklentisine dair herkese açık bilgi yok." },
+    { "criterion": "interest_fit", "value": 70, "evidenceIds": ["ev-1", "ev-2"], "summary": "Gider yönetimi ve finans otomasyonu ICP ilgi alanlarıyla uyumlu." },
+    { "criterion": "activity", "value": 70, "evidenceIds": ["ev-2"], "summary": "Konuyla ilgili yakın tarihli bir paylaşım var." },
+    { "criterion": "purchase_timing", "value": null, "evidenceIds": [], "summary": "Satın alma zamanına dair herhangi bir sinyal yok." }
+  ],
+  "needSignals": [
+    { "summary": "Manuel fiş takibi nedeniyle ay sonu kapanışının uzaması", "evidenceIds": ["ev-2"] },
+    { "summary": "Gider raporlamayı hızlandırmak için finans ekibini genişletme", "evidenceIds": ["ev-1"] }
+  ],
+  "evidence": [
+    { "id": "ev-1", "sourceType": "Mock", "sourceUrl": "https://demo.invalid/candidates/demo-c-009", "summary": "İş ilanı: Northwind Demo Ltd, ay sonu kapanışı ve gider raporlamayı hızlandırmak için Finance Analyst arıyor.", "observedAt": "2026-03-01T00:00:00Z" },
+    { "id": "ev-2", "sourceType": "Mock", "sourceUrl": "https://demo.invalid/candidates/demo-c-009", "summary": "Paylaşım: Ay sonu kapanışı manuel fiş takibi yüzünden altı iş günü sürüyor.", "observedAt": "2026-03-10T09:00:00Z" },
+    { "id": "ev-3", "sourceType": "Mock", "sourceUrl": null, "summary": "Profil alanı: 51-200 çalışanlı bir yazılım şirketinde Finance Manager, Londra.", "observedAt": null }
+  ],
+  "uncertainties": ["Karar yetkisi yalnızca unvandan çıkarıldı; doğrulanmadı."],
+  "whyFit": [
+    "Paylaşılan sorun ürünün çözdüğü gider yönetimi problemiyle doğrudan örtüşüyor.",
+    "Şirket büyüklüğü, konum ve pozisyon onaylı ICP ile uyumlu."
+  ],
+  "whyNotHigher": [
+    "Fiyat/bütçe bilgisi yok.",
+    "Aktif bir satın alma değerlendirmesine ve zamanlamasına dair kanıt yok."
+  ],
+  "missingData": ["Bütçe sahibinin kim olduğu", "Kullanılan mevcut gider yönetimi aracı"],
+  "summary": "Finans yöneticisi ay sonu kapanışı ve gider takibi konusunda somut bir sorun dile getiriyor; ürünle uyum yüksek, ancak bütçe, zamanlama ve karar yetkisi doğrulanmadı. [ÖRNEK/MOCK veri]"
+}

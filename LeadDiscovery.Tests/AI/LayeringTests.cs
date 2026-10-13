@@ -1,5 +1,9 @@
 using LeadDiscovery.Application.Abstractions.AI;
+using LeadDiscovery.Application.Abstractions.AI.Analysis;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
+using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Infrastructure.AI;
+using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Mock;
 
 namespace LeadDiscovery.Tests.AI;
@@ -31,6 +35,23 @@ public sealed class LayeringTests
 
         Assert.All(contract, type => Assert.Same(Application, type.Assembly));
         Assert.All(contract, type => Assert.Equal("LeadDiscovery.Application.Abstractions.AI", type.Namespace));
+    }
+
+    [Fact]
+    public void IcpAnalysisAndSourceTypeContractsAreInApplicationAndImplementedInInfrastructure()
+    {
+        Type[] contract =
+        [
+            typeof(IIcpSuggestionService), typeof(IcpSuggestionRequest), typeof(IcpSuggestion), typeof(IcpAdjustments),
+            typeof(ProductBrief), typeof(SalesModel), typeof(IcpProposalOutput), typeof(MissingInput), typeof(SourceType),
+            typeof(AnalysisCriterion), typeof(AnalysisMetric), typeof(AnalysisNeedSignal), typeof(AnalysisEvidence),
+            typeof(LeadAnalysisOutput), typeof(LeadAnalysisResult)
+        ];
+
+        Assert.All(contract, type => Assert.Same(Application, type.Assembly));
+        Assert.All(contract, type => Assert.StartsWith("LeadDiscovery.Application.Abstractions.AI", type.Namespace, StringComparison.Ordinal));
+        Assert.Contains(typeof(IIcpSuggestionService), typeof(IcpSuggestionService).GetInterfaces());
+        Assert.Same(Infrastructure, typeof(IcpSuggestionService).Assembly);
     }
 
     [Fact]
