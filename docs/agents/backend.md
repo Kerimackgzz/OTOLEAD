@@ -5,7 +5,7 @@
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
 - Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `0a2f6d9`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talepleri uygulandı; güncel head için Validate bekleniyor
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talepleri uygulandı; güncel uygulama head'i için Validate başarılı
 
 ## Tamamlanan işler
 
@@ -63,7 +63,7 @@
 - `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 426/426 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- Önceki inceleme düzeltme head'i `c94fc4e` için GitHub Actions [Validate run 38367472575](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367472575) başarılıydı; güncel main birleşimini içeren yeni head için CI sonucu henüz oluşmadı.
+- Güncel main birleşimini ve sözleşme adlandırmasını içeren uygulama head'i `e5b2bab` için GitHub Actions [Validate run 38368647036](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368647036) başarılı; PostgreSQL 17 servisiyle 426/426 test geçti.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, tenant 404, owner-filtreli liste, foreign Product reddi, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
