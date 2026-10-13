@@ -85,7 +85,7 @@ Frontend görünümlerinin çalışması için Web projesinde bulunması gereken
 
 ### Uygulanacak adımlar
 
-1. `Program.cs` içine şu kayıtları ekle: `builder.Services.AddFrontendShell();` (PR #5), `builder.Services.AddDemoWorkspace();` (PR #9) ve `builder.Services.AddLeadWorkspace();` (PR #10). `AddDemoWorkspace` INTEG-02'ye kadar geçerlidir; gerçek veri kaynağı kaydı `IWorkspaceDataSource` ve `IDemoMode` (`IsDemo=false`) sağlayana kadar DEMO bandı kalkmaz. `AddControllersWithViews()` ve `MapControllers()` (öznitelik yönlendirme) gerekli.
+1. `Program.cs` içine şu kayıtları ekle: `builder.Services.AddFrontendShell();` (PR #23, birleşti), `builder.Services.AddDemoWorkspace();` (PR #24) ve `builder.Services.AddLeadWorkspace();` (PR #25). `AddDemoWorkspace` INTEG-02'ye kadar geçerlidir; gerçek adaptör `builder.Services.AddWorkspaceDataSource(sp => <Application servislerini süreç içinde çağıran IWorkspaceDataSource>)` ile kaydedilir ve DEMO bandı kaynağın `IsDemo=false` demesiyle kendiliğinden kalkar. `AddControllersWithViews()` ve `MapControllers()` (öznitelik yönlendirme) gerekli.
 2. `docs/agents/frontend-reference/` altındaki üç controller'ı referans alarak şu rotaları sağla (aksiyon adları görünümlerdeki `asp-action` çağrılarıyla eşleşmeli):
 
 | Rota | Controller.Action | Model |
@@ -99,6 +99,9 @@ Frontend görünümlerinin çalışması için Web projesinde bulunması gereken
 | `GET /error`, `/error/{code}` | `System.Error` / `StatusCodePage` | — |
 
 3. Controller'lar iş mantığı içermez: `WorkspacePresenter` (kampanya/ICP) ve `LeadWorkspacePresenter` (lead) çağırır, sonucu döner; bulunamayanda `NotFoundPage` görünümü ve `404`, lead veri kaynağı hatasında `503`. Hata ve bulunamadı sayfaları fallback policy nedeniyle `[AllowAnonymous]` olmalıdır.
+   - **Controller'lara `[ContractProblems]` ekleyin** (Frontend'in `ViewModels/Adapters/ContractProblemsAttribute.cs` dosyası): v1 §12'deki 401 → `Challenge()` (Identity çerez işleyicisi `/account/login?ReturnUrl=…`), 403 → `Forbid()` (`/account/access-denied`), 404 → bulunamadı sayfası (eksik ve başka kiracının kaydı aynı sayfa).
+   - ICP onayında presenter sonucuna göre: `Approved` → PRG; `Invalid` (400) → hataları `ModelState`'e `FormError.Key/Message` ile ekleyip `Icp` görünümünü yeniden göster; `Conflict` (409) → `Response.StatusCode = 409` ile `Icp` görünümünü `result.Review` ile göster (kullanıcının düzenlemeleri ve yenilenmiş sürüm belirteci içindedir). Ayrıntı: `frontend-reference/CampaignsController.cs.txt`.
+   - Sunucunun İngilizce doğrulama metni kullanıcıya gösterilmez; presenter alan etiketli Türkçe metin üretir ve `traceId`'yi "Başvuru kodu" olarak ekler.
 4. Tüm `POST`lar `[ValidateAntiForgeryToken]` taşır (formlar token'ı `form` tag helper'ı ile otomatik ekler).
 5. `app.UseStatusCodePagesWithReExecute("/error/{0}")` ve `MapStaticAssets()`.
 6. Test projesine yalnızca `AngleSharp` `1.8.2` paketi gerekir ve #5 ile eklenir (Agent 1 kararı); `Microsoft.AspNetCore.Mvc.Testing` ve Web projesine referans zaten vardır. Frontend testleri `Program`'a bağlı değildir.
@@ -107,7 +110,7 @@ Frontend görünümlerinin çalışması için Web projesinde bulunması gereken
 
 ### API/DTO etkisi
 
-Yok. Görünümlerin veri kaynağı `IWorkspaceDataSource` arayüzüdür (`ViewModels/Adapters`).
+Yok (v1 sözleşmesi değişmedi). Görünümlerin veri kaynağı `IWorkspaceDataSource` arayüzüdür (`ViewModels/Adapters`); DTO'lar `docs/api-contracts/v1.md` ile `V1ContractConformanceTests` tarafından otomatik karşılaştırılır.
 
 ### Kabul kriterleri
 

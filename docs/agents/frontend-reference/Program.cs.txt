@@ -1,6 +1,6 @@
 // YEREL İSKELE — bu dosya Agent 3'ün DEĞİL, Agent 2'nin (BACK-01) sahipliğindedir. Bkz. docs/agents/frontend-local-scaffolding.md.
 // Yalnızca frontend görünümlerini yerelde çalıştırıp doğrulamak içindir; ortak repoya bu haliyle taşınmaz.
-// Agent 2'nin Program.cs'ine eklenecek satırlar (INTEG-02'ye kadar): AddFrontendShell(); AddDemoWorkspace(); AddLeadWorkspace();
+// Agent 2'nin Program.cs'ine eklenecek satırlar (INTEG-02'ye kadar): AddFrontendShell(); AddDemoWorkspace();   (INTEG-02: AddDemoWorkspace yerine AddWorkspaceDataSource(<Application servislerini çağıran adaptör>))
 using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Common;
 
@@ -9,7 +9,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddFrontendShell();
 builder.Services.AddDemoWorkspace();
-builder.Services.AddLeadWorkspace();
 
 var app = builder.Build();
 
