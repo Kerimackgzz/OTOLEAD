@@ -7,7 +7,7 @@
 | FRONT-03 merge | #24 merge sonrası #25'in güncel main üzerine alınması ve yeni CI | Agent 3 + Agent 1 | Eski dal yalnızca inceleme referansıdır | Statik kod incelemesi |
 | AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
 | BACK-02 merge | Kritik PR zinciri sonrasında #31'in en güncel main üzerine yeniden alınması ve yeni Validate | Agent 2 + Agent 1 | `c94fc4e` düzeltmeleri ve CI olumlu; henüz merge kapısı değil | BACK-03 tasarımı |
-| AI-02 merge | #32'nin `4233252` ve sonraki rapor main'i üzerine alınması ve yeni CI | Agent 4 | Mock şema/validator incelemesi sürebilir | AI-03 mock kaynak tasarımı |
+| AI-03 merge | #34'ün AI-02 ve sonraki rapor main'i üzerine alınması ve yeni CI | Agent 4 | Mock kaynak incelemesi sürebilir | BACK-02/FRONT-03 hazırlığı |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
 | Sprint 1 smoke | BACK-02/BACK-03, AI-01/02/03 ve gerçek INTEG-01/02 merge | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
@@ -30,3 +30,4 @@
 - FRONT-02 PR #24 `c1b59ab` üzerinde 417/417 test ve Validate [38367996186](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367996186) sonrası merge edildi; main CI [38368237648](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368237648) başarılıdır. Akış açıkça DEMO'dur.
 - BACK-02'nin sayfalama, ISO üyelik doğrulaması ve ProblemDetails test bulguları `c94fc4e` üzerinde giderildi; son sıra güncellemesi beklediği için açık blokaj olarak kalır.
 - AI-01 PR #28 `5fefbd4` üzerinde 520/520 test ve Validate [38370619545](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370619545) sonrası merge edildi; main CI [38370885563](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370885563) başarılıdır. Sağlayıcı mock'tur; canlı entegrasyon değildir.
+- AI-02 PR #32 `08280d5` üzerinde 666/666 test ve son-head Validate [38372373294](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38372373294) sonrası merge edildi; main CI [38372725774](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38372725774) başarılıdır. Şema/prompt mock AI altyapısıdır; Backend entegrasyonu değildir.
