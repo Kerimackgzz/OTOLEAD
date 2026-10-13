@@ -1,0 +1,86 @@
+@model CampaignListViewModel
+@{
+    ViewData["Title"] = "Kampanyalar";
+    ViewData["Nav"] = "campaigns";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Kampanyalar</h1>
+        <p class="page-header__lead">Her kampanya, bir ürün veya hizmet için hedef müşteri araştırmasıdır. Bir kampanya seçerek ICP kriterlerini veya sonuçları açın.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Campaigns" asp-action="New">
+        <partial name="_Icon" model="@("plus")" /> Yeni kampanya
+    </a>
+</div>
+
+@if (Model.ErrorMessage is not null)
+{
+    <div class="panel">
+        <partial name="_StateMessage" model="@(new StateMessageViewModel(
+            "Kampanyalar yüklenemedi", Model.ErrorMessage, StateKind.Error, "Yeniden dene", Url.Action("Index", "Campaigns")))" />
+    </div>
+}
+else if (Model.Campaigns.Count == 0)
+{
+    <div class="panel">
+        <partial name="_StateMessage" model="@(new StateMessageViewModel(
+            "Henüz kampanya yok",
+            "Bir ürün veya hizmet tanımlayarak ilk kampanyanızı oluşturun; ardından hedef müşteri kriterlerini (ICP) onaylarsınız.",
+            StateKind.Empty, "İlk kampanyayı oluştur", Url.Action("New", "Campaigns")))" />
+    </div>
+}
+else
+{
+    <div class="table-scroll" role="region" aria-label="Kampanya listesi" tabindex="0">
+        <table class="data-table">
+            <caption class="visually-hidden">Kampanyalar, en yeniden eskiye</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Kampanya</th>
+                    <th scope="col">Satış modeli</th>
+                    <th scope="col">Ülke</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col" class="num">Aday</th>
+                    <th scope="col">Oluşturulma</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Campaigns)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">
+                            <a class="campaign-name" asp-controller="Campaigns" asp-action="Icp" asp-route-id="@c.Id">@c.Name</a>
+                            <span class="text-small">@c.ProductName</span>
+                            @if (c.ContainsMockData)
+                            {
+                                <partial name="_DemoBadge" />
+                            }
+                        </th>
+                        <td>@c.SalesModelLabel</td>
+                        <td>@(c.CountryLabel ?? "—")</td>
+                        <td><span class="status-pill" data-status="@c.StatusKey">@c.StatusLabel</span></td>
+                        <td class="num">@c.LeadCount</td>
+                        <td class="nowrap">@c.CreatedText</td>
+                        <td class="actions">
+                            <a class="btn btn-secondary btn-sm" asp-controller="Campaigns" asp-action="Icp" asp-route-id="@c.Id">ICP</a>
+                            @if (c.LeadCount > 0 && Url.Action("Index", "Leads", new { campaignId = c.Id }) is { } resultsUrl)
+                            {
+                                <a class="btn btn-secondary btn-sm" href="@resultsUrl">Sonuçlar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalCount > Model.Campaigns.Count)
+    {
+        <p class="form-hint">@Model.Campaigns.Count / @Model.TotalCount kampanya gösteriliyor (en yeniler).</p>
+    }
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/css/campaigns.css" asp-append-version="true" />
+}
