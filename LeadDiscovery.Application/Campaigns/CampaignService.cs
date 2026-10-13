@@ -14,18 +14,18 @@ public sealed class CampaignService(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICampaignService
 {
-    public async Task<PagedResponse<CampaignResponse>> ListAsync(
+    public async Task<PageEnvelope<CampaignResponse>> ListAsync(
         int page,
         int pageSize,
         CancellationToken cancellationToken)
     {
         ValidatePage(page, pageSize);
         var result = await campaignRepository.ListAsync(currentUser.UserId, page, pageSize, cancellationToken);
-        return new PagedResponse<CampaignResponse>(
+        return new PageEnvelope<CampaignResponse>(
             result.Items.Select(Map).ToArray(),
             page,
             pageSize,
-            result.TotalItems);
+            result.TotalCount);
     }
 
     public async Task<CampaignResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>

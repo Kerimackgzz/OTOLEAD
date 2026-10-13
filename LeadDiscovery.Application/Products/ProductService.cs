@@ -12,18 +12,18 @@ public sealed class ProductService(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IProductService
 {
-    public async Task<PagedResponse<ProductResponse>> ListAsync(
+    public async Task<PageEnvelope<ProductResponse>> ListAsync(
         int page,
         int pageSize,
         CancellationToken cancellationToken)
     {
         ValidatePage(page, pageSize);
         var result = await repository.ListAsync(currentUser.UserId, page, pageSize, cancellationToken);
-        return new PagedResponse<ProductResponse>(
+        return new PageEnvelope<ProductResponse>(
             result.Items.Select(Map).ToArray(),
             page,
             pageSize,
-            result.TotalItems);
+            result.TotalCount);
     }
 
     public async Task<ProductResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>

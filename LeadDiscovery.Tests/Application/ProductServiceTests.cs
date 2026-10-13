@@ -54,7 +54,7 @@ public sealed class ProductServiceTests
         public Task<Product?> GetAsync(Guid ownerUserId, Guid id, CancellationToken cancellationToken) =>
             Task.FromResult<Product?>(null);
 
-        public Task<(IReadOnlyList<Product> Items, long TotalItems)> ListAsync(
+        public Task<(IReadOnlyList<Product> Items, long TotalCount)> ListAsync(
             Guid ownerUserId,
             int page,
             int pageSize,

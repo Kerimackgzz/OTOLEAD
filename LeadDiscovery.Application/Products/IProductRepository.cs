@@ -4,7 +4,7 @@ namespace LeadDiscovery.Application.Products;
 
 public interface IProductRepository
 {
-    Task<(IReadOnlyList<Product> Items, long TotalItems)> ListAsync(
+    Task<(IReadOnlyList<Product> Items, long TotalCount)> ListAsync(
         Guid ownerUserId,
         int page,
         int pageSize,

@@ -4,7 +4,7 @@ namespace LeadDiscovery.Application.Campaigns;
 
 public interface ICampaignRepository
 {
-    Task<(IReadOnlyList<Campaign> Items, long TotalItems)> ListAsync(
+    Task<(IReadOnlyList<Campaign> Items, long TotalCount)> ListAsync(
         Guid ownerUserId,
         int page,
         int pageSize,

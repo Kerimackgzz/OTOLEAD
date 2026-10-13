@@ -6,7 +6,7 @@ namespace LeadDiscovery.Infrastructure.Persistence.Repositories;
 
 public sealed class ProductRepository(AppDbContext dbContext) : IProductRepository
 {
-    public async Task<(IReadOnlyList<Product> Items, long TotalItems)> ListAsync(
+    public async Task<(IReadOnlyList<Product> Items, long TotalCount)> ListAsync(
         Guid ownerUserId,
         int page,
         int pageSize,
@@ -17,12 +17,12 @@ public sealed class ProductRepository(AppDbContext dbContext) : IProductReposito
             .Where(product => product.OwnerUserId == ownerUserId)
             .OrderByDescending(product => product.UpdatedAt)
             .ThenBy(product => product.Id);
-        var totalItems = await query.LongCountAsync(cancellationToken);
+        var totalCount = await query.LongCountAsync(cancellationToken);
         var items = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
-        return (items, totalItems);
+        return (items, totalCount);
     }
 
     public Task<Product?> GetAsync(Guid ownerUserId, Guid id, CancellationToken cancellationToken) =>

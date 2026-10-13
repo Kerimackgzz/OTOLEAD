@@ -4,8 +4,8 @@
 - Tarih: 2026-10-13
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
-- Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `07fe1a5`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talebi uygulandı; kod düzeltme head'i Validate başarılı
+- Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `0a2f6d9`
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talepleri uygulandı; güncel head için Validate bekleniyor
 
 ## Tamamlanan işler
 
@@ -53,17 +53,17 @@
 - Bu dal LLM, araştırma provider'ı veya lead mock verisi içermez.
 - Product ve Campaign kullanıcı girdisidir; Product DTO'suna `isMock` eklenmedi.
 - Campaign üzerindeki `containsMockData=false`, BACK-03 araştırma çıktısı henüz bulunmadığı için türetilmiş başlangıç değeridir.
-- Frontend ve AI entegrasyonu yapılmadı; yalnızca main'de zaten bulunan FRONT-01 dosyaları korunarak rebase edildi.
+- Frontend ve AI entegrasyonu yapılmadı; main'de bulunan FRONT-01/FRONT-02 dosyaları değiştirilmeden merge ile korundu.
 
 ## Test ve doğrulama sonuçları
 
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — başarılı, 0 warning / 0 error.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 187/187 test.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 426/426 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- Kod düzeltme head'i `d47ed68` için GitHub Actions [Validate run 38367236812](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367236812) başarılı; PostgreSQL 17 servisiyle 187/187 test geçti.
+- Önceki inceleme düzeltme head'i `c94fc4e` için GitHub Actions [Validate run 38367472575](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367472575) başarılıydı; güncel main birleşimini içeren yeni head için CI sonucu henüz oluşmadı.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, tenant 404, owner-filtreli liste, foreign Product reddi, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.

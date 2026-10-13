@@ -11,7 +11,7 @@ namespace LeadDiscovery.Web.Controllers.Api;
 public sealed class CampaignsController(ICampaignService service) : ControllerBase
 {
     [HttpGet]
-    public Task<PagedResponse<CampaignResponse>> List(
+    public Task<PageEnvelope<CampaignResponse>> List(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default) =>

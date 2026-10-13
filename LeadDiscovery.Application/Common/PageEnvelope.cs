@@ -1,6 +1,6 @@
 namespace LeadDiscovery.Application.Common;
 
-public sealed record PagedResponse<T>(
+public sealed record PageEnvelope<T>(
     IReadOnlyList<T> Items,
     int Page,
     int PageSize,

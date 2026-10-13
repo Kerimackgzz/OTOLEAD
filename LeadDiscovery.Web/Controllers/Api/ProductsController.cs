@@ -11,7 +11,7 @@ namespace LeadDiscovery.Web.Controllers.Api;
 public sealed class ProductsController(IProductService service) : ControllerBase
 {
     [HttpGet]
-    public Task<PagedResponse<ProductResponse>> List(
+    public Task<PageEnvelope<ProductResponse>> List(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default) =>

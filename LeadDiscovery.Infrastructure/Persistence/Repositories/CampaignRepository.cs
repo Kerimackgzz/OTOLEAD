@@ -6,7 +6,7 @@ namespace LeadDiscovery.Infrastructure.Persistence.Repositories;
 
 public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignRepository
 {
-    public async Task<(IReadOnlyList<Campaign> Items, long TotalItems)> ListAsync(
+    public async Task<(IReadOnlyList<Campaign> Items, long TotalCount)> ListAsync(
         Guid ownerUserId,
         int page,
         int pageSize,
@@ -18,12 +18,12 @@ public sealed class CampaignRepository(AppDbContext dbContext) : ICampaignReposi
             .Where(campaign => campaign.OwnerUserId == ownerUserId)
             .OrderByDescending(campaign => campaign.UpdatedAt)
             .ThenBy(campaign => campaign.Id);
-        var totalItems = await query.LongCountAsync(cancellationToken);
+        var totalCount = await query.LongCountAsync(cancellationToken);
         var items = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
-        return (items, totalItems);
+        return (items, totalCount);
     }
 
     public Task<Campaign?> GetAsync(Guid ownerUserId, Guid id, CancellationToken cancellationToken) =>
