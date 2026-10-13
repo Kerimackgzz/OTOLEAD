@@ -17,6 +17,9 @@ internal sealed class TestWorkspaceSource : IWorkspaceDataSource
     /// <summary>İşlem adı (örn. <c>nameof(GetCampaignsAsync)</c>) → fırlatılacak hata.</summary>
     public Dictionary<string, Exception> Faults { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Aday ayrıntısını sunum öncesi değiştirir (güvenli olmayan bağlantı, tutarsız kanıt vb. senaryolar için).</summary>
+    public Func<LeadDetailDto, LeadDetailDto>? LeadDetailTransform { get; set; }
+
     public ApproveIcpRequestDto? LastApproval { get; private set; }
 
     public ProductWriteDto? LastProductWrite { get; private set; }
@@ -103,6 +106,7 @@ internal sealed class TestWorkspaceSource : IWorkspaceDataSource
     public async Task<LeadDetailDto> GetLeadAsync(string campaignId, string leadId, CancellationToken ct = default)
     {
         Fault(nameof(GetLeadAsync));
-        return await _inner.GetLeadAsync(campaignId, leadId, ct);
+        var detail = await _inner.GetLeadAsync(campaignId, leadId, ct);
+        return LeadDetailTransform?.Invoke(detail) ?? detail;
     }
 }

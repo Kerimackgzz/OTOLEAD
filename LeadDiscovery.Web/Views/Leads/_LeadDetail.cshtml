@@ -1,0 +1,152 @@
+@model LeadDetailViewModel
+<div class="panel__body">
+    <div class="detail-head">
+        <div>
+            <h2 tabindex="-1" data-detail-heading>@Model.DisplayName</h2>
+            <p class="detail-head__sub">
+                @Model.SourceType
+                @if (!string.IsNullOrEmpty(Model.Location)) { <text> · @Model.Location</text> }
+            </p>
+        </div>
+        <div class="detail-score">
+            @if (Model.Score is { } score)
+            {
+                <span class="detail-score__num"><span class="visually-hidden">Skor </span>@score<span class="visually-hidden"> / 100</span></span>
+                <partial name="_CategoryBadge" model="Model.Category" />
+            }
+            else
+            {
+                <span class="detail-score__empty">Skor yok</span>
+                <span class="badge-cat cat-unknown">Puanlanamadı</span>
+            }
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.IsMock) { <partial name="_DemoBadge" /> }
+        <span class="tag">Ön filtre: @ViewText.PrefilterDecision(Model.PrefilterDecision)</span>
+        @if (!string.IsNullOrEmpty(Model.Industry)) { <span class="tag">@Model.Industry</span> }
+        @if (!string.IsNullOrEmpty(Model.CompanySizeBand)) { <span class="tag">@Model.CompanySizeBand</span> }
+    </div>
+
+    <div class="confidence-row">
+        <span>Güven düzeyi: <strong>@Model.ConfidenceLevel</strong> <span class="text-muted-ink tabular">(@Model.Confidence/100)</span></span>
+        <div class="meter" aria-hidden="true"><span style="width:@(Model.Confidence)%"></span></div>
+    </div>
+
+    @if (Model.ReviewRequired)
+    {
+        <div class="notice notice-info mt-3">
+            <partial name="_Icon" model="@("flag")" />
+            <div><span class="notice__title">Ayrıca incelenmeli</span>@(Model.ReviewReason ?? "Eksik veri nedeniyle kesin karar verilemedi.")</div>
+        </div>
+    }
+
+    @if (Model.PublicSignals.Count > 0)
+    {
+        <section class="detail-section" aria-labelledby="d-signals">
+            <h3 id="d-signals">Herkese açık sinyaller</h3>
+            @foreach (var signal in Model.PublicSignals) { <blockquote class="quote">“@signal”</blockquote> }
+            <p class="form-hint">Toplanma: @Model.CollectedText</p>
+        </section>
+    }
+
+    <section class="detail-section" aria-labelledby="d-breakdown">
+        <h3 id="d-breakdown">Backend skor kırılımı</h3>
+        <p class="form-hint mt-0">Toplam skor Backend tarafından hesaplanır; arayüz yeniden hesaplamaz.</p>
+        <ul class="breakdown">
+            @foreach (var item in Model.Breakdown)
+            {
+                <li>
+                    <span>@item.Label</span>
+                    <span class="breakdown__value">
+                        @(item.RawScore is null ? "Kanıt yok" : $"{item.RawScore}/100")
+                        · ağırlık @item.Weight.ToString("P0", ViewText.Tr)
+                        · @(item.WeightedScore is null ? "—" : item.WeightedScore.Value.ToString("0.##", ViewText.Tr))
+                    </span>
+                    @if (item.RawScore is { } raw) { <div class="meter" aria-hidden="true"><span style="width:@(raw)%"></span></div> }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="detail-section" aria-labelledby="d-metrics">
+        <h3 id="d-metrics">Analiz metrikleri ve kanıt bağları</h3>
+        <ul class="metric-list">
+            @foreach (var metric in Model.Metrics)
+            {
+                <li>
+                    <strong>@metric.Label:</strong>
+                    <span class="@(metric.Value is null ? "text-muted-ink" : "tabular")">@(metric.Value is null ? "Kanıt yok" : $"{metric.Value}/100")</span>
+                    @if (!string.IsNullOrEmpty(metric.Summary)) { <span> — @metric.Summary</span> }
+                    @if (metric.EvidenceIds.Count > 0)
+                    {
+                        <span class="evidence-refs"> Kanıt: @foreach (var id in metric.EvidenceIds) { <a href="#evidence-@id">@id</a> }</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="detail-section" aria-labelledby="d-why">
+        <h3 id="d-why">Neden bu skoru aldı?</h3>
+        @if (Model.WhyFit.Count == 0) { <p class="form-hint mt-0">Öne çıkan uygunluk sinyali yok.</p> }
+        else { <ul class="reasons text-small">@foreach (var reason in Model.WhyFit) { <li>@reason</li> }</ul> }
+    </section>
+
+    @if (Model.WhyNotHigher.Count > 0)
+    {
+        <section class="detail-section" aria-labelledby="d-lost"><h3 id="d-lost">Puan kaybettiği yerler</h3><ul class="reasons text-small">@foreach (var reason in Model.WhyNotHigher) { <li>@reason</li> }</ul></section>
+    }
+
+    <section class="detail-section" aria-labelledby="d-missing">
+        <h3 id="d-missing">Eksik bilgiler</h3>
+        @if (Model.MissingData.Count == 0) { <p class="form-hint mt-0">Belirtilmiş eksik bilgi yok.</p> }
+        else { <ul class="reasons text-small">@foreach (var item in Model.MissingData) { <li>@item</li> }</ul> }
+    </section>
+
+    <details class="detail-disclosure">
+        <summary>Kanıtlar ve belirsizlikler</summary>
+        @if (Model.NeedSignals.Count > 0)
+        {
+            <h4 class="mt-2">İhtiyaç sinyalleri</h4>
+            <ul class="evidence-list">
+                @foreach (var signal in Model.NeedSignals)
+                {
+                    <li>@signal.Summary @foreach (var id in signal.EvidenceIds) { <a href="#evidence-@id">@id</a> }</li>
+                }
+            </ul>
+        }
+        <h4>Kanıtlar</h4>
+        @if (Model.Evidence.Count == 0) { <p class="form-hint mt-0">Kayıtlı kanıt yok.</p> }
+        else
+        {
+            <ul class="evidence-list">
+                @foreach (var evidence in Model.Evidence)
+                {
+                    <li id="evidence-@evidence.Id"><strong>@evidence.Id</strong> · @evidence.SourceType · @evidence.Summary
+                        <span class="evidence-list__meta">@(evidence.ObservedText is null ? "Tarih belirtilmemiş" : $"Gözlem: {evidence.ObservedText}") ·
+                            @if (evidence.SourceUrl is not null) { <a href="@evidence.SourceUrl" rel="noopener noreferrer" target="_blank">Kaynak</a> }
+                            else { <text>kaynak bağlantısı yok</text> }
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (Model.Uncertainties.Count > 0) { <h4 class="mt-3">Belirsizlikler</h4><ul class="reasons text-small">@foreach (var item in Model.Uncertainties) { <li>@item</li> }</ul> }
+    </details>
+
+    <details class="detail-disclosure">
+        <summary>Kaynak ve sürüm bilgisi</summary>
+        <dl class="kv">
+            <dt>Analiz sağlayıcısı</dt><dd>@Model.Provider@(Model.AnalysisIsMock ? " (DEMO)" : null)</dd>
+            <dt>Analiz modeli</dt><dd>@Model.Model</dd>
+            <dt>Prompt sürümü</dt><dd>@Model.PromptVersion</dd>
+            <dt>Analiz tarihi</dt><dd>@Model.AnalysedText</dd>
+            <dt>Skor sahibi</dt><dd>Backend</dd>
+            <dt>Ağırlık sürümü</dt><dd>@Model.WeightVersion</dd>
+            <dt>Aday kaynağı</dt>
+            <dd>@if (Model.SourceUrl is not null) { <a href="@Model.SourceUrl" rel="noopener noreferrer" target="_blank">@Model.SourceType</a> } else { <text>@Model.SourceType · bağlantı yok</text> }</dd>
+        </dl>
+    </details>
+</div>

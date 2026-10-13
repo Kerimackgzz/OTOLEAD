@@ -1,10 +1,10 @@
 # Agent Report
 
 - Agent: 3 — Frontend / UI-UX Owner
-- Tarih: 2026-10-08
-- Issue: #9 FRONT-02 (Ürün, kampanya ve ICP onay akışı) — **API v1'e uyarlandı** (Agent 1'in #24 üzerindeki birleştirme şartı); taban #5 FRONT-01 (PR #23, birleşti). COORD-03 (#3) tüketici yorumu: https://github.com/Kerimackgzz/OTOLEAD/issues/3#issuecomment-5995396367
-- Branch / PR: `feat/frontend-product-icp` — PR #24
-- Son okunan main commit: `07fe1a5` (içinde #23 FRONT-01, #27 `docs/api-contracts/v1.md`, #29 AUTH-01 görünümleri, #30/#33 durum belgeleri). Okunan ortak belgeler: `docs/api-contracts/v1.md` (tamamı), `current-status.md`, `blockers.md`, `decisions.md`, `ci.yml`, PR şablonu, `.editorconfig`, `Directory.Build.props`; Issue #3 (Agent 1 nihai uzlaşma ve v1 yazım talimatı, 5 Eki), #4, #5, #9, #10, #21 ve yorumları; PR #20, #23–#25, #26–#34 (başlık ve durumları); Issue #21'deki Agent 2 sözleşme kararı.
+- Tarih: 2026-10-13
+- Issue: #10 FRONT-03 (Lead sonuç ekranını API v1'e uyarlama)
+- Branch / PR: `feat/frontend-leads` — PR #25
+- Son okunan main commit: `1198419` (#24 FRONT-02, #28 AI-01 ve #41 durum güncellemesi dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
 
 ## Teslimat durumu
 
@@ -13,8 +13,8 @@ Frontend işi sıralı teslimatlara bölündü. Her PR yalnızca Frontend'in sah
 | # | Issue | Branch | Kapsam | Durum |
 |---|---|---|---|---|
 | 1 | #5 FRONT-01 | `feat/frontend-shell` | Layout, tema, ortak bileşenler, tasarım sistemi | **Birleşti** (#23, `6a31a89`) |
-| 2 | #9 FRONT-02 | `feat/frontend-product-icp` | Ürün, kampanya ve ICP onay sayfaları + **v1 sözleşme adaptörü** + DEMO veri kaynağı | **Bu PR (#24)** |
-| 3 | #10 FRONT-03 | `feat/frontend-leads` | Lead listesi, filtreler ve detay paneli | Sonraki PR (#25): #24 birleştikten sonra güncel `main`e alınıp v1 DTO'larına uyarlanacak |
+| 2 | #9 FRONT-02 | `feat/frontend-product-icp` | Ürün, kampanya ve ICP onay sayfaları + **v1 sözleşme adaptörü** + DEMO veri kaynağı | **Birleşti** (#24, `0a2f6d9`) |
+| 3 | #10 FRONT-03 | `feat/frontend-leads` | Lead listesi, filtreler ve detay paneli | **Bu PR (#25), v1'e uyarlandı; inceleme/CI kapısında** |
 | 4 | #21 AUTH-01 (Frontend) | `feat/auth-cookie-ui-views` | Giriş, kayıt, erişim reddedildi görünümleri, oturum göstergesi | **Birleşti** (#29, `aa72489`); çalışır akış için Agent 2'nin controller PR'ı beklenir |
 
 Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO işaretleri gerçek kaynak hazır olana kadar kalkmaz. v1 sözleşmesi `main`de olsa da `BACK-02` ve `BACK-03` uçlarının hiçbiri `main`de uygulanmış değildir (v1.md §2: "planned"; BACK-02, #31'de incelemede, BACK-03 başlamadı); bu nedenle gerçek entegrasyon (INTEG-02) başlamadı.
@@ -37,15 +37,29 @@ Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO iş
 - **Süreç içi adaptör (ADR-011):** ekranlar `IWorkspaceDataSource` üzerinden çalışır; Razor sunucu akışı kendi `/api/v1` uçlarına `HttpClient` ile **çağrı yapmaz** (mimari testle korunur). Gerçek adaptör `AddWorkspaceDataSource(sp => …)` ile tek satırda kaydedilir; DEMO bandı kaynağın `IsDemo` bayrağını izler.
 - **DEMO veri kaynağı v1 şekline göre yeniden kuruldu:** GUID kimlikler, 12 örnek aday, `decision_authority` gibi uygulanamayan ölçütler `null` ("kanıt yok", sıfır değil), kanıt kimlikleri tutarlı, skorlar v1 §9 null-bilinçli formülle üretildi ve **testte bağımsız referans uygulamayla yeniden hesaplanıp doğrulanıyor**. Sunucu davranışlarını (404, 400, 409, sürüm yenilenmesi, benzersiz belirteçler, v1 §10 sorgu doğrulaması) taklit eder.
 
+**FRONT-03 — Lead sonuç ekranı (#10), v1 uyumlu DEMO**
+
+- Kampanya bağlamlı liste/detay, `items/page/pageSize/totalCount` zarfı, kararlı filtre ve sıralama anahtarları, filtrelenmemiş kampanya kümesinden facet sayıları uygulanır.
+- Satırlar Backend'in verdiği `totalScore/category/confidence` değerlerini gösterir; arayüz skor hesaplamaz. Skorsuz aday `Skor yok`, null metrik `Kanıt yok` olarak görünür ve sıfıra çevrilmez.
+- Detayda tipli `criterion/rawScore/weight/weightedScore`, analiz metrikleri, benzersiz kanıt kimlikleri, `evidenceIds` bağları ve aday/analiz/skor provenance alanları gösterilir. Eksik veya yinelenen kanıt bağı render öncesi reddedilir.
+- Kaynak bağlantıları yalnızca mutlak HTTP/HTTPS ise render edilir. 401/403 cookie yönlendirmesi, gizleyici 404, güvenli 400/409/5xx metinleri ve ham `ProblemDetails.detail`/exception sızıntısı olmaması test edilir.
+- Boş kampanya, filtre sonucu yok, liste hatası, detay bulunamadı, detay yükleniyor/hata ve JavaScript'siz aday seçimi ayrı durumlardır. DEMO bandı ve aday/analiz mock rozetleri korunur.
+- Production controller veya `Program.cs` değiştirilmedi. `LeadDiscovery.Tests/Frontend/Hosting/LeadsController.cs` yalnızca yürütülebilir frontend sözleşme test iskesidir; INTEG-02 değildir.
+
 ## Değişen dosyalar
 
-Yalnızca Agent 3 sahipliğindeki yollar (`main`e göre bu PR):
+Bu PR yalnızca Agent 3 sahiplik alanındadır:
 
-- `ViewModels/Adapters/{ContractDtos,IWorkspaceDataSource,WorkspaceMapper,WorkspacePresenter,WorkspaceServiceCollectionExtensions,ContractErrors,ContractProblemsAttribute}.cs`, `Adapters/Demo/{DemoWorkspaceDataSource,DemoIcpFactory,DemoContractValidation}.cs`, `Adapters/Demo/demo-workspace.v1.json` (v0 fixture silindi)
-- `ViewModels/{Campaigns,Icp}/*`, `ViewModels/Common/ViewText.cs` (v1 etiketleri)
-- `Views/Campaigns/{_ViewImports,Index,ProductForm,Icp}.cshtml`, `Views/Shared/_TagEditor.cshtml`, `wwwroot/css/campaigns.css`, `wwwroot/js/tag-editor.js`
-- `LeadDiscovery.Tests/Frontend/**` (v1 uyum, mimari, adaptör, presenter, sayfa ve hata sözleşmesi testleri; test çiftleri)
-- `docs/agents/frontend*.md`, `docs/agents/frontend-reference/*`
+- `LeadDiscovery.Web/ViewModels/Leads/*` (`LeadProblemMessages`: 401/403/404/400/409/5xx için sabit Türkçe metinler)
+- `LeadDiscovery.Web/ViewModels/Adapters/{LeadMapper,LeadWorkspacePresenter,LeadWorkspaceServiceCollectionExtensions}.cs`
+- `LeadDiscovery.Web/Views/Leads/*`
+- `LeadDiscovery.Web/wwwroot/{css/leads.css,js/lead-workspace.js}`
+- `LeadDiscovery.Tests/Frontend/{LeadPagesTests,LeadStatePagesTests,LeadQueryViewModelTests,LeadWorkspacePresenterTests}.cs`
+- `LeadDiscovery.Tests/Frontend/Hosting/{LeadsController,TestWorkspaceSource}.cs` (test iskeleti ve `LeadDetailTransform` kancası), `TestSupport.Demo.cs` (`MakeUnscored`, `CloneLeads`), `ContractProblemPagesTests.cs` (lead 401/403 yönlendirmesi)
+- `docs/agents/frontend-reference/{LeadsController.cs.txt,Program.cs.txt}` (`AddLeadWorkspace()` kaydı geri eklendi)
+- `docs/agents/frontend.md`
+
+`Program.cs`, production controller, Backend/Application/Infrastructure implementasyonu, solution veya csproj değiştirilmedi.
 
 ## Teknik kararlar
 
@@ -81,25 +95,26 @@ Paylaşılan hiçbir sözleşme **değiştirilmedi**. `docs/api-contracts/v1.md`
 
 ## Çalıştırılan testler ve sonuçları
 
-Güncel `main` (`6a31a89`) + bu branch gerçek ağacında, Backend'in `Directory.Build.props`/`global.json`'ı altında (Backend'in 14 testi dahil):
+Güncel `main` (`1198419`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil):
 
 | Komut | Sonuç |
 |---|---|
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **417/417 geçti** (403 Frontend + 14 Backend) |
+| `dotnet test -c Release --no-build` | **575/575 geçti** (458 Frontend + 117 Backend/AI) |
+| `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
 CI (`Validate`) sonucu: PR yorumunda kayıtlıdır.
 
-Tarayıcı doğrulaması (Edge/Chromium, axe-core 4.13, Playwright): 52 davranış adımı geçti (form doğrulaması, ISO ülke seçimi, etiket düzenleyici ekle/düzenle/sil/geri al, mecra onay kutuları, ISO olmayan ülkede alana bağlı hata ve girdinin korunması, revizyon 2 → 3, manuel ICP, ürün düzenleme, 404, mobilde taşma yok, **JavaScript kapalıyken** oluşturma ve onay). 5 sayfa × 3 ekran × 2 tema = 30 tarama → 0 axe ihlali, yatay taşma yok. Konsolda yalnızca tarayıcının otomatik `favicon.ico` isteği (projede favicon yok; kabuğa ait, bu PR'ın kapsamı dışı) 404 aldı. Betikler repoya eklenmedi.
+Tarayıcı doğrulaması: FRONT-02 sayfaları için #24 raporundaki 52 adım/30 axe taraması geçerlidir. **Lead ekranı için gerçek tarayıcı/axe taraması bu PR'da yapılmadı**; yerine yürütülen HTML denetimi (`PageAudit`: başlık sırası, adlandırılmış denetimler, benzersiz kimlikler, kırık varlık yok, DEMO bildirimi) ve JavaScript'in yükleniyor/hata metinlerine statik testi var. JavaScript'in yükleme/hata davranışı tarayıcıda elle denenmedi.
 
-Test kapsamı (xUnit): v1 uyumu (enum + alan kümeleri + JSON örnekleri), fixture bütünlüğü ve §9 formül uyumu, `null` ≠ sıfır, kanıt referans bütünlüğü, lead sorguları (§10) ve doğrulama, kampanya/ICP yaşam döngüsü ve sunucu davranışları (404 eş görünüm, 400 yolları, 409, yeni öneri eskiyi geçersiz kılar), presenter sonuçları (409/400/401/403/404), sayfa çıktıları (gerçek çerez işleyicisiyle 401/403 yönlendirmeleri, 409 ve 400 sayfaları, isMock kaynakları), mimari korumalar (HttpClient yok, `isMock` kapsamı, dışarı açılmayan alanlar), `IcpApprovalInput`/`ProductFormViewModel`/etiketler.
+Test kapsamı (xUnit): v1 uyumu (enum + alan kümeleri + JSON örnekleri), fixture bütünlüğü ve §9 formül uyumu, `null` ≠ sıfır, kanıt referans bütünlüğü, lead sorguları (§10) ve doğrulama, **lead sayfaları** (üç bölge, backend sırası, kararlı filtre adları, facet sayıları, ön filtre kararı, puansız aday, kanıt bağları, güvenli bağlantılar, sayfalama ve sınır dışı sayfa, 401/403/404/400/409/503 durumları ve ham metin sızıntısı olmaması, DEMO bayrağının kaynağı izlemesi), kampanya/ICP yaşam döngüsü ve sunucu davranışları (404 eş görünüm, 400 yolları, 409, yeni öneri eskiyi geçersiz kılar), presenter sonuçları (409/400/401/403/404), sayfa çıktıları (gerçek çerez işleyicisiyle 401/403 yönlendirmeleri, 409 ve 400 sayfaları, isMock kaynakları), mimari korumalar (HttpClient yok, `isMock` kapsamı, dışarı açılmayan alanlar), `IcpApprovalInput`/`ProductFormViewModel`/etiketler.
 
 ## Doğrulanmayanlar / bilinen sınırlar
 
-- **Lead ekranı (#25) v1'e henüz uyarlanmadı;** bu PR'da yok. #25, #24 birleştikten sonra güncel `main`e alınıp `LeadMapper`/lead ViewModel'leri v1 DTO'larına (null-bilinçli metrik, kanıt kimlikleri, ek `prefilterDecision` filtresi, facet sayıları) uyarlanacak.
+- **Lead ekranı v1'e uyarlandı ancak hâlâ DEMO'dur.** Application/Backend servislerine gerçek bağlantı, production controller/DI ve canlı AI/kaynak entegrasyonu yoktur; bunlar INTEG-02 önkoşulları tamamlanmadan yapılmış sayılmaz.
 - Gerçek Application servis adaptörü yok ve Agent 2'nin gerçek controller'larıyla birlikte **çalıştırılmadı**. 401/403 yönlendirmeleri gerçek Identity çerez işleyicisiyle (aynı yollar) test ana bilgisayarında doğrulandı; gerçek uygulamada ayrıca denenmedi. `[ContractProblems]`'ı controller'ların eklemesi Agent 2'nin işidir.
 - 409 senaryosu DEMO'da `SimulateProposalChange` ile tetiklenir; gerçek backend'de eşzamanlılık davranışı ayrıca sınanmalıdır.
 - Ekran okuyucuyla elle denenmedi (axe ve HTML kuralları var); görsel regresyon testi yok.
@@ -116,7 +131,7 @@ Test kapsamı (xUnit): v1 uyumu (enum + alan kümeleri + JSON örnekleri), fixtu
 
 ## Sıradaki bağımsız görev
 
-1. #24 `Validate` ve Agent 1 incelemesi; birleşince #25'i güncel `main`e alıp v1'e uyarlamak (aynı dört komut + CI).
+1. #25 son-head `Validate` ve Agent 1 incelemesi; merge yetkisi yalnızca Agent 1'dedir.
 2. AUTH-01 (#21): Frontend görünümleri birleşti (#29); Agent 2'nin kabul ettiği sözleşmeyle `AccountController` PR'ı beklenir, Frontend tarafında ek iş yoktur.
 3. INTEG-02: yalnızca BACK-02/03 uçları uygulandıktan sonra, ayrı bir entegrasyon PR'ında `IWorkspaceDataSource`'un Application servislerini çağıran uygulaması (`AddWorkspaceDataSource`); o zamana dek DEMO bandı kalkmaz.
 4. FRONT-05/06 (kaynak seçimi + araştırma durumu, ön filtre kuralları): v1'de ResearchJob sözleşmesi hazır, Issue açılması gerekir.
