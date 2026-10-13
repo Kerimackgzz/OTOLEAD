@@ -250,7 +250,7 @@ public class DemoCampaignLifecycleTests
 
         Assert.Equal(ProblemKind.Validation, problem.Kind);
         Assert.Equal(
-            new[] { "country", "currency", "description", "maxPrice", "name", "notes", "region", "salesModel", "solvedProblem", "targetIndustries" },
+            new[] { "currency", "description", "maxPrice", "name", "notes", "region", "salesModel", "solvedProblem", "targetIndustries" },
             problem.Errors.Keys.Order(StringComparer.Ordinal));
     }
 
@@ -264,6 +264,49 @@ public class DemoCampaignLifecycleTests
 
         Assert.Contains("currency", noCurrency.Errors.Keys);
         Assert.Equal(ProblemKind.NotFound, missing.Kind);
+    }
+
+    [Fact]
+    public async Task Product_codes_must_be_real_iso_members_not_only_well_shaped()
+    {
+        var source = TestSupport.NewDemoSource();
+
+        var badCountry = await Problem(() => source.CreateProductAsync(Product() with { Country = "ZZ" }));
+        var badCurrency = await Problem(() => source.CreateProductAsync(Product() with { Currency = "XZY" }));
+
+        Assert.Contains("country", badCountry.Errors.Keys);
+        Assert.Contains("currency", badCurrency.Errors.Keys);
+    }
+
+    [Fact]
+    public async Task Valid_lowercase_country_and_currency_codes_are_normalized_before_storage()
+    {
+        var source = TestSupport.NewDemoSource();
+
+        var product = await source.CreateProductAsync(Product() with { Country = "gb", Currency = "gbp" });
+
+        Assert.Equal("GB", product.Country);
+        Assert.Equal("GBP", product.Currency);
+    }
+
+    [Fact]
+    public async Task Approval_rejects_a_non_guid_proposal_id_and_a_non_iso_country()
+    {
+        var source = TestSupport.NewDemoSource();
+        var proposal = await source.GetCurrentIcpAsync(DemoIds.B2BCampaign);
+
+        var badId = await Problem(() => source.ApproveIcpAsync(
+            DemoIds.B2BCampaign,
+            new ApproveIcpRequestDto("not-a-guid", proposal.Proposal.ProposalVersion, proposal.Proposal.Profile)));
+        var badCountry = await Problem(() => source.ApproveIcpAsync(
+            DemoIds.B2BCampaign,
+            new ApproveIcpRequestDto(
+                proposal.Proposal.ProposalId,
+                proposal.Proposal.ProposalVersion,
+                proposal.Proposal.Profile with { Countries = ["ZZ"] })));
+
+        Assert.Contains("proposalId", badId.Errors.Keys);
+        Assert.Contains("profile.countries", badCountry.Errors.Keys);
     }
 
     [Fact]

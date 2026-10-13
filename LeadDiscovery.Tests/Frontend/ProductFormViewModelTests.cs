@@ -112,7 +112,8 @@ public class ProductFormViewModelTests
     [InlineData("GB", true)]
     [InlineData("", true)]          // isteğe bağlı
     [InlineData(null, true)]
-    [InlineData("gb", false)]       // v1: ISO 3166-1 alpha-2, büyük harf
+    [InlineData("gb", true)]        // geçerli kod gönderimde büyük harfe normalize edilir
+    [InlineData("ZZ", false)]
     [InlineData("İngiltere", false)]
     [InlineData("GBR", false)]
     public void Country_is_an_optional_iso_alpha_2_code(string? value, bool valid)
@@ -120,6 +121,20 @@ public class ProductFormViewModelTests
         var model = Valid();
         model.Country = value;
         Assert.Equal(valid, !HasError(Validate(model), "Country"));
+    }
+
+    [Theory]
+    [InlineData("EUR", true)]
+    [InlineData("gbp", true)]
+    [InlineData("XZY", false)]
+    [InlineData("", true)]
+    [InlineData(null, true)]
+    public void Currency_is_an_optional_real_iso_4217_code(string? value, bool valid)
+    {
+        var model = Valid();
+        model.Currency = value;
+
+        Assert.Equal(valid, !HasError(Validate(model), "Currency"));
     }
 
     [Fact]
@@ -185,7 +200,7 @@ public class ProductFormViewModelTests
             Name = "  PocketWise  ",
             Description = " açıklama ",
             SalesModel = "B2C",
-            Country = "  ",
+            Country = "gb",
             Currency = "gbp",
             MinPrice = 0,
             MaxPrice = 12.5m,
@@ -196,7 +211,7 @@ public class ProductFormViewModelTests
 
         Assert.Equal("PocketWise", dto.Name);
         Assert.Equal("açıklama", dto.Description);
-        Assert.Null(dto.Country);          // boşluk-only alan null olur
+        Assert.Equal("GB", dto.Country);
         Assert.Equal("GBP", dto.Currency);
         Assert.Equal(12.5m, dto.MaxPrice);
         Assert.Equal(new[] { "Kişisel finans", "Dijital bankacılık" }, dto.TargetIndustries);

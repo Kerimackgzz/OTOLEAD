@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
 using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Common;
 
@@ -11,7 +10,7 @@ namespace LeadDiscovery.Web.ViewModels.Icp;
 /// Her metin kriteri etiket düzenleyicisinin yönettiği satır sonu ayrımlı bir metindir (JavaScript kapalıyken düz textarea ile de
 /// aynı biçimde çalışır); mecralar (<see cref="PlatformSuggestions"/>) onay kutularıdır.
 /// </summary>
-public sealed partial class IcpApprovalInput : IValidatableObject
+public sealed class IcpApprovalInput : IValidatableObject
 {
     [Required(ErrorMessage = "ICP önerisi bilgisi eksik. Sayfayı yenileyip yeniden deneyin.")]
     public string? ProposalId { get; set; }
@@ -52,6 +51,11 @@ public sealed partial class IcpApprovalInput : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (!string.IsNullOrWhiteSpace(ProposalId) && !Guid.TryParse(ProposalId, out _))
+            yield return new ValidationResult(
+                "ICP önerisi bilgisi geçersiz. Sayfayı yenileyip yeniden deneyin.",
+                new[] { nameof(ProposalId) });
+
         var total = 0;
         foreach (var section in IcpSections.All)
         {
@@ -60,7 +64,7 @@ public sealed partial class IcpApprovalInput : IValidatableObject
             total += ListText.Split(ValueOf(section.Key)).Count;
         }
 
-        var badCountry = ListText.Split(Countries).FirstOrDefault(c => !IsoAlpha2().IsMatch(c));
+        var badCountry = ListText.Split(Countries).FirstOrDefault(c => !ContractCodeSets.IsCountryCode(c));
         if (badCountry is not null)
             yield return new ValidationResult(
                 $"Hedef ülkeler: “{badCountry}” geçerli bir ISO ülke kodu değil. İki harfli kod yazın (örneğin GB, DE, TR).",
@@ -91,7 +95,4 @@ public sealed partial class IcpApprovalInput : IValidatableObject
         ListText.Split(NeedSignals));
 
     public ApproveIcpRequestDto ToRequest() => new(ProposalId!, ProposalVersion!, ToProfile());
-
-    [GeneratedRegex("^[A-Za-z]{2}$")]
-    private static partial Regex IsoAlpha2();
 }

@@ -286,7 +286,7 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
     }
 
     private static ProductDto ToProduct(string id, ProductWriteDto p, DateTimeOffset created, DateTimeOffset updated) => new(
-        id, p.Name.Trim(), p.Description, p.SolvedProblem, p.Country, p.Region, p.MinPrice, p.MaxPrice, p.Currency,
+        id, p.Name.Trim(), p.Description, p.SolvedProblem, p.Country?.ToUpperInvariant(), p.Region, p.MinPrice, p.MaxPrice, p.Currency?.ToUpperInvariant(),
         p.SalesModel, p.TargetIndustries, p.Notes, created, updated);
 
     private string NextGuid(char prefix) => $"{prefix}1000000-0000-4000-8000-{_sequence++:D12}";

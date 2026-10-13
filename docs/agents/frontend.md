@@ -25,9 +25,9 @@ Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO iş
 
 **FRONT-02 — Ürün, kampanya ve ICP onay akışı (#9), v1 uyumlu**
 
-- Kampanya listesi, yeni kampanya, ürün düzenleme. v1 §4 alan kuralları (ad ≤200, açıklama ≤4000, çözdüğü problem ≤2000, bölge ≤100, notlar ≤4000), **ISO 3166-1 alpha-2 ülke seçimi** (ad ile seçilir, kod gönderilir), fiyat–para birimi–aralık kuralları alan düzeyinde ve tek gönderimde; sunucu kültüründen bağımsız ondalık okuma. v1 kampanya adı zorunlu olduğundan formda **isteğe bağlı "Kampanya adı"** alanı var (boşsa ürün adı kullanılır).
+- Kampanya listesi, yeni kampanya, ürün düzenleme. v1 §4 alan kuralları (ad ≤200, açıklama ≤4000, çözdüğü problem ≤2000, bölge ≤100, notlar ≤4000), **gerçek ISO 3166-1 alpha-2 ülke ve ISO 4217 para birimi üyelik doğrulaması** (sabit kod kümeleri; yalnızca harf sayısı kontrolü değil), fiyat–para birimi–aralık kuralları alan düzeyinde ve tek gönderimde; sunucu kültüründen bağımsız ondalık okuma. v1 kampanya adı zorunlu olduğundan formda **isteğe bağlı "Kampanya adı"** alanı var (boşsa ürün adı kullanılır).
 - Oluşturma akışı v1'in üç adımıdır: ürün oluştur → kampanya oluştur (`Draft`) → ICP öner (`Ai` veya `Manual`). Düzenleme ürünü `PUT` ile tam kaynak olarak değiştirir.
-- **ICP onayı v1 §6.4'e uyar:** form `proposalId` + opak string `proposalVersion` + **on bir diziden oluşan tam normalize `profile`** gönderir; `userEdits` ve sayısal sürüm yoktur. On bir dizi: on etiket düzenleyici (segmentler, ülke kodları, sektörler, alt sektörler, şirket büyüklüğü bantları, pozisyonlar, ilgi alanları, pozitif/negatif anahtar kelimeler, **ihtiyaç sinyalleri**) + mecra (SourceType) onay kutuları. Boş dizi "bilerek boş"tur; eksik alan olmaz. `proposalId`/`proposalVersion` formda ham gizli alanlardır (tag helper'sız): hata sonrası eski değer yeniden yazılmaz, arayüz bunları ayrıştırmaz, artırmaz, üretmez.
+- **ICP onayı v1 §6.4'e uyar:** form GUID `proposalId` + opak string `proposalVersion` + **on bir diziden oluşan tam normalize `profile`** gönderir; `userEdits` ve sayısal sürüm yoktur. On bir dizi: on etiket düzenleyici (segmentler, ülke kodları, sektörler, alt sektörler, şirket büyüklüğü bantları, pozisyonlar, ilgi alanları, pozitif/negatif anahtar kelimeler, **ihtiyaç sinyalleri**) + mecra (SourceType) onay kutuları. Boş dizi "bilerek boş"tur; eksik alan olmaz. `proposalId` GUID olarak doğrulanır; `proposalVersion` formda ham gizli alandır ve hata sonrası eski değer yeniden yazılmaz, ayrıştırılmaz, artırılmaz veya üretilmez.
 - **409 `icp-version-conflict`:** kullanıcının düzenlemeleri korunur, ICP güncel öneriyle (yeni sürüm belirteci, yenilenen öneriler) yeniden yüklenir ve "Öneri siz düzenlerken güncellendi" uyarısı (`role=alert`) 409 durumuyla gösterilir; kullanıcı gözden geçirip yeniden onaylar. Sunucu gönderimden sonra sürümün değiştiğini fark ederse (400 sonrası da) aynı uyarı çıkar.
 - **400 doğrulama:** `errors` anahtarları (`profile.negativeKeywords`, `proposalVersion`, …) form alanlarına ve hata özetine bağlanır; sunucunun İngilizce teknik metni kullanıcıya **gösterilmez** (v1 §12: istemci `type`/alana göre yerelleştirir), yerine alan etiketli Türkçe metin ve `traceId` ("Başvuru kodu") gösterilir.
 - **401 / 403 / 404:** `[ContractProblems]` filtresi 401 → `Challenge()` (Identity çerez işleyicisiyle `/account/login?ReturnUrl=…`), 403 → `Forbid()` (`/account/access-denied`), 404 → "bulunamadı" sayfası. Eksik kayıt ile başka kiracının kaydı **aynı sayfayı** alır (varlık sızdırılmaz).
@@ -88,7 +88,7 @@ Güncel `main` (`6a31a89`) + bu branch gerçek ağacında, Backend'in `Directory
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **406/406 geçti** (392 Frontend + 14 Backend) |
+| `dotnet test -c Release --no-build` | **417/417 geçti** (403 Frontend + 14 Backend) |
 | `git diff --check origin/main...HEAD` | temiz |
 
 CI (`Validate`) sonucu: PR yorumunda kayıtlıdır.

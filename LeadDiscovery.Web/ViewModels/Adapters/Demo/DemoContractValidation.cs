@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace LeadDiscovery.Web.ViewModels.Adapters.Demo;
 
 /// <summary>
@@ -7,7 +5,7 @@ namespace LeadDiscovery.Web.ViewModels.Adapters.Demo;
 /// Hata anahtarları v1 §12.4'teki gibi istek alan yollarıdır (camelCase). Mesajlar İNGİLİZCE teknik metindir;
 /// arayüz bunları kullanıcıya göstermez, kendi Türkçe metnini üretir (v1 §12: istemci <c>type</c>'a göre yerelleştirir).
 /// </summary>
-internal sealed partial class DemoContractValidation
+internal sealed class DemoContractValidation
 {
     private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
 
@@ -37,12 +35,13 @@ internal sealed partial class DemoContractValidation
         if (name.Length is < 1 or > 200) v.Add("name", "name must be 1..200 characters.");
         if (string.IsNullOrWhiteSpace(p.Description) || p.Description.Length > 4000) v.Add("description", "description must be 1..4000 characters.");
         if (p.SolvedProblem is { Length: > 2000 }) v.Add("solvedProblem", "solvedProblem must be at most 2000 characters.");
-        if (p.Country is not null && !IsoAlpha2().IsMatch(p.Country)) v.Add("country", "country must be an ISO 3166-1 alpha-2 code.");
+        if (p.Country is not null && !ContractCodeSets.IsCountryCode(p.Country))
+            v.Add("country", "country must be an ISO 3166-1 alpha-2 code.");
         if (p.Region is { Length: > 100 }) v.Add("region", "region must be at most 100 characters.");
         if (p.MinPrice is < 0) v.Add("minPrice", "minPrice must be >= 0.");
         if (p.MaxPrice is < 0) v.Add("maxPrice", "maxPrice must be >= 0.");
         else if (p.MaxPrice is not null && p.MinPrice is not null && p.MaxPrice < p.MinPrice) v.Add("maxPrice", "maxPrice must be >= minPrice.");
-        if (p.Currency is not null && !IsoCurrency().IsMatch(p.Currency)) v.Add("currency", "currency must be an ISO 4217 code.");
+        if (p.Currency is not null && !ContractCodeSets.IsCurrencyCode(p.Currency)) v.Add("currency", "currency must be an ISO 4217 code.");
         if ((p.MinPrice is not null || p.MaxPrice is not null) && p.Currency is null) v.Add("currency", "currency is required when a price is set.");
         if (!ContractEnums.SalesModel.Contains(p.SalesModel, StringComparer.Ordinal)) v.Add("salesModel", "salesModel must be B2B or B2C.");
         if (p.TargetIndustries is null) v.Add("targetIndustries", "targetIndustries is required; use an empty array for an intentional empty value.");
@@ -58,6 +57,7 @@ internal sealed partial class DemoContractValidation
     {
         var v = new DemoContractValidation();
         if (string.IsNullOrWhiteSpace(r.ProposalId)) v.Add("proposalId", "proposalId is required.");
+        else if (!Guid.TryParse(r.ProposalId, out _)) v.Add("proposalId", "proposalId must be a GUID.");
         if (string.IsNullOrWhiteSpace(r.ProposalVersion)) v.Add("proposalVersion", "proposalVersion is required.");
 
         if (r.Profile is null)
@@ -69,7 +69,7 @@ internal sealed partial class DemoContractValidation
         foreach (var (name, values) in ProfileArrays(r.Profile))
             if (values is null) v.Add($"profile.{name}", $"profile.{name} is required; use an empty array for an intentional empty value.");
 
-        if (r.Profile.Countries is { } countries && countries.Any(c => !IsoAlpha2().IsMatch(c)))
+        if (r.Profile.Countries is { } countries && countries.Any(c => !ContractCodeSets.IsCountryCode(c)))
             v.Add("profile.countries", "profile.countries must contain ISO 3166-1 alpha-2 codes.");
         if (r.Profile.PlatformSuggestions is { } platforms && platforms.Any(p => !ContractEnums.SourceType.Contains(p, StringComparer.Ordinal)))
             v.Add("profile.platformSuggestions", "profile.platformSuggestions must contain SourceType values.");
@@ -108,10 +108,4 @@ internal sealed partial class DemoContractValidation
         if (q.PrefilterDecision is not null && !ContractEnums.PrefilterDecision.Contains(q.PrefilterDecision, StringComparer.Ordinal)) v.Add("prefilterDecision", "prefilterDecision is not a PrefilterDecision value.");
         return v;
     }
-
-    [GeneratedRegex("^[A-Z]{2}$")]
-    private static partial Regex IsoAlpha2();
-
-    [GeneratedRegex("^[A-Z]{3}$")]
-    private static partial Regex IsoCurrency();
 }

@@ -32,7 +32,7 @@ public sealed class ProductFormViewModel
     public string? SolvedProblem { get; set; }
 
     /// <summary>ISO 3166-1 alpha-2 kodu (örneğin GB); formda ad ile seçilir. Boş olabilir.</summary>
-    [RegularExpression("^[A-Z]{2}$", ErrorMessage = "Listeden bir ülke seçin.")]
+    [IsoCountryCode]
     public string? Country { get; set; }
 
     [StringLength(100, ErrorMessage = "Bölge adı en fazla 100 karakter olabilir.")]
@@ -47,7 +47,7 @@ public sealed class ProductFormViewModel
     [NotBelowMinPrice]
     public decimal? MaxPrice { get; set; }
 
-    [RegularExpression("^[A-Za-z]{3}$", ErrorMessage = "Listeden bir para birimi seçin.")]
+    [IsoCurrencyCode]
     [CurrencyWhenPriced]
     public string? Currency { get; set; }
 
@@ -72,7 +72,7 @@ public sealed class ProductFormViewModel
         Name: Name!.Trim(),
         Description: Description!.Trim(),
         SolvedProblem: Clean(SolvedProblem),
-        Country: Clean(Country),
+        Country: Clean(Country)?.ToUpperInvariant(),
         Region: Clean(Region),
         MinPrice: MinPrice,
         MaxPrice: MaxPrice,
@@ -133,6 +133,24 @@ internal sealed class CurrencyWhenPricedAttribute : ValidationAttribute
             ? new ValidationResult(ErrorMessage, new[] { context.MemberName! })
             : ValidationResult.Success;
     }
+}
+
+/// <summary>Boş olmayan ülke kodu gerçek ISO 3166-1 alpha-2 kümesinde bulunmalıdır.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+internal sealed class IsoCountryCodeAttribute : ValidationAttribute
+{
+    public IsoCountryCodeAttribute() => ErrorMessage = "Listeden geçerli bir ülke seçin.";
+
+    public override bool IsValid(object? value) => value is null or "" || ContractCodeSets.IsCountryCode(value as string);
+}
+
+/// <summary>Boş olmayan para birimi kodu gerçek ISO 4217 kümesinde bulunmalıdır.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+internal sealed class IsoCurrencyCodeAttribute : ValidationAttribute
+{
+    public IsoCurrencyCodeAttribute() => ErrorMessage = "Listeden geçerli bir para birimi seçin.";
+
+    public override bool IsValid(object? value) => value is null or "" || ContractCodeSets.IsCurrencyCode(value as string);
 }
 
 /// <summary>Etiket düzenleyici alanı: değer sayısı ve uzunluğu sınırlı.</summary>

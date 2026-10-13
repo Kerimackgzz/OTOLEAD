@@ -56,6 +56,7 @@ public class IcpApprovalInputTests
     [InlineData("Britain", false)]
     [InlineData("İngiltere", false)]
     [InlineData("G1", false)]
+    [InlineData("ZZ", false)]
     public void Countries_must_be_iso_alpha_2_codes(string value, bool valid)
     {
         var input = Valid();
@@ -65,6 +66,15 @@ public class IcpApprovalInputTests
 
         Assert.Equal(valid, results.All(r => !r.MemberNames.Contains(nameof(IcpApprovalInput.Countries))));
         if (!valid) Assert.Contains(results, r => r.ErrorMessage!.Contains("ISO ülke kodu"));
+    }
+
+    [Fact]
+    public void A_tampered_non_guid_proposal_id_is_rejected()
+    {
+        var input = Valid();
+        input.ProposalId = "not-a-guid";
+
+        Assert.Contains(Validate(input), r => r.MemberNames.Contains(nameof(IcpApprovalInput.ProposalId)));
     }
 
     [Fact]
