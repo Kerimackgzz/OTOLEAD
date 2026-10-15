@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | INTEG-01 | Mock ICP önerisi kaydı/onayı, ResearchJob yürütücüsü ve mock adayların CampaignLead'e yazılması; Agent 4 Infrastructure adaptörleri, Agent 2 Program/DI ve ResearchJob yürütme bağlantısı | Agent 4 + Agent 2 | Agent 4 kendi sahipliğindeki `Infrastructure/AI/**` işine başlar; Program/DI AUTH sonrası Agent 2'de | Agent 2 AUTH Backend |
 | Giriş sonrası ilk sayfa | `/campaigns` için production MVC controller yok; giriş sonrası varsayılan hedef 404 verir | Agents 2 ve 3 (INTEG-02) | AUTH-01 kapsamı dışıdır; giriş/kayıt/çıkış gerçektir | INTEG-01 |
-| INTEG-02 sözleşme uyarlaması | Frontend `CurrentIcpDto` düz `GET /icp` şekline, lead liste/detayda `score`/`analysis` null durumuna ("analiz edilmedi") ve `analysis.summary`'ye uyarlanır (ADR-019) | Agent 3 | Mevcut DEMO ekranları değişmeden kalır | Agent 4/2 INTEG-01 |
+| INTEG-02 sözleşme uyarlaması | Frontend `CurrentIcpDto` düz `GET /icp` şekline, lead liste/detayda `score`/`analysis` null durumuna ("analiz edilmedi") ve `analysis.summary`'ye uyarlanır; `V1ContractConformanceTests` örneğe `summary` eklenince DTO ile birlikte güncellenir (ADR-019) | Agent 3 | Mevcut DEMO ekranları değişmeden kalır | Agent 4/2 INTEG-01 |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
 | Sprint 1 smoke | BACK-02/BACK-03, AI-01/02/03 ve gerçek INTEG-01/02 merge | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
