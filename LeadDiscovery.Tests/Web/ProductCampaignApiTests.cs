@@ -165,6 +165,71 @@ public sealed class ProductCampaignApiTests
     }
 
     [Fact]
+    public async Task AnotherUsersCampaignReadsWritesAndDeletesReturnTheSame404AsUnknownCampaigns()
+    {
+        await using var factory = new ApiWebApplicationFactory();
+        using var ownerClient = factory.CreateApiClient(Guid.NewGuid());
+        var ownerCsrf = await GetCsrfTokenAsync(ownerClient);
+        using var createProduct = await SendAsync(
+            ownerClient,
+            HttpMethod.Post,
+            "/api/v1/products",
+            ProductBody(),
+            ownerCsrf);
+        var productId = (await createProduct.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        using var createCampaign = await SendAsync(
+            ownerClient,
+            HttpMethod.Post,
+            "/api/v1/campaigns",
+            new { productId, name = "Owner campaign", description = (string?)null },
+            ownerCsrf);
+        var campaignId = (await createCampaign.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var unknownCampaignId = Guid.NewGuid();
+
+        using var otherClient = factory.CreateApiClient(Guid.NewGuid());
+        var otherCsrf = await GetCsrfTokenAsync(otherClient);
+
+        using var foreignGet = await otherClient.GetAsync($"/api/v1/campaigns/{campaignId}");
+        using var unknownGet = await otherClient.GetAsync($"/api/v1/campaigns/{unknownCampaignId}");
+        await AssertHiddenNotFoundAsync(foreignGet);
+        await AssertHiddenNotFoundAsync(unknownGet);
+
+        var update = new { name = "Unauthorized update", description = (string?)null, status = "Archived" };
+        using var foreignPut = await SendAsync(
+            otherClient,
+            HttpMethod.Put,
+            $"/api/v1/campaigns/{campaignId}",
+            update,
+            otherCsrf);
+        using var unknownPut = await SendAsync(
+            otherClient,
+            HttpMethod.Put,
+            $"/api/v1/campaigns/{unknownCampaignId}",
+            update,
+            otherCsrf);
+        await AssertHiddenNotFoundAsync(foreignPut);
+        await AssertHiddenNotFoundAsync(unknownPut);
+
+        using var foreignDelete = await SendAsync(
+            otherClient,
+            HttpMethod.Delete,
+            $"/api/v1/campaigns/{campaignId}",
+            null,
+            otherCsrf);
+        using var unknownDelete = await SendAsync(
+            otherClient,
+            HttpMethod.Delete,
+            $"/api/v1/campaigns/{unknownCampaignId}",
+            null,
+            otherCsrf);
+        await AssertHiddenNotFoundAsync(foreignDelete);
+        await AssertHiddenNotFoundAsync(unknownDelete);
+
+        using var ownerGet = await ownerClient.GetAsync($"/api/v1/campaigns/{campaignId}");
+        Assert.Equal(HttpStatusCode.OK, ownerGet.StatusCode);
+    }
+
+    [Fact]
     public async Task ValidationUsesCamelCaseFieldNamesAndForeignProductIsHidden()
     {
         await using var factory = new ApiWebApplicationFactory();
@@ -327,5 +392,14 @@ public sealed class ProductCampaignApiTests
 
         Assert.True(expected.SetEquals(actual));
         Assert.Equal(totalCount, page.GetProperty("totalCount").GetInt64());
+    }
+
+    private static async Task AssertHiddenNotFoundAsync(HttpResponseMessage response)
+    {
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        AssertProblemJson(response);
+        Assert.Equal("urn:leaddiscovery:problem:not-found", problem.GetProperty("type").GetString());
     }
 }
