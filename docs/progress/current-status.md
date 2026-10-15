@@ -1,15 +1,15 @@
 # Project Status
 
-- Son güncelleme: 2026-10-13
-- Son okunan main commit: `589f187`
+- Son güncelleme: 2026-10-15
+- Son okunan main commit: `f247887`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice geliştirme aşaması
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
-| Orchestrator | #12 AI-03, #7 BACK-02 ve #10 FRONT-03 incelemeleri | AI-02 birleşti; sıralı merge kapıları izleniyor | [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32) | #34, ardından #31 ve #25 için güncel main + yeni CI |
+| Orchestrator | #7 BACK-02 ve #10 FRONT-03 incelemeleri | AI-03 birleşti; BACK-02 ve FRONT-03 merge kapıları izleniyor | [#34 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/34) | #31, ardından #25 için güncel main + yeni CI |
 | Backend | [#7 BACK-02](https://github.com/Kerimackgzz/OTOLEAD/issues/7) | İstenen sayfalama/ISO/ProblemDetails düzeltmeleri yeşil CI aldı; sıra sonunda yeniden güncellenecek | [#31 open](https://github.com/Kerimackgzz/OTOLEAD/pull/31) | Kritik zincir sonrası en güncel main ve yeni Validate |
-| Frontend | #10 FRONT-03, #21 AUTH-01 | FRONT-02 DEMO akışı main'de; FRONT-03 yeniden güncelleniyor | [#24 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25 open](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | #25 çatışmalarının çözümü ve son-head Validate; çalışır auth için Backend |
-| AI & Integration | #12 AI-03 | Mock LLM ve ICP/analiz şeması main'de; aday kaynağı sırada | [#28 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/28), [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32), [#34](https://github.com/Kerimackgzz/OTOLEAD/pull/34) | #34'ün güncel main'e alınması ve yeni CI |
+| Frontend | #10 FRONT-03, #21 AUTH-01 | FRONT-02 DEMO akışı main'de; FRONT-03 güncel main ve hardening düzeltmelerini bekliyor | [#24 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25 open](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | #31 ve raporu sonrası #25 güncellemesi, güvenli URL/UTC/deterministik sıralama ve yeni Validate; çalışır auth için Backend |
+| AI & Integration | #13 INTEG-01 bekliyor | Mock LLM, ICP/analiz şeması ve mock aday kaynağı main'de | [#28 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/28), [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32), [#34 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/34) | BACK-03 ve Agent 1 entegrasyon görevi |
 
 ## Birleştirilmiş işler
 
@@ -23,6 +23,7 @@
 - #24 PR Validate: [38367996186](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367996186); merge sonrası main CI: [38368237648](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368237648), başarılı.
 - [#28 AI-01](https://github.com/Kerimackgzz/OTOLEAD/pull/28): Application AI soyutlamaları, güvenli hata modeli ve açıkça mock sağlayıcı temeli. PR Validate [38370619545](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370619545); merge sonrası main CI [38370885563](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370885563), başarılı.
 - [#32 AI-02](https://github.com/Kerimackgzz/OTOLEAD/pull/32): 11 dizili ICP şeması, dokuz kriterli analiz sözleşmesi, null metric ve evidence bütünlüğü. Son-head Validate [38372373294](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38372373294); merge sonrası main CI [38372725774](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38372725774), başarılı.
+- [#34 AI-03](https://github.com/Kerimackgzz/OTOLEAD/pull/34): Application aday kaynağı portu, güvenli tipli hata yolu ve yalnızca kurgusal `demo.invalid` fixture kullanan mock aday kaynağı. Son-head Validate [38373886761](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38373886761); merge commit `f247887`; merge sonrası main CI [38703516215](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38703516215), başarılı. Bu teslimat gerçek platform veya Backend entegrasyonu değildir.
 - #27 sonrası main CI: [37737810719](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37737810719) başarılı.
 - #23 sonrası main CI: [37738289651](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738289651) başarılı.
 - #29 sonrası main CI: [37739194935](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739194935) başarılı.
@@ -44,5 +45,5 @@
 ## Gerçek / DEMO ayrımı
 
 - Gerçek: .NET 10 çözümü, Identity/Npgsql temeli, API v1 dokümanı, CI ve Razor tasarım sistemi kodu.
-- DEMO: main'deki #24 bellek içi ürün/kampanya/ICP akışı ile #28/#32 mock AI temeli ve şemaları; #25 dalındaki lead ekranı ile #34 mock aday kaynağı.
+- DEMO: main'deki #24 bellek içi ürün/kampanya/ICP akışı ile #28/#32/#34 mock AI temeli, şemaları ve aday kaynağı; #25 dalındaki lead ekranı.
 - Henüz yok: gerçek Backend–Frontend entegrasyonu, Backend–AI entegrasyonu, canlı LLM, gerçek platform kaynağı ve Sprint 1 uçtan uca smoke testi.
