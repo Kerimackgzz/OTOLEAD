@@ -22,6 +22,51 @@ internal static partial class TestSupport
         return new DemoWorkspaceDataSource(stream, new FixedTimeProvider(new DateTimeOffset(2026, 9, 30, 12, 0, 0, TimeSpan.Zero)));
     }
 
+    /// <summary>
+    /// Fintech kampanyasındaki <paramref name="leadNumber"/>. adayı puansız yapar: tüm metrikler null (kanıt yok), toplam skor ve
+    /// kategori null (v1 §9). Fixture'daki tutarlılık kuralları korunur, skor uydurulmaz.
+    /// </summary>
+    public static void MakeUnscored(JsonNode root, int leadNumber)
+    {
+        var lead = root["leads"]![0]!["items"]!.AsArray().Single(item => (string?)item!["leadId"] == DemoIds.Lead(leadNumber))!["detail"]!;
+        foreach (var metric in lead["analysis"]!["metrics"]!.AsArray())
+        {
+            metric!["value"] = null;
+            metric["evidenceIds"] = new JsonArray();
+        }
+
+        foreach (var signal in lead["analysis"]!["needSignals"]!.AsArray()) signal!["evidenceIds"] = new JsonArray();
+        foreach (var item in lead["score"]!["breakdown"]!.AsArray())
+        {
+            item!["rawScore"] = null;
+            item["weight"] = 0;
+            item["weightedScore"] = null;
+        }
+
+        lead["score"]!["totalScore"] = null;
+        lead["score"]!["category"] = null;
+        lead["score"]!["confidence"] = 0;
+    }
+
+    /// <summary>Fintech kampanyasındaki ilk adayları kopyalayarak toplam sayıyı artırır (sayfalama sınaması). Kimlikler benzersiz kalır.</summary>
+    public static void CloneLeads(JsonNode root, int copies)
+    {
+        var campaign = root["campaigns"]!.AsArray().Single(c => (string?)c!["id"] == DemoIds.FintechCampaign)!;
+        var items = root["leads"]![0]!["items"]!.AsArray();
+        var sources = items.Take(copies).ToList();
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var copy = JsonNode.Parse(sources[i]!.ToJsonString())!;
+            var id = DemoIds.Lead(100 + i);
+            copy["leadId"] = id;
+            copy["detail"]!["candidate"]!["id"] = id;
+            copy["detail"]!["candidate"]!["displayName"] = $"demo_kopya_{i + 1:D2}";
+            items.Add(copy);
+        }
+
+        campaign["leadCount"] = items.Count;
+    }
+
     /// <summary>docs/api-contracts/v1.md gibi depo kökündeki dosyalar.</summary>
     public static string RepoFile(string relativePath)
     {

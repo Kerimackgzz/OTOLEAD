@@ -40,6 +40,7 @@ public sealed class ContractProblemPagesTests
                         options.AccessDeniedPath = "/account/access-denied";
                     });
                 services.AddWorkspaceDataSource(_ => source);
+                services.AddLeadWorkspace();
             },
             app => app.UseAuthentication());
 
@@ -91,6 +92,25 @@ public sealed class ContractProblemPagesTests
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/account/access-denied", response.Headers.Location!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task Lead_page_preserves_cookie_401_and_403_navigation_without_showing_problem_detail()
+    {
+        await using var unauthorized = await StartAsync();
+        unauthorized.Source.Faults[nameof(IWorkspaceDataSource.GetCampaignAsync)] = new ContractProblemException(ProblemKind.Unauthorized, traceId: "raw-secret");
+        var challenge = await unauthorized.Client.GetAsync($"/campaigns/{DemoIds.FintechCampaign}/leads");
+
+        Assert.Equal(HttpStatusCode.Redirect, challenge.StatusCode);
+        Assert.Equal("/account/login", challenge.Headers.Location!.AbsolutePath);
+        Assert.DoesNotContain("raw-secret", challenge.Headers.Location.OriginalString, StringComparison.Ordinal);
+
+        await using var forbidden = await StartAsync();
+        forbidden.Source.Faults[nameof(IWorkspaceDataSource.GetLeadAsync)] = new ContractProblemException(ProblemKind.Forbidden, traceId: "raw-secret");
+        var denied = await forbidden.Client.GetAsync($"/campaigns/{DemoIds.FintechCampaign}/leads/{DemoIds.Lead(1)}/detail");
+
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.DoesNotContain("raw-secret", await denied.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     // ---- 404 ----
