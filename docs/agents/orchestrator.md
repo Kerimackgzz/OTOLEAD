@@ -3,10 +3,14 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-15
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-ai03-20261015` / açılacak durum PR'ı
-- Son okunan main commit: `f247887`
+- Branch / PR: `coord/status-back02-20261015` / açılacak durum PR'ı
+- Son okunan main commit: `a124fbd`
 
 ## Tamamlanan işler
+
+- PR #31 BACK-02 güncel main üzerine alındı; `2da0b46` head'inde PageEnvelope, ISO 3166/4217, RFC 7807 content type, cookie API 401/403, antiforgery, tenant 404, ince controller ve PostgreSQL composite-FK/migration davranışları yeniden doğrulandı.
+- Foreign Campaign GET/PUT/DELETE için doğrudan gizleyici 404 testleri eklendi. Yerelde 764/764 test ve son-head Validate [38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) başarılı olduktan sonra #31 squash merge edildi; merge commit'i `a124fbd`, merge sonrası main CI [38704605717](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704605717) başarılıdır.
+- BACK-03, çalışır Identity kullanıcı akışı, AI ve Frontend entegrasyonları #31 kapsamında tamamlanmış olarak raporlanmadı.
 
 - PR #34 AI-03 exact `59cfe4f` head'inde incelendi; güncel main'i içerdiği, yalnızca kurgusal fixture kullandığı, `demo.invalid`, `SourceType.Mock`/`isMock`, tipli blocking hata yolu ve iç kimlik/hata sızdırmama testleri doğrulandı.
 - #34 son-head Validate [38373886761](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38373886761) başarılı olduktan sonra squash merge edildi; merge commit'i `f247887`, merge sonrası main CI [38703516215](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38703516215) başarılıdır.
@@ -91,14 +95,14 @@
 
 - FRONT-03 (#25): güncel `0a2f6d9` main üzerine alınmalı; eski CI merge kapısı değildir.
 - AUTH-01 (#21): Frontend görünümleri merge edildi; çalışır auth akışı için Agent 2 controller/service teslimatı gerekir.
-- BACK-02 (#31): bulgular giderildi; kritik PR zinciri bitince en güncel main alınmalı ve yeni CI bağlantısı verilmelidir. BACK-03 için henüz PR yoktur; Controller içinde iş mantığına izin verilmeyecek.
+- BACK-03 (#8): BACK-02 main'dedir; ICP/ResearchJob/Lead/scoring için ayrı PR gerekir. Controller içinde iş mantığına izin verilmeyecek.
 - INTEG-01 (#13): AI-03 main'dedir; BACK-03 ve Agent 1'in açık entegrasyon görevi beklenir. Mock aday kaynağı gerçek platform entegrasyonu değildir.
 - Sprint 1 smoke #15: gerçek INTEG-01/02 ve gerekli feature PR'ları merge edilmeden çalıştırılamaz.
 
 ## Sıradaki bağımsız görev
 
-1. #31'i en güncel main üzerinde yeniden doğrulamak ve yeşil son-head CI sonrası incelemek.
-2. #31 ve durum raporu sonrasında #25'i en güncel main üzerinde yeniden doğrulamak.
+1. #31 durum raporu sonrasında #25'i en güncel main üzerinde yeniden doğrulamak.
+2. BACK-03'ü ayrı branch/PR olarak başlatmak.
 3. BACK-03 ve AUTH Backend teslimatlarına geçmek.
 4. Tüm gerçek entegrasyonlar merge edilince #15 uçtan uca smoke testini çalıştırmak.
 

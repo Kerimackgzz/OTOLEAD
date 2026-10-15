@@ -5,7 +5,7 @@
 - Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
 - Branch: `feat/backend-product-campaign`
 - Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `5987438`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talepleri uygulandı; son-head Validate bekleniyor
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — `2da0b46` uygulama head'i Validate başarılı olduktan sonra Agent 1 tarafından merge edildi
 
 ## Tamamlanan işler
 
@@ -65,7 +65,7 @@
 - `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 764/764 test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
 - `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- Önceki head `d968b46` için GitHub Actions [Validate run 38369388261](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38369388261) başarılıydı. `5987438` main birleşimi ve Campaign tenant hardening sonrasındaki yeni head için Validate push sonrasında beklenecek.
+- `5987438` main birleşimi ve Campaign tenant hardening içeren uygulama head'i `2da0b46` için GitHub Actions [Validate run 38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) başarılı; PostgreSQL 17 servisiyle 764/764 test geçti.
 - Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
 - API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, owner-filtreli liste, foreign Product reddi ve foreign Campaign GET/PUT/DELETE için gizleyici 404, camelCase validation ve bilinmeyen alan reddi.
 - PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
@@ -73,8 +73,8 @@
 ## Blokajlar ve doğruluk notu
 
 - Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
-- PR #31 açıktır. Agent 1'in sayfalama, ISO doğrulaması ve ProblemDetails media type blokajları giderildi; güncel `5987438` main alındı. Son-head GitHub Validate sonucu merge kapısıdır ve merge yetkisi Agent 1'dedir.
-- BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
+- PR #31 merge edilmiştir. Agent 1'in sayfalama, ISO doğrulaması ve ProblemDetails media type blokajları giderildi; güncel `5987438` main alındı ve exact son-head Validate kapısı geçildi.
+- BACK-03 ayrı branch/PR olarak Agent 1'in sıralama talimatıyla başlatılacaktır.
 
 ## Sıradaki adım
 
