@@ -29,6 +29,27 @@ public sealed class ApiExceptionHandler : IExceptionHandler
                 detail: "The requested resource was not found.",
                 instance: httpContext.Request.Path,
                 extensions: Trace(httpContext)),
+            IcpVersionConflictException => Results.Problem(
+                type: "urn:leaddiscovery:problem:icp-version-conflict",
+                title: "ICP proposal changed",
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "The ICP proposal is no longer current. Reload it before approving.",
+                instance: httpContext.Request.Path,
+                extensions: Trace(httpContext)),
+            PersistenceConflictException => Results.Problem(
+                type: "urn:leaddiscovery:problem:conflict",
+                title: "Conflicting change",
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "The resource changed concurrently. Reload it and try again.",
+                instance: httpContext.Request.Path,
+                extensions: Trace(httpContext)),
+            ServiceUnavailableException => Results.Problem(
+                type: "urn:leaddiscovery:problem:service-unavailable",
+                title: "Service unavailable",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                detail: "The requested capability is not available.",
+                instance: httpContext.Request.Path,
+                extensions: Trace(httpContext)),
             _ => Results.Problem(
                 type: "urn:leaddiscovery:problem:internal-server-error",
                 title: "An unexpected error occurred",

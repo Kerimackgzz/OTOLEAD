@@ -10,6 +10,11 @@ public interface ICampaignRepository
         int pageSize,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, CampaignDerivedStats>> GetDerivedStatsAsync(
+        Guid ownerUserId,
+        IReadOnlyCollection<Guid> campaignIds,
+        CancellationToken cancellationToken);
+
     Task<Campaign?> GetAsync(Guid ownerUserId, Guid id, CancellationToken cancellationToken);
     void Add(Campaign campaign);
     void Remove(Campaign campaign);
