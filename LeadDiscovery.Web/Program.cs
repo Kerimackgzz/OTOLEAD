@@ -1,11 +1,37 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using LeadDiscovery.Application.Abstractions.Authentication;
+using LeadDiscovery.Application.Campaigns;
+using LeadDiscovery.Application.Products;
 using LeadDiscovery.Infrastructure;
 using LeadDiscovery.Web.Authentication;
+using LeadDiscovery.Web.Errors;
+using LeadDiscovery.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
-builder.Services.AddControllersWithViews();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<ICampaignService, CampaignService>();
+builder.Services.AddScoped<ApiAntiforgeryFilter>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+builder.Services
+    .AddControllersWithViews(options => options.Filters.AddService<ApiAntiforgeryFilter>())
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+        options.JsonSerializerOptions.RespectRequiredConstructorParameters = true;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
+    options.InvalidModelStateResponseFactory = ApiModelState.CreateResponse);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.ConfigureApplicationCookie(ApiAwareCookieRedirects.Configure);
 builder.Services.AddAuthorizationBuilder()
@@ -15,13 +41,14 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/error");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStatusCodePages(ApiStatusCodePages.WriteAsync);
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
