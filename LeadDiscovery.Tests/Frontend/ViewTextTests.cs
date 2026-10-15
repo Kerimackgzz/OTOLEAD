@@ -44,6 +44,8 @@ public class ViewTextTests
     [Theory]
     [InlineData("https://example.com/a?b=1", "https://example.com/a?b=1")]
     [InlineData("http://example.com/", "http://example.com/")]
+    [InlineData("https://user:password@example.com/private", null)]
+    [InlineData("http://token@example.com/", null)]
     [InlineData("javascript:alert(1)", null)]
     [InlineData("JaVaScRiPt:alert(1)", null)]
     [InlineData("data:text/html;base64,PHNjcmlwdD4=", null)]
@@ -52,7 +54,7 @@ public class ViewTextTests
     [InlineData("/relative/path", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
-    public void SafeUrl_allows_only_absolute_http_and_https(string? value, string? expected) =>
+    public void SafeUrl_allows_only_credential_free_absolute_http_and_https(string? value, string? expected) =>
         Assert.Equal(expected, ViewText.SafeUrl(value));
 
     [Theory]

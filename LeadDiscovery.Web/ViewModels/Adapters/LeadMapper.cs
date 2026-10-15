@@ -70,7 +70,7 @@ public static class LeadMapper
             NeedSignals = analysis.NeedSignals.Select(item => new NeedSignalViewModel(item.Summary, item.EvidenceIds)).ToList(),
             Evidence = analysis.Evidence.Select(item => new EvidenceRowViewModel(
                 item.Id, ViewText.SourceType(item.SourceType, analysis.IsMock), item.Summary,
-                item.ObservedAt is null ? null : ViewText.Date(item.ObservedAt.Value), ViewText.SafeUrl(item.SourceUrl))).ToList(),
+                item.ObservedAt is null ? null : ViewText.DateTime(item.ObservedAt.Value), ViewText.SafeUrl(item.SourceUrl))).ToList(),
             Uncertainties = analysis.Uncertainties,
             Provider = analysis.Provider,
             Model = analysis.Model,

@@ -48,6 +48,24 @@ public class DemoLeadQueryTests
         Assert.Equal(byDate.OrderByDescending(d => d), byDate);
     }
 
+    [Fact]
+    public async Task Every_sort_uses_ordinal_lead_id_as_the_final_tie_breaker()
+    {
+        var source = TestSupport.NewDemoSourceWith(root =>
+        {
+            TestSupport.CloneLeads(root, 1);
+            var items = root["leads"]![0]!["items"]!.AsArray();
+            items[^1]!["detail"]!["candidate"]!["displayName"] = items[0]!["detail"]!["candidate"]!["displayName"]!.GetValue<string>();
+        });
+        var tiedIds = new[] { DemoIds.Lead(1), DemoIds.Lead(100) };
+
+        foreach (var sort in ContractEnums.LeadSort)
+        {
+            var page = await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(Sort: sort, PageSize: 100));
+            Assert.Equal(tiedIds, page.Items.Select(item => item.LeadId).Where(tiedIds.Contains));
+        }
+    }
+
     [Theory]
     [InlineData(60, 100, new[] { 92, 87, 84, 78, 69, 66 })]
     [InlineData(40, 60, new[] { 54, 47 })]

@@ -217,12 +217,12 @@ public sealed class LeadStatePagesTests
         await using var rig = await StartAsync();
         rig.Source.LeadDetailTransform = detail => detail with
         {
-            Candidate = detail.Candidate with { SourceUrl = "javascript:alert(document.cookie)" },
+            Candidate = detail.Candidate with { SourceUrl = "https://user:password@example.org/profile" },
             Analysis = detail.Analysis with
             {
                 Evidence =
                 [
-                    detail.Analysis.Evidence[0] with { SourceUrl = "data:text/html,<script>1</script>" },
+                    detail.Analysis.Evidence[0] with { SourceUrl = "https://token@example.org/evidence" },
                     detail.Analysis.Evidence[1] with { SourceUrl = "https://example.org/kanit?a=1&b=2" }
                 ]
             }
@@ -231,8 +231,8 @@ public sealed class LeadStatePagesTests
         var html = await (await rig.Client.GetAsync($"{Leads}/{DemoIds.Lead(1)}/detail")).Content.ReadAsStringAsync();
         var doc = await HtmlClient.ParseHtmlAsync(html);
 
-        Assert.DoesNotContain("javascript:", html, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("data:text", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("user:password", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("token@", html, StringComparison.OrdinalIgnoreCase);
         var external = doc.QuerySelectorAll("a[href^='http']").Single();
         Assert.Equal("https://example.org/kanit?a=1&b=2", external.GetAttribute("href"));
         Assert.Equal("noopener noreferrer", external.GetAttribute("rel"));

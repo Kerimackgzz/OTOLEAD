@@ -154,6 +154,7 @@ public sealed class LeadPagesTests : IClassFixture<LeadHostFixture>
         Assert.NotNull(panel.QuerySelector(".badge-demo"));
         Assert.Contains("deterministic-mock (DEMO)", text, StringComparison.Ordinal);
         Assert.Contains("b2c-v1", text, StringComparison.Ordinal);
+        Assert.Contains("Gözlem: 28 Eyl 2026 09:10 UTC", text, StringComparison.Ordinal);
         Assert.Contains("kaynak bağlantısı yok", text, StringComparison.Ordinal);       // bağlantı uydurulmaz
         Assert.Null(panel.QuerySelector("a[href^='http'], a[href^='javascript']"));
         Assert.Contains("Karar verme yetkisi Kanıt yok", text, StringComparison.Ordinal);  // null metrik sıfır değil, "Kanıt yok"

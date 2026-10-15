@@ -237,10 +237,10 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         var filtered = all.Where(l => Matches(l, query));
         var sorted = query.Sort switch
         {
-            "score_asc" => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenBy(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
-            "name_asc" => filtered.OrderBy(Name, StringComparer.OrdinalIgnoreCase),
-            "date_desc" => filtered.OrderByDescending(l => l.Detail.Candidate.CollectedAt).ThenBy(Name, StringComparer.OrdinalIgnoreCase),
-            _ => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenByDescending(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase)
+            "score_asc" => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenBy(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
+            "name_asc" => filtered.OrderBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
+            "date_desc" => filtered.OrderByDescending(l => l.Detail.Candidate.CollectedAt).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
+            _ => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenByDescending(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal)
         };
 
         var ordered = sorted.ToList();

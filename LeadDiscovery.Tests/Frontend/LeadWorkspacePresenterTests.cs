@@ -89,6 +89,7 @@ public class LeadWorkspacePresenterTests
         Assert.Equal(9, detail.Metrics.Count);
         Assert.All(detail.Breakdown, item => Assert.InRange(item.Weight, 0m, 1m));
         Assert.NotEmpty(detail.Evidence);
+        Assert.Contains(detail.Evidence, evidence => evidence.ObservedText == "28 Eyl 2026 09:10 UTC");
         Assert.All(detail.Metrics.SelectMany(metric => metric.EvidenceIds), id => Assert.Contains(detail.Evidence, evidence => evidence.Id == id));
         Assert.Equal("b2c-v1", detail.WeightVersion);
         Assert.Equal("deterministic-mock", detail.Provider);
@@ -115,7 +116,9 @@ public class LeadWorkspacePresenterTests
         var original = await source.GetLeadAsync(DemoIds.FintechCampaign, DemoIds.Lead(1));
         var evidence = original.Analysis.Evidence.Select((item, index) => item with
         {
-            SourceUrl = index == 0 ? "javascript:alert(document.cookie)" : "https://example.org/evidence"
+            SourceUrl = index == 0
+                ? "javascript:alert(document.cookie)"
+                : index == 1 ? "https://user:password@example.org/evidence" : "https://example.org/evidence"
         }).ToList();
         var mapped = LeadMapper.ToDetail(original with
         {
@@ -125,7 +128,8 @@ public class LeadWorkspacePresenterTests
 
         Assert.Null(mapped.SourceUrl);
         Assert.Null(mapped.Evidence[0].SourceUrl);
-        Assert.All(mapped.Evidence.Skip(1), item => Assert.Equal("https://example.org/evidence", item.SourceUrl));
+        Assert.Null(mapped.Evidence[1].SourceUrl);
+        Assert.All(mapped.Evidence.Skip(2), item => Assert.Equal("https://example.org/evidence", item.SourceUrl));
     }
 
     [Fact]
