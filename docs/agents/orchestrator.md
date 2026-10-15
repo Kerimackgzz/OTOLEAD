@@ -3,14 +3,14 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-15
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-front03-20261015` / durum PR'ı
-- Son okunan main commit: `5420fa1`
+- Branch / PR: `coord/status-back03-20261015` / durum PR'ı
+- Son okunan main commit: `080b22d`
 
 ## Tamamlanan işler
 
 - PR #25 FRONT-03 exact `4cff9dc` head'inde incelendi: güncel main'i (`0e3303b`) içeriyor; v1 zarf/filtre/sıralama, `leadId` tie-breaker, Backend'e ait nullable skor, evidence/evidenceIds bütünlüğü, null metric = "Kanıt yok", kimlik bilgisiz http/https `sourceUrl`, UTC zaman, güvenli Türkçe hata mesajları ve DEMO işaretleri doğrulandı; `Program.cs`, production `Controllers/` ve csproj değişikliği yok. Son-head Validate [38707472561](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38707472561) sonrası squash merge edildi; merge commit'i `5420fa1`, main CI [38709963410](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38709963410) başarılıdır. Ekran yalnızca DEMO'dur; INTEG-02 başlamadı.
 - PR #45 (`50b1e69`) ile `scripts/agent-watch.ps1` ve `docs/progress/handoffs.md` main'e girdi (`0e3303b`, main CI [38706959628](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706959628)); Agent 3 ve Agent 2 HANDOFF yorumlarını bu mekanizmayla Orchestrator'a otomatik iletti.
-- PR #46 BACK-03 `2361510` head'i HANDOFF ile bildirildi; `5420fa1` main'ini içermediğinden merge edilmedi, Agent 2'den güncel main üzerine alması istenecek.
+- PR #46 BACK-03 ilk head'i (`2361510`) güncel main'i içermediğinden merge edilmedi; Agent 2 HANDOFF ile `22f835c` üzerine aldı. Exact `459c04e` head'inde ince controller'lar, global antiforgery, owner-scope'lu servisler/repository'ler, null metriğin sıfır sayılmaması, sürümlü ağırlıklar, `mode=Ai` -> 503, iç alan sızıntısı olmaması ve PostgreSQL migration/composite-FK testleri doğrulandı; AUTH/INTEG kodu karışmamıştı. Son-head Validate [38712540195](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38712540195) sonrası squash merge; merge commit'i `080b22d`, main CI [38713107360](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38713107360) başarılıdır. BACK-03 yalnız Backend servis/API katmanıdır; veri akışı INTEG-01'e bağlıdır.
 
 - PR #31 BACK-02 güncel main üzerine alındı; `2da0b46` head'inde PageEnvelope, ISO 3166/4217, RFC 7807 content type, cookie API 401/403, antiforgery, tenant 404, ince controller ve PostgreSQL composite-FK/migration davranışları yeniden doğrulandı.
 - Foreign Campaign GET/PUT/DELETE için doğrudan gizleyici 404 testleri eklendi. Yerelde 764/764 test ve son-head Validate [38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) başarılı olduktan sonra #31 squash merge edildi; merge commit'i `a124fbd`, merge sonrası main CI [38704605717](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704605717) başarılıdır.
