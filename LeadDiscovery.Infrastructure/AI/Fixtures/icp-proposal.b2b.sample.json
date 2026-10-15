@@ -1,0 +1,22 @@
+{
+  "segments": [
+    "Manuel gider süreçleri yüzünden ay sonu kapanışı geciken KOBİ'ler",
+    "Çok kartlı ve çok çalışanlı harcama yönetimi arayan büyüyen teknoloji şirketleri"
+  ],
+  "countries": ["GB"],
+  "industries": ["Software", "Professional Services", "E-commerce"],
+  "subIndustries": ["SaaS", "Digital agencies", "Online retail"],
+  "companySizes": ["11-50", "51-200", "201-500"],
+  "jobTitles": ["Finance Manager", "Head of Finance", "CFO", "Financial Controller", "Operations Director"],
+  "interests": ["expense management", "finance automation", "spend control", "accounting integrations"],
+  "positiveKeywords": ["expense management", "corporate cards", "spend management", "receipt capture", "month-end close", "finance automation"],
+  "negativeKeywords": ["personal finance", "student", "freelance jobs", "internship"],
+  "platformSuggestions": ["LinkedIn", "CompanyWebsite"],
+  "needSignals": [
+    "Finans/operasyon rolleri için yakın zamanda açılmış ilanlar (büyüyen finans ekibi sinyali)",
+    "Şirket sitesinde çok kanallı harcama veya çok çalışanlı büyüme anlatısı",
+    "Gider yönetimi ve muhasebe entegrasyonları hakkında herkese açık paylaşımlar"
+  ],
+  "missingInputs": [],
+  "reasoningSummary": "Ürün şirketlere satıldığı için ICP sektör, şirket büyüklüğü ve karar verici pozisyonlar üzerine kuruldu. Bantlar ve unvanlar ürün açıklamasından çıkarıldı; doğrulanmamış varsayımlar kullanıcı onayında gözden geçirilmelidir."
+}
