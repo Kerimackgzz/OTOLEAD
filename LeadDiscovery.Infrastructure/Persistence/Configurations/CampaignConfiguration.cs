@@ -11,6 +11,7 @@ public sealed class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
     {
         builder.ToTable("Campaigns");
         builder.HasKey(campaign => campaign.Id);
+        builder.HasAlternateKey(campaign => new { campaign.Id, campaign.OwnerUserId });
         builder.HasIndex(campaign => campaign.OwnerUserId);
         builder.HasIndex(campaign => new { campaign.OwnerUserId, campaign.ProductId });
         builder.HasOne(campaign => campaign.Product)

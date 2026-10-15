@@ -2,87 +2,83 @@
 
 - Agent: Agent 2 — Backend / API Owner
 - Tarih: 2026-10-15
-- Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
-- Branch: `feat/backend-product-campaign`
-- Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `5987438`
-- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — `2da0b46` uygulama head'i Validate başarılı olduktan sonra Agent 1 tarafından merge edildi
+- Aktif issue: [#8 BACK-03 — ICP, lead kayıtları, ön filtre ve skor servisleri](https://github.com/Kerimackgzz/OTOLEAD/issues/8)
+- Branch: `feat/backend-lead-scoring`
+- Başlangıç main commit: `0e3303b` (BACK-02 `a124fbd` main'de)
+- PR: BACK-03 PR'ı açıldığında buraya bağlanır (yerel doğrulama aşağıda; GitHub `Validate` sonucu PR yorumunda)
 
-## Tamamlanan işler
+## Önceki teslimat
 
-- COORD-03 sözleşme PR'ı [#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27) yeşil Validate sonrasında main'e birleştirildi.
-- BACK-02 dalı, sözleşme merge'i ve FRONT-01 merge'i sonrasındaki güncel `origin/main` üzerinden eşitlendi.
-- Product ve Campaign domain modelleri, Application servisleri/sözleşmeleri, Infrastructure repository'leri ve `/api/v1` controller'ları ayrıldı.
-- Product ve Campaign listeleme, oluşturma, okuma, tam güncelleme ve silme uçları eklendi.
-- Bütün sorgu ve komutlar geçerli kullanıcı kimliğiyle filtreleniyor. İstemciden owner kimliği alınmıyor.
-- Başka kullanıcıya ait ve bilinmeyen Product/Campaign kayıtları aynı RFC 7807 `404` davranışını kullanıyor.
-- Campaign→Product ilişkisi `(ProductId, OwnerUserId)` bileşik foreign key ile veritabanında da aynı kullanıcıya bağlandı.
-- `ProductCampaign` EF Core migration'ı üretildi; modelde bekleyen migration değişikliği olmadığı doğrulandı.
-- JSON string enum, camelCase ve bilinmeyen alanları reddetme kuralları uygulandı.
-- Application doğrulama hataları ile model-binding hataları RFC 7807 `ValidationProblemDetails` olarak ve camelCase alan adlarıyla dönüyor.
-- API 401/403/404 gövdeleri merkezi ProblemDetails davranışına bağlandı; API çağrılarında HTML yönlendirmesi yok.
-- Kimliği doğrulanmış `GET /api/v1/security/csrf-token` ucu ve unsafe `/api/v1` isteklerinde zorunlu `X-CSRF-TOKEN` doğrulaması eklendi.
-- API testleri gerçek ASP.NET Core Identity application cookie'siyle CSRF token alma ve mutating çağrı yapma akışını kapsıyor.
-- Product/Campaign response'larında BACK-03 henüz uygulanmadığı için kampanya türetilmiş alanları sözleşmeye uygun olarak `icpStatus=None`, `leadCount=0`, `containsMockData=false` dönüyor.
-- BACK-03 kapsamındaki ICP, ResearchJob, Lead, analysis ve scoring özellikleri bu dala eklenmedi.
-- Agent 1 incelemesindeki sayfalama blokajı giderildi: dış zarf yalnızca `items`, `page`, `pageSize`, `totalCount` alanlarını taşır; `totalItems` ve `totalPages` dış sözleşmeden kaldırıldı.
-- Ülke ve para birimi doğrulaması uzunluk kontrolünden deterministik ISO 3166-1 alpha-2 / ISO 4217 izin listesine geçirildi. Geçerli küçük harfli kodlar büyük harfe normalize edilir; `ZZ` ve `ZZZ` reddedilir.
-- API entegrasyon testleri Product ve Campaign liste zarflarının tam alan kümesini ve `totalCount` değerini doğrular.
-- API entegrasyon testleri 400/401/403/404 yanıtlarının `application/problem+json` olduğunu açıkça doğrular.
-- Başka kullanıcıya ait Campaign için doğrudan GET/PUT/DELETE çağrılarının bilinmeyen Campaign ile aynı gizleyici RFC 7807 `404` sonucunu verdiği ve yetkisiz DELETE denemesinin kaydı silmediği test edildi.
-- AI-01/02/03 ve Orchestrator rapor PR'larını içeren `5987438` main commit'i merge ile alındı; bu değişiklikler BACK-02 teslimatı veya gerçek Backend–AI entegrasyonu olarak sahiplenilmedi.
+- BACK-02 / [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) `a124fbd` olarak main'e birleşti (Product/Campaign CRUD, tenant izolasyonu, ISO doğrulaması, RFC 7807, antiforgery). Ayrıntı PR #31 ve `docs/progress/current-status.md` içindedir.
+
+## BACK-03 — yapılanlar
+
+- **ICP akışı:** `POST …/icp/propose` (202 + `Location`), `GET …/icp`, `GET …/icp/proposals/{proposalId}`, `PUT …/icp/approve`.
+  - `Manual` mod sürümlü, on bir dizisi de mevcut boş profil üretir. Revision 1'den başlar; onay `proposal.Revision + 1` alır, sonraki öneri `max(öneri, onay) + 1` alır.
+  - Onay `proposalId` + opak `proposalVersion` + tam normalize on bir dizili `profile` ister; `userEdits` bilinmeyen alan olarak 400 döner. Eksik diziler `profile.<alan>` anahtarıyla ve sözleşmedeki mesajla 400'e düşer.
+  - Eski/yenilenmiş `proposalVersion`, geçerli (en yüksek revision) olmayan öneri, zaten onaylanmış öneri veya eşzamanlı onay `409 urn:leaddiscovery:problem:icp-version-conflict` döner; yanıt güncel sürümü yazmaz.
+  - Ülke kodları ISO 3166-1 alpha-2 izin listesine karşı doğrulanır ve büyük harfe normalize edilir; `platformSuggestions` tanımlı `SourceType` olmalıdır; dizi başına en çok 100 öğe, öğe başına 200 karakter.
+  - Orijinal öneri onaydan sonra değişmez (`GET …/proposals/{id}` hâlâ `Proposed`).
+- **`Ai` mod kapalı (fail-closed):** `mode=Ai` `503 urn:leaddiscovery:problem:service-unavailable` döner. Backend'e henüz hiçbir AI sağlayıcısı bağlı değildir; bu INTEG-01 işidir. Sahte AI önerisi üretilmez.
+- **ResearchJob:** `POST …/research-jobs` (202 + `Location`), `GET …/research-jobs/{jobId}`. İş yalnızca `Queued` olarak kalıcılaşır; **çalıştıran bir yürütücü yoktur** (INTEG-01). Gerçek kaynak adaptörü bağlı olmadığı için her iş `isMock=true` işaretlenir. Geçersiz/boş `sources` 400.
+- **Lead modeli ve kalıcılık:** `Lead` (kullanıcı başına `SourceKey` tekilleştirme), `LeadSignal`, `CampaignLead` (bileşik PK `CampaignId+LeadId`), `LeadAnalysis` (metrik/kanıt/gerekçe JSON'u, provider/model/promptVersion/analysedAt/isMock, Backend skoru). Aynı lead farklı kampanyalarda ayrı `CampaignLead` ve ayrı analiz/skor ile kullanılır.
+- **Kampanya bağlamlı uçlar:** `GET …/leads` (filtre: `minScore`, `maxScore`, tekrarlı `category`/`platform`/`industry`/`location`, `q`, `prefilterDecision`; sıralama `score_desc|score_asc|date_desc|name_asc`, her sıra `leadId` ile kırılır; facet'ler filtre öncesi tüm kampanya kümesinden) ve `GET …/leads/{leadId}`. Zarf yalnızca `items/page/pageSize/totalCount` (+ sözleşmedeki `facets`).
+- **Ön filtre:** `LeadPrefilter` onaylı ICP'ye göre `Included/Excluded/NeedsReview`; eksik veri `NeedsReview` olarak korunur, olumsuz anahtar kelime ve profil dışı alanlar `Excluded`. Onaylı ICP yoksa `NeedsReview`.
+- **Skor:** `LeadScoreCalculator` sözleşme §9 formülünü uygular (null metrik çıkarılır, kalan ağırlıklar yeniden normalize edilir; güven yalnızca kanıtlı metriklerin ağırlığıdır). B2B 9 kriter, B2C 5 kriter; `b2b-v1`/`b2c-v1`. Kategori eşikleri kapsayıcıdır. AI toplam skor, kategori veya güven üretmez; yalnızca metrik verir. Evidence ID bütünlüğü (tekil, dangling yok, null metrik kanıt göstermez, değer 0..100) hesaplamadan önce doğrulanır ve ihlal 400 olur.
+- **`ILeadService.PersistAsync`:** AI-03 `SourceCandidate` + AI-02 `LeadAnalysisResult` kabul eden uygulama servisidir. **Henüz hiçbir HTTP ucu veya arka plan işi bunu çağırmaz**; INTEG-01 bağlayacaktır. `SourceKey`/`sourceExternalId` yalnızca kalıcılıktadır, hiçbir DTO'da yoktur (testle doğrulanır). `sourceUrl` yalnızca kimlik bilgisi içermeyen mutlak http/https olabilir.
+- **Kampanya özeti:** `icpStatus` (en yüksek revision'lı önerinin durumu), `leadCount` ve `containsMockData` artık veriden hesaplanır (BACK-02'deki sabit `None/0/false` kaldırıldı).
+- **Hata modeli:** `409 icp-version-conflict`, `409 conflict` (benzersizlik/eşzamanlılık), `503 service-unavailable` eklendi; hepsi `application/problem+json` ve `traceId` taşır. Başka kullanıcıya ait kayıt ile bilinmeyen kayıt aynı 404'ü döner.
+- **Migration `LeadScoringIcp`:** `Campaigns(Id, OwnerUserId)` alternatif anahtarı; `IcpProposals`, `IcpApprovals`, `ResearchJobs`, `Leads`, `LeadSignals`, `CampaignLeads`, `LeadAnalyses`. Tüm tenant alt kayıtları bileşik FK ile aynı kullanıcıya bağlıdır. Tekil indeksler: öneri `(CampaignId, Revision)`, onay `ProposalId` ve `(CampaignId, Revision)`, lead `(OwnerUserId, SourceKey)`, analiz `(CampaignId, LeadId)`. CHECK: skor/güven aralığı, kategorinin yalnızca skorla birlikte bulunması, ilerleme aralığı.
+
+## `GET …/icp` yanıt şekli (sözleşme açıklığı)
+
+§6.3 "en son öneri veya onaylı profil" der. Uygulama tek düz nesne döner: `campaignId, proposalId, proposalVersion, profileVersion?, revision, status (Proposed|Approved), mode, profile, reasoningSummary, provider?, model?, promptVersion?, isMock, createdAt, approvedAt?`. `Approved` iken `profile` onaylı profildir ve `profileVersion`/`approvedAt` doludur. Bu mevcut alanların üst kümesidir; kırıcı sözleşme değişikliği değil, açıklamadır. Agent 1/3 onayı beklenir.
 
 ## Katmanlar ve değişen alanlar
 
-- `LeadDiscovery.Domain/Products`, `LeadDiscovery.Domain/Campaigns`
-- `LeadDiscovery.Application/Products`, `LeadDiscovery.Application/Campaigns`
-- `LeadDiscovery.Application/Common`, `Abstractions/Authentication`
-- `LeadDiscovery.Infrastructure/Persistence/Configurations`, `Repositories`, `Migrations`
-- `LeadDiscovery.Web/Controllers/Api`, `Errors`, `Security`, `Authentication/CurrentUser.cs`
-- `LeadDiscovery.Tests/Application`, `Infrastructure`, `Web`
+- `LeadDiscovery.Domain/Icp`, `Leads`, `Research`
+- `LeadDiscovery.Application/Icp`, `Leads`, `Research`, `Campaigns`, `Common`
+- `LeadDiscovery.Infrastructure/Persistence` (konfigürasyonlar, repository'ler, migration, `AppDbContext`), `DependencyInjection.cs`
+- `LeadDiscovery.Web/Controllers/Api` (`IcpController`, `ResearchJobsController`, `CampaignLeadsController`), `Errors/ApiExceptionHandler.cs`, `Program.cs` (yalnızca servis kaydı)
+- `LeadDiscovery.Tests/Backend`, `Web/IcpResearchLeadApiTests.cs`, `Infrastructure/PostgreSqlMigrationTests.cs`
+- Frontend (`Views/`, `ViewModels/`, `wwwroot/`, `Tests/Frontend`), AI (`Abstractions/AI`, `Infrastructure/AI`, `Infrastructure/Integrations`) ve `docs/progress` dosyalarına dokunulmadı.
 
 ## Güvenlik ve tenant izolasyonu
 
-- `OwnerUserId` yalnızca kimliği doğrulanmış kullanıcının `NameIdentifier` claim'inden üretilir.
-- Repository sorguları owner filtresini sorgunun parçası yapar; foreign/unknown ayrımı yapılmaz.
-- Campaign oluşturma yalnızca aynı kullanıcıya ait Product ile mümkündür; bileşik foreign key persistence bypass'ını da engeller.
-- Cookie ile yapılan POST/PUT/PATCH/DELETE API çağrıları antiforgery cookie + `X-CSRF-TOKEN` ister.
-- Eksik/geçersiz token `urn:leaddiscovery:problem:csrf-validation-failed` türünde 400 döndürür.
-- `/api/v1` için 401/403/404 sonuçları JSON ProblemDetails'tir ve redirect üretmez.
-- Bilinmeyen JSON alanları sessizce yutulmaz; validation 400 ile reddedilir.
+- `OwnerUserId` yalnızca kimliği doğrulanmış kullanıcının claim'inden gelir; tüm sorgular owner filtresi içerir; yabancı ve bilinmeyen kayıt ayrımı yapılmaz.
+- Controller'lar yalnızca Application servis arayüzlerine bağlıdır (test: `ControllersOnlyDelegateToApplicationServices`).
+- Mutating çağrılar antiforgery ister; eksik token 400 `csrf-validation-failed` (test edildi). `/api/v1` yönlendirme üretmez.
+- Ham provider/istisna metni, `SourceKey`, `sourceExternalId` ve cursor hiçbir yanıtta yoktur.
 
 ## Mock / gerçek kaynak durumu
 
-- BACK-02 değişiklik kümesi LLM, araştırma provider'ı veya lead mock verisi eklemez. Güncel main'den gelen AI-01/02/03 mock bileşenleri korunur fakat BACK-02 kapsamında entegre edilmez.
-- Product ve Campaign kullanıcı girdisidir; Product DTO'suna `isMock` eklenmedi.
-- Campaign üzerindeki `containsMockData=false`, BACK-03 araştırma çıktısı henüz bulunmadığı için türetilmiş başlangıç değeridir.
-- Frontend ve AI entegrasyonu yapılmadı; main'de bulunan FRONT-01/FRONT-02 ve AI-01/02/03 dosyaları değiştirilmeden merge ile korundu.
+- **Gerçek (Backend):** ICP öneri/onay akışı (`Manual`), ResearchJob kaydı (yalnızca `Queued`), lead kalıcılığı, ön filtre, skor hesabı, liste/detay uçları.
+- **Mock/DEMO:** Research işleri `isMock=true`; lead verisi API'ye yalnızca INTEG-01 ile girecek ve mock kaynaktan geldiğinde `isMock=true` taşıyacaktır. Şu an HTTP üzerinden lead oluşturmanın yolu yoktur.
+- **Yok:** canlı LLM, gerçek platform kaynağı, Backend–AI entegrasyonu (INTEG-01), Frontend–Backend entegrasyonu (INTEG-02), Identity register/login (AUTH Backend).
 
-## Test ve doğrulama sonuçları
+## Test ve doğrulama sonuçları (yerel)
 
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
-- `dotnet build LeadDiscovery.sln -c Release --no-restore` — başarılı, 0 warning / 0 error.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 764/764 test.
-- `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
-- `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
-- `5987438` main birleşimi ve Campaign tenant hardening içeren uygulama head'i `2da0b46` için GitHub Actions [Validate run 38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) başarılı; PostgreSQL 17 servisiyle 764/764 test geçti.
-- Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
-- API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, owner-filtreli liste, foreign Product reddi ve foreign Campaign GET/PUT/DELETE için gizleyici 404, camelCase validation ve bilinmeyen alan reddi.
-- PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
+- `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **842/842** (BACK-02 sonrası 764; +78 yeni test).
+- `dotnet list package --vulnerable --include-transitive` — açık yok.
+- `dotnet ef migrations has-pending-model-changes` — bekleyen değişiklik yok.
+- `dotnet ef migrations script` ile üretilen SQL gözden geçirildi (bileşik FK, tekil indeksler, CHECK'ler beklendiği gibi).
+- Yeni testler: skor hesabı (sözleşme formülü, null yeniden normalizasyonu, güven, eşikler, evidence bütünlüğü), ön filtre, ICP servis (revision, 409 senaryoları, tenant), ResearchJob, LeadService (paylaşılan lead, tenant, filtre/sıralama/facet, güvenli URL, sızıntı), API (401, CSRF 400, 202/409/503/404/400 gövdeleri, zarf alan kümesi, kampanya özeti).
 
 ## Blokajlar ve doğruluk notu
 
-- Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
-- PR #31 merge edilmiştir. Agent 1'in sayfalama, ISO doğrulaması ve ProblemDetails media type blokajları giderildi; güncel `5987438` main alındı ve exact son-head Validate kapısı geçildi.
-- BACK-03 ayrı branch/PR olarak Agent 1'in sıralama talimatıyla başlatılacaktır.
+- **PostgreSQL:** Yerelde PostgreSQL/Docker yoktur. Yeni `LeadScoringMigrationEnforcesTenantAndIntegrityConstraintsOnCiPostgreSql` testi (bileşik FK, tekil indeks, CHECK) bağlantı değişkeni yokken erken döner. **Gerçek PostgreSQL doğrulaması yalnızca GitHub Actions `Validate` çalışmasıyla kanıtlanır;** o çalışma yeşile dönene kadar bu kısım yerelde doğrulanmış sayılmaz.
+- INTEG-01 (AI öneri sağlayıcısı, araştırma yürütücüsü, `PersistAsync` çağrısı) Agent 1 görev verene kadar başlamaz.
 
 ## Sıradaki adım
 
-- Agent 1 merge incelemesini beklemek; yeni commit veya CI hatası oluşursa aynı dalda düzeltmek.
-- PR #31 main'e birleştikten sonra güncel main'den `feat/backend-lead-scoring` dalında yalnızca BACK-03 kapsamına geçmek.
+- BACK-03 PR'ını Agent 1 incelemesine bırakmak; `Validate` hatası olursa aynı dalda düzeltmek.
+- BACK-03 main'e girince AUTH Backend (Identity + cookie, register/login/logout) ayrı branch/PR.
 
 ## Diğer ajanlara bildirimler
 
-- Agent 1: tenant izolasyonu, antiforgery stratejisi, migration ve PostgreSQL constraint testini incelemeli; yalnızca yeşil Validate sonrasında merge etmeli.
-- Agent 3: `/api/v1/security/csrf-token` ile alınan `requestToken`, cookie-authenticated mutating API çağrılarında `X-CSRF-TOKEN` header'ı olarak gönderilmelidir. FRONT-01 dosyaları değiştirilmedi.
-- Agent 4: Bu PR ICP/ResearchJob/Lead veya AI provider kodu içermez; BACK-03 kapsamı ayrı tutuldu.
+- Agent 1: `GET …/icp` düz yanıt şeklini ve `mode=Ai` için 503 davranışını onaylamalı; PostgreSQL kısıt testi yalnızca CI'da koşar.
+- Agent 3: `GET …/icp` yanıtı `status`'e göre `Proposed|Approved` döner; `409 icp-version-conflict` gövdesi sürüm içermez (yeniden yükle). `403`/`404`/`409`/`503` hepsi `application/problem+json`'dur. Lead uçları henüz veri döndürmez (INTEG-01).
+- Agent 4: `ILeadService.PersistAsync(LeadIngestionRequest)` sizin `SourceCandidate` ve `LeadAnalysisResult` tiplerinizi kabul eder; skoru Backend hesaplar. `mode=Ai` sağlayıcı bağlantısı INTEG-01'dedir.

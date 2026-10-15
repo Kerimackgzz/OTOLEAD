@@ -21,15 +21,22 @@ public sealed class CampaignService(
     {
         ValidatePage(page, pageSize);
         var result = await campaignRepository.ListAsync(currentUser.UserId, page, pageSize, cancellationToken);
+        var stats = await campaignRepository.GetDerivedStatsAsync(
+            currentUser.UserId,
+            result.Items.Select(campaign => campaign.Id).ToArray(),
+            cancellationToken);
         return new PageEnvelope<CampaignResponse>(
-            result.Items.Select(Map).ToArray(),
+            result.Items.Select(campaign => Map(campaign, Stats(stats, campaign.Id))).ToArray(),
             page,
             pageSize,
             result.TotalCount);
     }
 
-    public async Task<CampaignResponse> GetAsync(Guid id, CancellationToken cancellationToken) =>
-        Map(await FindAsync(id, cancellationToken));
+    public async Task<CampaignResponse> GetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var campaign = await FindAsync(id, cancellationToken);
+        return Map(campaign, await StatsAsync(campaign.Id, cancellationToken));
+    }
 
     public async Task<CampaignResponse> CreateAsync(
         CampaignCreateRequest request,
@@ -56,7 +63,7 @@ public sealed class CampaignService(
 
         campaignRepository.Add(campaign);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Map(campaign);
+        return Map(campaign, CampaignDerivedStats.Empty);
     }
 
     public async Task<CampaignResponse> UpdateAsync(
@@ -77,7 +84,7 @@ public sealed class CampaignService(
         campaign.Status = request.Status!.Value;
         campaign.UpdatedAt = timeProvider.GetUtcNow();
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Map(campaign);
+        return Map(campaign, await StatsAsync(campaign.Id, cancellationToken));
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
@@ -105,7 +112,17 @@ public sealed class CampaignService(
         return (normalizedName!, string.IsNullOrWhiteSpace(description) ? null : description.Trim());
     }
 
-    private static CampaignResponse Map(Campaign campaign) => new(
+    private async Task<CampaignDerivedStats> StatsAsync(Guid campaignId, CancellationToken cancellationToken) =>
+        Stats(
+            await campaignRepository.GetDerivedStatsAsync(currentUser.UserId, [campaignId], cancellationToken),
+            campaignId);
+
+    private static CampaignDerivedStats Stats(
+        IReadOnlyDictionary<Guid, CampaignDerivedStats> stats,
+        Guid campaignId) =>
+        stats.TryGetValue(campaignId, out var value) ? value : CampaignDerivedStats.Empty;
+
+    private static CampaignResponse Map(Campaign campaign, CampaignDerivedStats stats) => new(
         campaign.Id,
         campaign.Name,
         campaign.Description,
@@ -115,9 +132,9 @@ public sealed class CampaignService(
             campaign.Product.Name,
             campaign.Product.SalesModel,
             campaign.Product.Country),
-        IcpStatusSummary.None,
-        0,
-        false,
+        stats.IcpStatus,
+        stats.LeadCount,
+        stats.ContainsMockData,
         campaign.CreatedAt,
         campaign.UpdatedAt);
 
