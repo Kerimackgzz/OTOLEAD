@@ -5,7 +5,8 @@
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
 | INTEG-01 | Mock ICP önerisi kaydı/onayı, ResearchJob yürütücüsü ve mock adayların CampaignLead'e yazılması; Agent 4 Infrastructure adaptörleri, Agent 2 Program/DI ve ResearchJob yürütme bağlantısı | Agent 4 + Agent 2 | Agent 4 kendi sahipliğindeki `Infrastructure/AI/**` işine başlar; Program/DI AUTH sonrası Agent 2'de | Agent 2 AUTH Backend |
-| AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
+| Giriş sonrası ilk sayfa | `/campaigns` için production MVC controller yok; giriş sonrası varsayılan hedef 404 verir | Agents 2 ve 3 (INTEG-02) | AUTH-01 kapsamı dışıdır; giriş/kayıt/çıkış gerçektir | INTEG-01 |
+| INTEG-02 sözleşme uyarlaması | Frontend `CurrentIcpDto` düz `GET /icp` şekline, lead liste/detayda `score`/`analysis` null durumuna ("analiz edilmedi") ve `analysis.summary`'ye uyarlanır; `V1ContractConformanceTests` örneğe `summary` eklenince DTO ile birlikte güncellenir (ADR-019) | Agent 3 | Mevcut DEMO ekranları değişmeden kalır | Agent 4/2 INTEG-01 |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
 | Sprint 1 smoke | BACK-02/BACK-03, AI-01/02/03 ve gerçek INTEG-01/02 merge | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
@@ -24,7 +25,9 @@
 - BACK-01 PR #20 merge edildi ve birleşmiş main CI başarılı oldu.
 - COORD-03 PR #27 merge edildi; `docs/api-contracts/v1.md` ortak onaylı sözleşmedir.
 - FRONT-01 PR #23 merge edildi; exact AngleSharp `1.8.2`, DEMO bandı ve birleşmiş main CI doğrulandı.
-- AUTH-01 Frontend görünüm PR #29 merge edildi; çalışır Identity akışı için Backend controller/service bağımlılığı aktif kalır.
+- AUTH-01 Frontend görünüm PR #29 merge edildi.
+- AUTH-01 Backend PR #49 `fbd7906` üzerinde 914/914 test ve son-head Validate [38715844072](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38715844072) sonrası merge edildi; merge commit `9d965a2`, merge sonrası main CI [38716931383](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38716931383) başarılıdır. Giriş/kayıt/çıkış, kilitlenme, yerel returnUrl ve antiforgery gerçektir; giriş sonrası `/campaigns` sayfası henüz yoktur.
+- Agent 3'ün DEMO↔BACK-03 uyum incelemesi (Issue #14) karara bağlandı: ADR-019, v1.md §6.3 ve §11.1.
 - FRONT-02 PR #24 `c1b59ab` üzerinde 417/417 test ve Validate [38367996186](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38367996186) sonrası merge edildi; main CI [38368237648](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38368237648) başarılıdır. Akış açıkça DEMO'dur.
 - BACK-02'nin sayfalama, ISO üyelik doğrulaması ve ProblemDetails test bulguları `c94fc4e` üzerinde giderildi; son sıra güncellemesi beklediği için açık blokaj olarak kalır.
 - AI-01 PR #28 `5fefbd4` üzerinde 520/520 test ve Validate [38370619545](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370619545) sonrası merge edildi; main CI [38370885563](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38370885563) başarılıdır. Sağlayıcı mock'tur; canlı entegrasyon değildir.
