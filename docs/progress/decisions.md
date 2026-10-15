@@ -19,3 +19,4 @@
 | ADR-015 | 2026-10-13 | AI analiz çıktısı yalnızca dokuz ham metrik ve kanıtları üretir; `null` kanıt yoktur, toplam skor/kategori/güven Backend tarafından hesaplanır | Accepted — #32 ile uygulandı |
 | ADR-016 | 2026-10-15 | Sprint 1 aday kaynağı yalnızca kurgusal `demo.invalid` fixture kullanan `MockCandidateSource` olur; gerçek kaynaklar yapılandırılmadan tipli blocking hata üretir | Accepted — #34 ile uygulandı; API/ResearchJob eşlemesi INTEG-01/BACK-03'ü bekliyor |
 | ADR-017 | 2026-10-15 | Product/Campaign yazma uçları cookie kimliğiyle owner scope ve antiforgery kullanır; başka tenant kaydı unknown kayıtla aynı 404'ü döndürür | Accepted — #31 ile uygulandı |
+| ADR-018 | 2026-10-15 | Ajanlar arası koordinasyon GitHub üzerinden yürür: `HANDOFF -> Agent N` yorum standardı ve salt-okunur `scripts/agent-watch.ps1`; otomasyon merge yetkisini veya kuralları değiştirmez | Accepted — `docs/progress/handoffs.md` |
