@@ -97,7 +97,9 @@ try {
   }
 
   # handoff comments: lines like  HANDOFF -> Agent 3  (or ALL)
-  $pat = "HANDOFF\s*(->|→|to)\s*(Agent\s*$Agent\b|ALL\b)"
+  # Only a line that STARTS with the marker counts; a mention inside another agent's text does not.
+  $pat = "(?m)^\s*HANDOFF\s*(->|\u2192|to)\s*(Agent\s*$Agent\b|ALL\b)"
+  $linePat = "^\s*HANDOFF\s*(->|\u2192|to)\s*(Agent\s*$Agent\b|ALL\b)"
   $items = @($prs | ForEach-Object { @{ kind = 'PR'; n = $_.number; c = $_.comments } }) +
            @($issues | ForEach-Object { @{ kind = 'Issue'; n = $_.number; c = $_.comments } })
   foreach ($it in $items) {
@@ -105,7 +107,7 @@ try {
       $key = "$($it.kind)$($it.n)"
       $last = if ($prev -and $prev.seen) { $prev.seen.$key } else { $null }
       if ($prev -and $c.body -match $pat -and (-not $last -or $c.createdAt -gt $last)) {
-        $first = ($c.body -split "`n" | Where-Object { $_ -match 'HANDOFF' } | Select-Object -First 1)
+        $first = ($c.body -split "`n" | Where-Object { $_ -match $linePat } | Select-Object -First 1)
         $out.Add("ACTION $($it.kind) #$($it.n) comment $($c.createdAt): $first")
       }
       if (-not $snap.seen[$key] -or $c.createdAt -gt $snap.seen[$key]) { $snap.seen[$key] = $c.createdAt }

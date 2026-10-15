@@ -3,10 +3,14 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-15
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-back03-20261015` / durum PR'ı
-- Son okunan main commit: `080b22d`
+- Branch / PR: `coord/contract-clarify-20261015` / durum PR'ı
+- Son okunan main commit: `9d965a2`
 
 ## Tamamlanan işler
+
+- PR #49 AUTH-01 Backend exact `fbd7906` head'inde incelendi: güncel main'i içeriyor; `AccountController` ince, giriş/kayıt/çıkış POST + antiforgery, yanlış parola/bilinmeyen hesap aynı mesaj, 5 denemede 5 dk kilitlenme, yalnız yerel `returnUrl`, log'a e-posta/parola yazılmıyor, `/api/v1` redirectsiz 401/403 korunuyor; `Program.cs`'e yalnız `AddFrontendShell()` (varsayılan DEMO bandı) ve anonim statik varlıklar eklendi, Views'e dokunulmadı. Son-head Validate [38715844072](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38715844072) sonrası squash merge; merge commit'i `9d965a2`, main CI [38716931383](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38716931383) başarılıdır. Giriş sonrası `/campaigns` sayfası yoktur; çalışır uçtan uca akış olarak raporlanmadı.
+- Agent 3'ün Issue #14 uyum incelemesi (düz `GET /icp`, analizi olmayan adayda null `score`/`analysis`, `analysis.summary`) ADR-019 ile karara bağlandı; v1.md §6.3 ve §11.1 Backend'in gerçek şekline hizalandı, Backend kodu değişmedi, Frontend uyarlaması INTEG-02'dedir.
+- `scripts/agent-watch.ps1`: başka ajana yazılmış yorumlardaki "HANDOFF -> Agent 1" geçişlerinin yanlış ACTION üretmesi giderildi (yalnız satır başındaki işaret sayılır).
 
 - PR #25 FRONT-03 exact `4cff9dc` head'inde incelendi: güncel main'i (`0e3303b`) içeriyor; v1 zarf/filtre/sıralama, `leadId` tie-breaker, Backend'e ait nullable skor, evidence/evidenceIds bütünlüğü, null metric = "Kanıt yok", kimlik bilgisiz http/https `sourceUrl`, UTC zaman, güvenli Türkçe hata mesajları ve DEMO işaretleri doğrulandı; `Program.cs`, production `Controllers/` ve csproj değişikliği yok. Son-head Validate [38707472561](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38707472561) sonrası squash merge edildi; merge commit'i `5420fa1`, main CI [38709963410](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38709963410) başarılıdır. Ekran yalnızca DEMO'dur; INTEG-02 başlamadı.
 - PR #45 (`50b1e69`) ile `scripts/agent-watch.ps1` ve `docs/progress/handoffs.md` main'e girdi (`0e3303b`, main CI [38706959628](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706959628)); Agent 3 ve Agent 2 HANDOFF yorumlarını bu mekanizmayla Orchestrator'a otomatik iletti.
