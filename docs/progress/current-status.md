@@ -1,15 +1,15 @@
 # Project Status
 
 - Son güncelleme: 2026-10-15
-- Son okunan main commit: `5420fa1`
+- Son okunan main commit: `080b22d`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice geliştirme aşaması
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
-| Orchestrator | #46 BACK-03 incelemesi | AI-03, BACK-02 ve FRONT-03 birleşti; `scripts/agent-watch.ps1` + HANDOFF protokolü main'de; BACK-03 kapısı | [#25 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/25), [#45 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/45) | #46'nın güncel main üzerine alınması |
-| Backend | [#8 BACK-03](https://github.com/Kerimackgzz/OTOLEAD/issues/8) | BACK-02 Product/Campaign CRUD main'de; BACK-03 sırada | [#31 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/31) | BACK-03 ayrı branch/PR ve Agent 1 incelemesi |
+| Orchestrator | #13 INTEG-01 ve #21 AUTH-01 koordinasyonu | AI-03, BACK-02, FRONT-03 ve BACK-03 birleşti; HANDOFF otomasyonu main'de | [#46 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/46), [#45 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/45) | AUTH Backend ve INTEG-01 PR'ları |
+| Backend | [#21 AUTH-01](https://github.com/Kerimackgzz/OTOLEAD/issues/21) Backend, sonra INTEG-01 | Product/Campaign CRUD ve ICP/ResearchJob/lead servisleri main'de | [#31 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/31), [#46 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/46) | AUTH Backend ayrı branch/PR; INTEG-01 DI/bağlantı kısmı AUTH sonrası |
 | Frontend | #21 AUTH-01 | FRONT-02 ve FRONT-03 DEMO ekranları main'de | [#24 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | Çalışır auth için Backend; gerçek veri için INTEG-02 |
-| AI & Integration | #13 INTEG-01 bekliyor | Mock LLM, ICP/analiz şeması ve mock aday kaynağı main'de | [#28 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/28), [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32), [#34 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/34) | BACK-03 ve Agent 1 entegrasyon görevi |
+| AI & Integration | #13 INTEG-01 (Agent 4 tarafı) | Mock LLM, ICP/analiz şeması ve mock aday kaynağı main'de; BACK-03 bağımlılığı çözüldü | [#28 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/28), [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32), [#34 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/34) | INTEG-01 Infrastructure adaptörleri; Program/DI bağlantısı Agent 2'de |
 
 ## Birleştirilmiş işler
 
@@ -27,6 +27,7 @@
 - [#31 BACK-02](https://github.com/Kerimackgzz/OTOLEAD/pull/31): tenant-safe Product/Campaign CRUD, gerçek ISO doğrulaması, RFC 7807, cookie API 401/403, antiforgery ve PostgreSQL migration/composite-FK testleri. Son-head Validate [38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311); merge commit `a124fbd`; merge sonrası main CI [38704605717](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704605717), başarılı. BACK-03, AI ve Frontend entegrasyonu bu teslimata dahil değildir.
 - [#25 FRONT-03](https://github.com/Kerimackgzz/OTOLEAD/pull/25): kampanya bağlamlı lead liste/detay DEMO ekranı; v1 `items/page/pageSize/totalCount`, kararlı filtre/sıralama (son tie-breaker `leadId`), Backend'e ait nullable skor/kategori/güven, evidence/provenance bütünlüğü, null metric = "Kanıt yok", yalnız kimlik bilgisiz http/https kaynak URL'si, UTC zaman, güvenli Türkçe 401/403/404/409/5xx mesajları ve görünür DEMO işaretleri. Son-head `4cff9dc` Validate [38707472561](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38707472561); merge commit `5420fa1`; merge sonrası main CI [38709963410](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38709963410), başarılı. Production controller/DI/Program değişikliği yoktur; Backend veya AI entegrasyonu değildir.
 - [#45 COORD](https://github.com/Kerimackgzz/OTOLEAD/pull/45): `scripts/agent-watch.ps1` ve `docs/progress/handoffs.md` (HANDOFF protokolü). Son-head `50b1e69` Validate [38706406655](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706406655); merge commit `0e3303b`; main CI [38706959628](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706959628), başarılı.
+- [#46 BACK-03](https://github.com/Kerimackgzz/OTOLEAD/pull/46): ICP propose/current/approve, ResearchJob start/get, lead liste/detay, ön filtre ve sürümlü (`b2b-v1`/`b2c-v1`) Backend skor hesabı; PostgreSQL migration `LeadScoringIcp` ve cross-tenant composite-FK testleri. Son-head `459c04e` Validate [38712540195](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38712540195) (900/900 test); merge commit `080b22d`; merge sonrası main CI [38713107360](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38713107360), başarılı. Backend'de hazırdır ancak veri akışı yoktur: ResearchJob yalnız `Queued` kaydedilir, yürütücü yok; `ILeadService.PersistAsync` hiçbir uç/iş tarafından çağrılmaz, liste/detay INTEG-01 öncesi boş döner; `mode=Ai` 503'tür. Bilinen sınır (bloklayıcı değil): lead listesi kampanya adaylarını bellekte filtreler/sıralar; ölçek sprint sonrası.
 - #27 sonrası main CI: [37737810719](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37737810719) başarılı.
 - #23 sonrası main CI: [37738289651](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37738289651) başarılı.
 - #29 sonrası main CI: [37739194935](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739194935) başarılı.
@@ -34,7 +35,7 @@
 
 ## İnceleme bekleyen PR'ler
 
-- [#46 BACK-03](https://github.com/Kerimackgzz/OTOLEAD/pull/46): ICP, lead, ön filtre, skor ve ResearchJob servisleri/uçları. Head `2361510` Validate başarılı fakat `5420fa1` main'ini içermiyor; güncel main üzerine alınıp yeni son-head Validate ile yeniden incelenecek. Merge edilmedi.
+- Açık kritik zincir PR'ı yoktur. Dependabot #35–#39 kritik özellik zincirinin dışındadır.
 
 ## Sözleşme durumu
 
@@ -46,6 +47,6 @@
 
 ## Gerçek / DEMO ayrımı
 
-- Gerçek: .NET 10 çözümü, Identity/Npgsql temeli, API v1 dokümanı, CI, Razor tasarım sistemi ve tenant-safe Product/Campaign API/kalıcılık akışı.
+- Gerçek: .NET 10 çözümü, Identity/Npgsql temeli, API v1 dokümanı, CI, Razor tasarım sistemi ve tenant-safe Product/Campaign API/kalıcılık akışı, ICP/ResearchJob/lead API servisleri ve Backend skor hesabı (veri akışı henüz yok), ajan HANDOFF otomasyonu.
 - DEMO: main'deki #24 bellek içi ürün/kampanya/ICP akışı ile #28/#32/#34 mock AI temeli, şemaları ve aday kaynağı; #25 ile gelen lead liste/detay ekranı (bellek içi fixture, DEMO bandı ve mock rozetleriyle).
 - Henüz yok: gerçek Backend–Frontend entegrasyonu, Backend–AI entegrasyonu, canlı LLM, gerçek platform kaynağı ve Sprint 1 uçtan uca smoke testi.

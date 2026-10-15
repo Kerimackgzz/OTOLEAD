@@ -4,7 +4,7 @@
 
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
-| BACK-03 merge | #46'nın `5420fa1` ve sonrası main üzerine alınması; yeni son-head Validate | Agent 2 + Agent 1 | Eski head yalnızca inceleme referansıdır | AUTH Backend hazırlığı (ayrı branch) |
+| INTEG-01 | Mock ICP önerisi kaydı/onayı, ResearchJob yürütücüsü ve mock adayların CampaignLead'e yazılması; Agent 4 Infrastructure adaptörleri, Agent 2 Program/DI ve ResearchJob yürütme bağlantısı | Agent 4 + Agent 2 | Agent 4 kendi sahipliğindeki `Infrastructure/AI/**` işine başlar; Program/DI AUTH sonrası Agent 2'de | Agent 2 AUTH Backend |
 | AUTH-01 çalışır akış | #29 görünümleri + Agent 2 Identity controller/service ve üretim DI/route bağlantısı | Agents 2 ve 3 | Görünümler tek başına entegrasyon sayılmaz | UI testleri |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
@@ -32,4 +32,5 @@
 - AI-03 PR #34 `59cfe4f` üzerinde 754/754 test kapsamı ve son-head Validate [38373886761](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38373886761) sonrası merge edildi; merge commit `f247887`, merge sonrası main CI [38703516215](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38703516215) başarılıdır. Kaynak yalnızca kurgusal DEMO fixture'dır; ResearchJob eşlemesi ve gerçek Backend entegrasyonu INTEG-01/BACK-03'ü bekler.
 - FRONT-03 PR #25 `4cff9dc` üzerinde 822/822 test ve son-head Validate [38707472561](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38707472561) sonrası merge edildi; merge commit `5420fa1`, merge sonrası main CI [38709963410](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38709963410) başarılıdır. Ekran DEMO'dur; gerçek Backend verisi INTEG-02'yi bekler.
 - Ajanlar arası koordinasyon: PR #45 `50b1e69` ile `scripts/agent-watch.ps1` ve HANDOFF protokolü main'e girdi (`0e3303b`, main CI [38706959628](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706959628)).
+- BACK-03 PR #46 `459c04e` üzerinde 900/900 test, PostgreSQL 17 kontrolleri ve son-head Validate [38712540195](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38712540195) sonrası merge edildi; merge commit `080b22d`, merge sonrası main CI [38713107360](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38713107360) başarılıdır. Veri akışı (ResearchJob yürütme, `PersistAsync` çağrısı) INTEG-01'i bekler.
 - BACK-02 PR #31 `2da0b46` üzerinde 764/764 test, PostgreSQL 17 kontrolleri ve son-head Validate [38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) sonrası merge edildi; merge commit `a124fbd`, merge sonrası main CI [38704605717](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704605717) başarılıdır. BACK-03 ayrı teslimattır.
