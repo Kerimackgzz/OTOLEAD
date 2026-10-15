@@ -4,7 +4,7 @@
 - Tarih: 2026-10-13
 - Issue: #10 FRONT-03 (Lead sonuç ekranını API v1'e uyarlama)
 - Branch / PR: `feat/frontend-leads` — PR #25
-- Son okunan main commit: `1198419` (#24 FRONT-02, #28 AI-01 ve #41 durum güncellemesi dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
+- Son okunan main commit: `0e3303b` (#31 BACK-02, #34 AI-03, #43/#44 durum güncellemeleri ve #45 handoff protokolü dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
 
 ## Teslimat durumu
 
@@ -44,6 +44,7 @@ Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO iş
 - Detayda tipli `criterion/rawScore/weight/weightedScore`, analiz metrikleri, benzersiz kanıt kimlikleri, `evidenceIds` bağları ve aday/analiz/skor provenance alanları gösterilir. Eksik veya yinelenen kanıt bağı render öncesi reddedilir.
 - Kaynak bağlantıları yalnızca mutlak HTTP/HTTPS ise render edilir. 401/403 cookie yönlendirmesi, gizleyici 404, güvenli 400/409/5xx metinleri ve ham `ProblemDetails.detail`/exception sızıntısı olmaması test edilir.
 - Boş kampanya, filtre sonucu yok, liste hatası, detay bulunamadı, detay yükleniyor/hata ve JavaScript'siz aday seçimi ayrı durumlardır. DEMO bandı ve aday/analiz mock rozetleri korunur.
+- **Agent 1 hardening (2026-10-15):** `sourceUrl` kimlik bilgisi (userinfo) içeriyorsa reddedilir; kanıt gözlem zamanı UTC tarih+saat gösterilir; tüm sıralamalarda son tie-breaker `leadId` (ordinal) olup sıra deterministiktir (testli).
 - Production controller veya `Program.cs` değiştirilmedi. `LeadDiscovery.Tests/Frontend/Hosting/LeadsController.cs` yalnızca yürütülebilir frontend sözleşme test iskesidir; INTEG-02 değildir.
 
 ## Değişen dosyalar
@@ -95,14 +96,14 @@ Paylaşılan hiçbir sözleşme **değiştirilmedi**. `docs/api-contracts/v1.md`
 
 ## Çalıştırılan testler ve sonuçları
 
-Güncel `main` (`1198419`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil):
+Güncel `main` (`0e3303b`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `0e3303b`):
 
 | Komut | Sonuç |
 |---|---|
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **575/575 geçti** (458 Frontend + 117 Backend/AI) |
+| `dotnet test -c Release --no-build` | **822/822 geçti** (461 Frontend + 361 Backend/AI) |
 | `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
