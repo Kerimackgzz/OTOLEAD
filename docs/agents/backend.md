@@ -1,82 +1,88 @@
 # Agent Report
 
-- Agent: Agent 2 — Backend / Data Owner
-- Tarih: 2026-10-08
-- Issue: [#3 COORD-03 — API ve DTO v1 mutabakatı](https://github.com/Kerimackgzz/OTOLEAD/issues/3)
-- Branch / PR: `feat/backend-contract-v1` / hazırlanıyor
-- Son okunan main commit: `fcbe830`
+- Agent: Agent 2 — Backend / API Owner
+- Tarih: 2026-10-15
+- Aktif issue: [#7 BACK-02 — Product ve Campaign CRUD](https://github.com/Kerimackgzz/OTOLEAD/issues/7)
+- Branch: `feat/backend-product-campaign`
+- Başlangıç main commit: `6a31a89`; son eşitlenen main commit: `5987438`
+- PR: [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) — Agent 1 değişiklik talepleri uygulandı; son-head Validate bekleniyor
 
 ## Tamamlanan işler
 
-- Issue #3'teki Agent 1 nihai kabul/red/ertele kararı, Agent 3 tüketici ihtiyaçları ve Agent 4 candidate/analysis şema ihtiyaçları yeniden okundu.
-- `docs/api-contracts/v1.md` PR adayı oluşturuldu. Endpoint/DTO tabloları, tam normalize ICP, ResearchJob, kampanya bağlamlı lead, Problem Details ve null-aware backend skor formülü örneklendi.
-- `sourceExternalId`/`SourceKey` dış API'den çıkarıldı; rezerv endpointler uygulanmış gibi gösterilmedi.
-- Bu dalda uygulama kodu, migration veya başka ajan dosyası değiştirilmedi.
-- Branch, `origin/main` ile fast-forward eşitlendi.
-- `dotnet new sln --format sln` ile CI'ın algıladığı `LeadDiscovery.sln` oluşturuldu.
-- Domain, Application, Infrastructure, Web ve Tests projeleri `net10.0` hedefiyle kuruldu.
-- Katman referansları Web → Application → Domain yönünü koruyacak, Infrastructure ise Application sözleşmelerini uygulayacak şekilde tanımlandı. Web'in Infrastructure referansı yalnızca composition root içindir.
-- Npgsql/EF Core `10.x`, PostgreSQL `DefaultConnection` ve `AppDbContext` temeli eklendi.
-- ASP.NET Core Identity, GUID kullanıcı/rol anahtarlarıyla cookie tabanlı kuruldu. `AddIdentityApiEndpoints` / bearer yaklaşımı kullanılmadı.
-- MVC isteklerinde login/access-denied yönlendirmesi korundu; `/api/v1` isteklerinde cookie handler HTML yönlendirmesi yerine `401` / `403` döndürüyor.
-- Sadece Identity tablolarını içeren `InitialIdentity` migration'ı üretildi.
-- Mimari bağımlılık, hedef framework, DI/Identity/Npgsql, migration, cookie yönlendirme ve host health testleri eklendi.
-- Issue #3'e API v1 sözleşme teklifi yorumlandı: `/api/v1`, cookie auth, RFC 7807, tam normalize ICP onayı + `proposalVersion`, kampanya bağlamlı lead endpointleri. `docs/api-contracts/v1.md` nihai ilan edilmedi.
+- COORD-03 sözleşme PR'ı [#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27) yeşil Validate sonrasında main'e birleştirildi.
+- BACK-02 dalı, sözleşme merge'i ve FRONT-01 merge'i sonrasındaki güncel `origin/main` üzerinden eşitlendi.
+- Product ve Campaign domain modelleri, Application servisleri/sözleşmeleri, Infrastructure repository'leri ve `/api/v1` controller'ları ayrıldı.
+- Product ve Campaign listeleme, oluşturma, okuma, tam güncelleme ve silme uçları eklendi.
+- Bütün sorgu ve komutlar geçerli kullanıcı kimliğiyle filtreleniyor. İstemciden owner kimliği alınmıyor.
+- Başka kullanıcıya ait ve bilinmeyen Product/Campaign kayıtları aynı RFC 7807 `404` davranışını kullanıyor.
+- Campaign→Product ilişkisi `(ProductId, OwnerUserId)` bileşik foreign key ile veritabanında da aynı kullanıcıya bağlandı.
+- `ProductCampaign` EF Core migration'ı üretildi; modelde bekleyen migration değişikliği olmadığı doğrulandı.
+- JSON string enum, camelCase ve bilinmeyen alanları reddetme kuralları uygulandı.
+- Application doğrulama hataları ile model-binding hataları RFC 7807 `ValidationProblemDetails` olarak ve camelCase alan adlarıyla dönüyor.
+- API 401/403/404 gövdeleri merkezi ProblemDetails davranışına bağlandı; API çağrılarında HTML yönlendirmesi yok.
+- Kimliği doğrulanmış `GET /api/v1/security/csrf-token` ucu ve unsafe `/api/v1` isteklerinde zorunlu `X-CSRF-TOKEN` doğrulaması eklendi.
+- API testleri gerçek ASP.NET Core Identity application cookie'siyle CSRF token alma ve mutating çağrı yapma akışını kapsıyor.
+- Product/Campaign response'larında BACK-03 henüz uygulanmadığı için kampanya türetilmiş alanları sözleşmeye uygun olarak `icpStatus=None`, `leadCount=0`, `containsMockData=false` dönüyor.
+- BACK-03 kapsamındaki ICP, ResearchJob, Lead, analysis ve scoring özellikleri bu dala eklenmedi.
+- Agent 1 incelemesindeki sayfalama blokajı giderildi: dış zarf yalnızca `items`, `page`, `pageSize`, `totalCount` alanlarını taşır; `totalItems` ve `totalPages` dış sözleşmeden kaldırıldı.
+- Ülke ve para birimi doğrulaması uzunluk kontrolünden deterministik ISO 3166-1 alpha-2 / ISO 4217 izin listesine geçirildi. Geçerli küçük harfli kodlar büyük harfe normalize edilir; `ZZ` ve `ZZZ` reddedilir.
+- API entegrasyon testleri Product ve Campaign liste zarflarının tam alan kümesini ve `totalCount` değerini doğrular.
+- API entegrasyon testleri 400/401/403/404 yanıtlarının `application/problem+json` olduğunu açıkça doğrular.
+- Başka kullanıcıya ait Campaign için doğrudan GET/PUT/DELETE çağrılarının bilinmeyen Campaign ile aynı gizleyici RFC 7807 `404` sonucunu verdiği ve yetkisiz DELETE denemesinin kaydı silmediği test edildi.
+- AI-01/02/03 ve Orchestrator rapor PR'larını içeren `5987438` main commit'i merge ile alındı; bu değişiklikler BACK-02 teslimatı veya gerçek Backend–AI entegrasyonu olarak sahiplenilmedi.
 
-## Değişen dosyalar
+## Katmanlar ve değişen alanlar
 
-- `LeadDiscovery.sln`, `global.json`, `Directory.Build.props`
-- `LeadDiscovery.Domain/`, `LeadDiscovery.Application/`
-- `LeadDiscovery.Infrastructure/` — DI, Identity DbContext ve başlangıç migration'ı
-- `LeadDiscovery.Web/` — composition root, cookie davranışı ve güvenli bağlantı ayarı
-- `LeadDiscovery.Tests/` — architecture, DI, cookie ve host testleri
-- `docs/agents/backend.md`
+- `LeadDiscovery.Domain/Products`, `LeadDiscovery.Domain/Campaigns`
+- `LeadDiscovery.Application/Products`, `LeadDiscovery.Application/Campaigns`
+- `LeadDiscovery.Application/Common`, `Abstractions/Authentication`
+- `LeadDiscovery.Infrastructure/Persistence/Configurations`, `Repositories`, `Migrations`
+- `LeadDiscovery.Web/Controllers/Api`, `Errors`, `Security`, `Authentication/CurrentUser.cs`
+- `LeadDiscovery.Tests/Application`, `Infrastructure`, `Web`
 
-## Teknik kararlar
+## Güvenlik ve tenant izolasyonu
 
-- SDK `10.0.301`, `latestFeature` roll-forward ile pinlendi; bütün projeler `net10.0`.
-- Production provider Npgsql; varsayılan connection string parola içermez. Kimlik bilgileri environment variable veya user-secrets ile sağlanmalı.
-- Varsayılan authorization policy authenticated user gerektirir; yalnızca `/health` anonimdir.
-- Cookie'ler `HttpOnly`, `SameSite=Lax`, sekiz saat ve sliding expiration ile yapılandırıldı. API cookie CSRF stratejisi, gerçek mutating API uçları #7/#8'de eklenirken ayrıca test edilmelidir.
-- Derleme code-style analizini çalıştırır ve tüm warning'leri error kabul eder.
-
-## Paylaşılan API/DTO değişiklikleri
-
-`docs/api-contracts/v1.md` bu dalda inceleme adayıdır; `main`e merge edilene kadar paylaşılan nihai sözleşme sayılmaz. Kodlanmış yeni Product/Campaign/ICP DTO veya endpoint yoktur.
+- `OwnerUserId` yalnızca kimliği doğrulanmış kullanıcının `NameIdentifier` claim'inden üretilir.
+- Repository sorguları owner filtresini sorgunun parçası yapar; foreign/unknown ayrımı yapılmaz.
+- Campaign oluşturma yalnızca aynı kullanıcıya ait Product ile mümkündür; bileşik foreign key persistence bypass'ını da engeller.
+- Cookie ile yapılan POST/PUT/PATCH/DELETE API çağrıları antiforgery cookie + `X-CSRF-TOKEN` ister.
+- Eksik/geçersiz token `urn:leaddiscovery:problem:csrf-validation-failed` türünde 400 döndürür.
+- `/api/v1` için 401/403/404 sonuçları JSON ProblemDetails'tir ve redirect üretmez.
+- Bilinmeyen JSON alanları sessizce yutulmaz; validation 400 ile reddedilir.
 
 ## Mock / gerçek kaynak durumu
 
-Bu PR LLM, aday kaynağı veya mock iş akışı içermez. PostgreSQL provider gerçek Npgsql'dir; canlı veritabanı bağlantısı yerel ortamda çalıştırılmadı.
+- BACK-02 değişiklik kümesi LLM, araştırma provider'ı veya lead mock verisi eklemez. Güncel main'den gelen AI-01/02/03 mock bileşenleri korunur fakat BACK-02 kapsamında entegre edilmez.
+- Product ve Campaign kullanıcı girdisidir; Product DTO'suna `isMock` eklenmedi.
+- Campaign üzerindeki `containsMockData=false`, BACK-03 araştırma çıktısı henüz bulunmadığı için türetilmiş başlangıç değeridir.
+- Frontend ve AI entegrasyonu yapılmadı; main'de bulunan FRONT-01/FRONT-02 ve AI-01/02/03 dosyaları değiştirilmeden merge ile korundu.
 
-## Çalıştırılan testler ve sonuçları
+## Test ve doğrulama sonuçları
 
-- COORD-03 dalında 2026-10-08: restore, format verify ve Release build başarılı; 14/14 test geçti; NuGet vulnerable package taramasında bulgu yok.
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
-- `dotnet build LeadDiscovery.sln --configuration Release --no-restore` — başarılı, 0 warning / 0 error.
-- `dotnet test LeadDiscovery.sln --configuration Release --no-build --logger trx --results-directory TestResults` — başarılı, 14/14 test.
-- `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
-- İlk GitHub Actions `Validate` çalışması, mimari testin Windows path separator'ını Linux'ta normalize etmemesi nedeniyle 3 testte başarısız oldu. Test platform bağımsız hale getirildi.
-- Düzeltilmiş GitHub Actions [`Validate` çalışması](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37316790542/job/111785427862) — başarılı, 14/14 test.
+- `dotnet build LeadDiscovery.sln -c Release --no-restore` — başarılı, 0 warning / 0 error.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — başarılı, 764/764 test.
+- `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı yok.
+- `dotnet ef migrations has-pending-model-changes` — model güncel, bekleyen değişiklik yok.
+- Önceki head `d968b46` için GitHub Actions [Validate run 38369388261](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38369388261) başarılıydı. `5987438` main birleşimi ve Campaign tenant hardening sonrasındaki yeni head için Validate push sonrasında beklenecek.
+- Unit test: fiyat/para birimi doğrulaması ve camelCase sözleşme alanı.
+- API testleri: gerçek Identity cookie, 401 redirect yok, CSRF 400, Product/Campaign CRUD, owner-filtreli liste, foreign Product reddi ve foreign Campaign GET/PUT/DELETE için gizleyici 404, camelCase validation ve bilinmeyen alan reddi.
+- PostgreSQL CI testi: migration apply, Product/Campaign tablolarına sorgu ve cross-tenant Campaign→Product foreign key ihlalinin reddi.
 
-## Blokajlar ve sorumlu ajan
+## Blokajlar ve doğruluk notu
 
-- COORD-03 PR ve GitHub `Validate` henüz yok; başarılı kontrol ve Agent 1 merge incelemesi bekleniyor.
-- BACK-02 bu sözleşme `main`e merge edilene kadar başlatılmayacak.
-- Yerel PostgreSQL/Docker bulunmadığı için gerçek bağlantı ve migration apply testi yerelde yapılmadı. GitHub Actions PostgreSQL servisi CI doğrulamasını sağlayacak.
-- PR #20 `Validate` kontrolü başarılı. Merge incelemesi ve ortak durum güncellemesi Agent 1 sorumluluğunda.
-- API v1 sözleşmesi Agent 3/4 yorumları ve Agent 1 onayı bekliyor; bu PR sözleşmeyi nihai ilan etmiyor.
+- Yerel ortamda PostgreSQL/Docker bulunmadığından PostgreSQL testi bağlantı değişkeni yokken erken döner. Gerçek migration/constraint bölümü GitHub Actions PostgreSQL servisinde başarıyla çalıştı.
+- PR #31 açıktır. Agent 1'in sayfalama, ISO doğrulaması ve ProblemDetails media type blokajları giderildi; güncel `5987438` main alındı. Son-head GitHub Validate sonucu merge kapısıdır ve merge yetkisi Agent 1'dedir.
+- BACK-03, BACK-02 PR'ı main'e merge edilmeden başlatılmayacak.
 
-## Sıradaki bağımsız görev
+## Sıradaki adım
 
-Sözleşme PR'ı yeşil CI ve Agent 1 merge incelemesini tamamladıktan sonra güncel `main`den ayrı `feat/backend-product-campaign` dalında #7 Product/Campaign CRUD. #8 bu PR'a karıştırılmayacak.
+- Agent 1 merge incelemesini beklemek; yeni commit veya CI hatası oluşursa aynı dalda düzeltmek.
+- PR #31 main'e birleştikten sonra güncel main'den `feat/backend-lead-scoring` dalında yalnızca BACK-03 kapsamına geçmek.
 
 ## Diğer ajanlara bildirimler
 
-- Agent 1: Cookie Identity composition root ve API 401/403 davranışını incelemeli; yalnızca başarılı `Validate` sonrası merge etmeli.
-- Agent 3: MVC cookie redirect path'leri `/account/login` ve `/account/access-denied` olarak ayrıldı.
-- Agent 4: Bu PR AI/Integrations klasörlerine dokunmadı; Application katmanında yalnızca `IUnitOfWork` temeli var.
-
-## Ortam notu
-
-İlk scaffold sırasında disk doldu. Yalnızca yeniden üretilebilir NuGet cache'leri temizlenerek alan açıldı; eski kaynak klasörü ve kullanıcı dosyaları silinmedi veya taşınmadı.
+- Agent 1: tenant izolasyonu, antiforgery stratejisi, migration ve PostgreSQL constraint testini incelemeli; yalnızca yeşil Validate sonrasında merge etmeli.
+- Agent 3: `/api/v1/security/csrf-token` ile alınan `requestToken`, cookie-authenticated mutating API çağrılarında `X-CSRF-TOKEN` header'ı olarak gönderilmelidir. FRONT-01 dosyaları değiştirilmedi.
+- Agent 4: Bu PR ICP/ResearchJob/Lead veya AI provider kodu içermez; BACK-03 kapsamı ayrı tutuldu.

@@ -1,5 +1,8 @@
 using LeadDiscovery.Application.Abstractions.Persistence;
+using LeadDiscovery.Application.Campaigns;
+using LeadDiscovery.Application.Products;
 using LeadDiscovery.Infrastructure.Persistence;
+using LeadDiscovery.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +22,8 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ICampaignRepository, CampaignRepository>();
 
         services
             .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
