@@ -2,18 +2,18 @@
 
 - Agent: Agent 4 — AI & Integration
 - Tarih: 2026-10-13
-- Issue: [#11 AI-02 — ICP prompt v1, JSON şeması ve validator](https://github.com/Kerimackgzz/OTOLEAD/issues/11) (+ [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3) analiz/kanıt sözleşmesi); önceki iş: [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `feat/ai-icp-schema` / [PR #32](https://github.com/Kerimackgzz/OTOLEAD/pull/32) (AI-02). AI-01 [PR #28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) ile `main`'e birleşti; bu dal güncel `main` üzerine alınmıştır. AI-03 ayrı [PR #34](https://github.com/Kerimackgzz/OTOLEAD/pull/34) olarak #32 sonrasını bekler.
-- Son okunan main commit: `1198419` (#41). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
+- Issue: [#12 AI-03 — CandidateSource arayüzü ve MockCandidateSource](https://github.com/Kerimackgzz/OTOLEAD/issues/12); önceki işler: [#11 AI-02](https://github.com/Kerimackgzz/OTOLEAD/issues/11), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
+- Branch / PR: `feat/ai-mock-source` / [PR #34](https://github.com/Kerimackgzz/OTOLEAD/pull/34) (AI-03). AI-01 [#28](https://github.com/Kerimackgzz/OTOLEAD/pull/28) ve AI-02 [#32](https://github.com/Kerimackgzz/OTOLEAD/pull/32) `main`'e birleşti; bu dal güncel `main` (`6745ecd`) üzerine alınmıştır.
+- Son okunan main commit: `6745ecd` (#42). `docs/api-contracts/v1.md` `main`'de ([#27](https://github.com/Kerimackgzz/OTOLEAD/pull/27)) ve okundu.
 
 ## Tamamlanan işler
 
 | Görev | Durum | Not |
 |---|---|---|
 | AI-01 LLM arayüzü, mock provider, hata modeli | **`main`'de** (#28, `4233252`) | Sağlayıcıdan bağımsız `ILlmProvider` **Application'da**; deterministik `MockLlmProvider`; `ResilientLlmProvider`; `StructuredLlmClient`; tipli, sızdırmaz hata modeli |
-| AI-02 ICP prompt v1 + 11 dizili JSON şeması + validator | **Bu PR** | `icp.generate@1.0.0`; v1 tam normalize profil; sunucuya ait alanlar reddedilir; deterministik temizleme + onarım; Application'ın çağıracağı ICP/analiz sözleşme tipleri Application'da |
-| Analiz çıktı sözleşmesi (#3 nihai karar) | **Bu PR** | 9 kriter, `0..100\|null`, kanıt referans bütünlüğü, Backend'e ait alanların yokluğu. **Yalnızca sözleşme:** analizi yapan prompt/servis/`ILeadAnalyzer` yok |
-| AI-03 `ICandidateSource` + `MockCandidateSource` | PR #34 — #32'yi bekliyor | Ayrı yığılmış PR; gerçek kaynak entegrasyonu değildir |
+| AI-02 ICP prompt v1 + 11 dizili JSON şeması + validator | **`main`'de** (#32, `589f187`) | `icp.generate@1.0.0`; v1 tam normalize profil; sunucuya ait alanlar reddedilir; deterministik temizleme + onarım |
+| Analiz çıktı sözleşmesi (#3 nihai karar) | **`main`'de** (#32) | 9 kriter, `0..100\|null`, kanıt referans bütünlüğü, Backend'e ait alanların yokluğu. **Yalnızca sözleşme:** analizi yapan prompt/servis/`ILeadAnalyzer` yok |
+| AI-03 `ICandidateSource` + `MockCandidateSource` | **Bu PR** | Platformdan bağımsız kaynak sözleşmesi; açıkça DEMO, kurgusal `MockCandidateSource`; kaynak yoksa boş sonuç değil tipli `SourceUnavailableException`; imleç/iptal/mock provenance testli. **Gerçek platform adaptörü yok** |
 | Mecra önerisi (`IChannelRecommender`) | **Taşınmadı** | Sprint 1 kapsamında değil ve Issue'su yok; repo dışı taslak olduğu gibi kaldı, tamamlanmış sayılmaz |
 | INTEG-01 Backend–AI entegrasyonu | **Başlamadı (bloklu)** | `v1.md` `main`'de, ancak ilgili Backend servisleri (BACK-02/BACK-03: ICP/ResearchJob/Lead servisleri, Application sözleşmeleri) `main`'de yok |
 
@@ -37,30 +37,26 @@ Beş madde AI-01 branch'inde düzeltildi (`5adb918`, `Validate` yeşil) ve bu br
 
 AI-01 (PR #28): `Application/Abstractions/AI/` altında sekiz dosya (yukarıdaki liste); `Infrastructure/AI/`: `LlmResilienceOptions`, `ResilientLlmProvider`, `StructuredLlmClient`, `Mock/MockLlmProvider`, `Prompts/PromptTemplate`, `Validation/JsonSchemaValidator|SchemaViolation`; testleri; `LeadDiscovery.Infrastructure.csproj` (ortak dosya: yalnızca `JsonSchema.Net 9.4.0` + `EmbeddedResource` deseni).
 
-Bu PR (AI-02):
+AI-02 (PR #32, `main`'de): `Application/Abstractions/AI/{Icp,Analysis,Sources/SourceType}`; `Infrastructure/AI`: `EmbeddedResources`, `Prompts/IcpPromptV1`, `Icp/IcpProposalRules|IcpSuggestionService`, `Mock/MockIcpResponder|MockLlmProviderExtensions`, `Analysis/LeadAnalysisValidator`, `Validation/HttpUrlRule`, `Schemas/*`, `Fixtures/*`; testleri.
+
+Bu PR (AI-03):
 
 ```text
-LeadDiscovery.Application/Abstractions/AI/        (onaylı klasörün alt klasörleri, bkz. yukarıdaki not)
-  Icp/IcpModels.cs, Icp/IcpSuggestionContracts.cs
-  Analysis/AnalysisCriterion.cs, Analysis/LeadAnalysisContract.cs
-  Sources/SourceType.cs                           (v1 SourceType enum'u; AI-03'ün temeli)
-LeadDiscovery.Infrastructure/
-  AI/EmbeddedResources.cs
-  AI/StructuredLlmClient.cs                       (değişti: sayısal enum değerleri kabul edilmez)
-  AI/Prompts/IcpPromptV1.cs
-  AI/Icp/IcpProposalRules.cs, IcpSuggestionService.cs
-  AI/Mock/MockIcpResponder.cs, MockLlmProviderExtensions.cs
-  AI/Analysis/LeadAnalysisValidator.cs
-  AI/Validation/HttpUrlRule.cs
-  AI/Schemas/icp-proposal.v1.schema.json, lead-analysis.v1.schema.json
-  AI/Fixtures/icp-proposal.{b2c,b2b}.sample.json, lead-analysis.{strong-signal,insufficient-data}.sample.json
-LeadDiscovery.Tests/AI/
-  TestSupport.cs (genişledi), IcpSchemaTests.cs, IcpPromptTests.cs, IcpSuggestionServiceTests.cs,
-  LeadAnalysisContractTests.cs (+ HttpUrlRuleTests), LayeringTests.cs (genişledi)
+LeadDiscovery.Application/Abstractions/AI/Sources/   (ADR-012 kapsamındaki alt klasör)
+  ICandidateSource.cs          (ICandidateSource, CandidateSearchQuery, CandidateSearchResult)
+  SourceCandidate.cs           (SourceCandidate, PublicSignal, PublicSignalKind)
+  SourceDescriptor.cs          (SourceDescriptor, SourceAccessMode, SourceAvailability)
+  SourceUnavailableException.cs (SourceFailureKind, SourceUnavailableException, InvalidSourceCursorException)
+LeadDiscovery.Infrastructure/Integrations/
+  MockCandidateSource.cs, UnavailableCandidateSource.cs, SourceCatalog.cs, SourceCandidateRules.cs
+  Fixtures/mock-candidates.uk-fintech.json
+LeadDiscovery.Tests/Integrations/
+  MockCandidateSourceTests.cs, SourceCatalogAndFailureTests.cs, SourceCandidateContractTests.cs,
+  MockFixtureSafetyTests.cs, SourceBoundaryTests.cs
 docs/agents/ai-integration.md
 ```
 
-Ortak dosyalara (`.sln`, `Program.cs`, DI, `Directory.Build.props`, `Domain/`, test `.csproj`) ve `Application/Abstractions/AI` dışındaki Application dosyalarına dokunulmadı.
+Ortak dosyalara (`.sln`, `Program.cs`, DI, `Directory.Build.props`, `Domain/`, test `.csproj`, `Infrastructure.csproj`) ve `Application/Abstractions/AI` dışındaki Application dosyalarına dokunulmadı. `bin/obj` taşınmadı; repo dışındaki eski kaynak taslağı v1'e göre yeniden yazıldı.
 
 ## Teknik kararlar
 
@@ -76,6 +72,18 @@ AI-02 kararları:
 6. **Analiz sözleşmesi (v1 §8–9, #3 nihai karar).** `metrics` dokuz kriterin her biri için tam olarak bir kayıttır: `purchase_intent, need_signal, product_fit, customer_fit, decision_authority, price_fit, interest_fit, activity, purchase_timing`. `value` `0..100` tam sayı ya da `null`; **`null` kanıt yok demektir, sıfır değildir** (0 gerçek bir değerdir ve kanıt ister). Değer doluysa en az bir `evidenceId`, `null` ise hiç referans olmaz — v1'in "kanıtsız değer yalnızca güveni düşürür" izninden bilerek daha katıdır; #3'teki "uygulanamayan/kanıtsız kriter null döner" kararına uyar. Kanıt: `id` (benzersiz string), `sourceType`, `sourceUrl?` (yalnızca `http/https`, kimlik bilgisi yok), `summary`, `observedAt?` (UTC). Metrik ve ihtiyaç sinyali `evidenceIds` değerlerinin tamamı aynı yanıttaki kanıtlara başvurmalıdır; benzersizlik ve referans bütünlüğü `LeadAnalysisValidator` ile denetlenir ve `StructuredLlmClient`'a anlamsal doğrulayıcı olarak bağlandığında onarım denemesine döner.
 7. **Toplam skoru AI üretmez.** Analiz şeması `totalScore`, `category`, `confidence`, `breakdown`, ağırlık, `weightVersion` ve provenance alanlarını reddeder (v1 §8.3: Backend hesaplar). Önceki taslaktaki `informationConfidence` bu yüzden kaldırıldı. Provenance, `LeadAnalysisResult` içinde analizle birlikte taşınır (`isMock` dahil).
 8. **Mock.** `MockLlmProvider.UseIcpResponder()` açıkça çağrılmadıkça `icp.generate` için yanıtlayıcı yoktur; yanıtlar deterministiktir, `reasoningSummary` `[ÖRNEK/MOCK — gerçek AI analizi değil]` ile başlar, ülke yalnızca girdiden alınır.
+
+AI-03 kararları:
+
+9. **Kaynak sözleşmesi platformdan bağımsızdır.** `ICandidateSource.SearchAsync(CandidateSearchQuery)` → `CandidateSearchResult` (adaylar, opak `NextCursor`, güvenli uyarılar). `SourceCandidate` alanları: `sourceType`, `sourceExternalId`, `sourceUrl?`, `displayName`, `companyName?`, `jobTitle?`, `location?`, `industry?`, `companySizeBand?`, `publicSignals`, `collectedAt` (UTC), `isMock`. `sourceType` v1 `SourceType` enum'udur (`Mock` dahil).
+10. **`SourceKey` ve `sourceExternalId` yalnızca kalıcılık/deduplikasyon içindir.** `SourceKey` = `{SourceType}:{SourceExternalId}`. İkisi de `[JsonIgnore]`'dur: tip yanlışlıkla serileştirilse bile sızmaz (testli; JSON'da yalnızca `sourceExternalId` ve `sourceKey` dışındaki alanlar vardır). Backend özellikleri doğrudan okur. `sourceExternalId` `required` değildir (System.Text.Json `required` + `[JsonIgnore]`'u desteklemez); boş kimliği `SourceCandidateRules` reddeder. Yapısal koruma: `LeadDiscovery.Web` ve (kaynak portu dışındaki) Application public tiplerinde `SourceKey`/`SourceExternalId`/`ExternalId` özelliği olmadığını bir test doğrular. Public DTO'yu Backend üretir.
+11. **Açıkça DEMO ve kurgusal.** `MockCandidateSource`: `sourceType=Mock`, `isMock=true`, `DisplayName` "DEMO — …", sonuç uyarısı "DEMO: örnek (mock) veri…". Fixture'daki 14 kişi/şirket kurgusaldır (`demo_*` kullanıcı adları, `… Example/Sample/Placeholder/Fixture/Demo` soyadları, tüm şirketler "Demo" içerir); fixture'da bağlantı, e-posta ve telefon benzeri rakam dizisi yoktur (testli), kodun ürettiği tüm bağlantılar `https://demo.invalid/…`'dir. Hiçbir ağ çağrısı yapılmaz.
+12. **Gerçek adaptör yok (yapısal olarak korunur).** `ICandidateSource`'ı uygulayan tek tipler `MockCandidateSource` ve `UnavailableCandidateSource`'tır ve ikisinde de `System.Net`/`HttpClient` bağımlılığı yoktur (yansıma testi).
+13. **Kaynak yoksa boş sonuç yok.** `SourceUnavailableException(SourceType, SourceFailureKind: NotConfigured|PermissionDenied|RateLimited|Timeout|Transient, retryAfter?)`: sabit iletili, iç istisnasız; `IsBlocking` (kimlik/izin yok → v1 §7.2 gereği araştırma işi `Blocked`), `IsRetryable`, iç kod `source_*`. "Eşleşen aday yok" boş **başarılı** sonuçtur; ikisi bilerek ayrıdır. Adaptörü olmayan gerçek kaynaklar için `UnavailableCandidateSource` katalogdaki erişim durumuna göre her çağrıda tipli hata verir (LinkedIn → `PermissionDenied`, diğerleri → `NotConfigured`). `MockCandidateSource.SimulateFailure(...)` INTEG-01 hata yollarını DEMO'da denemek içindir.
+14. **İmleç opak ve sorguya bağlıdır.** `v1|{offset}|{sorgu parmak izi}` base64url; anahtar kelimeler değişirse (sıra/büyük-küçük harf/boşluk hariç) eski imleç reddedilir. Bozuk, kurcalanmış, boş, aşırı uzun veya aralık dışı imleç `InvalidSourceCursorException` (sabit ileti; imleç değeri yansıtılmaz). Sayfa boyutu `1..100`'e sıkıştırılır. İptal, hata benzetiminden önce denetlenir.
+15. **Aday değişmezleri** (`SourceCandidateRules`): kimlik ve ad dolu, `sourceUrl`/sinyal bağlantıları yalnızca `http/https` (kimlik bilgisi yok), zamanlar UTC, `isMock` yalnızca `sourceType=Mock` iken true.
+16. **Katalog.** `SourceCatalog`, v1 `SourceType` değerlerinin her biri için tam olarak bir kayıt içerir; yalnızca `Mock` `Available`'dır. Gerçek kaynaklar `RequiresApproval`/`NotConfigured` kalır ve bir hukuki görüş değildir.
+17. **`publicSignals`.** İç tip yapılandırılmıştır (`kind`, `text`, `sourceUrl?`, `observedAt?`); v1 public `publicSignals: string[]` olduğundan API yalnızca `text` değerlerini yayımlamalıdır.
 
 ## Paylaşılan API/DTO değişiklikleri
 
@@ -99,6 +107,9 @@ AI-02 kararları:
 
 Son satır açık sözleşme sorusudur (v1 §15: enum değeri eklemek gözden geçirilmiş sözleşme değişikliğidir); değer uydurmadım.
 
+7. **Kaynak hataları → `ResearchJobError` (AI-03).** `SourceUnavailableException` iç kodları (`source_*`) de API sözleşmesi değildir. Öneri: `NotConfigured` → `SourceUnavailable` (job `Blocked`, retryable=false); `PermissionDenied` → `PermissionDenied` (`Blocked`, false); `RateLimited` → `RateLimited` (`Failed`, true, +`retryAfter`); `Timeout` → `Timeout` (`Failed`, true); `Transient` → `TransientProviderFailure` (`Failed`, true). v1 kod kümesiyle tamamen örtüşür; açık soru yoktur.
+8. **Aday eşlemesi.** `SourceCandidate` → v1 Candidate: `sourceExternalId` ve `SourceKey` yalnızca kalıcılığa gider (public DTO'ya yazılmaz); `publicSignals` → `text` listesi; `id` Application GUID'idir; `isMock` ve `sourceType` olduğu gibi taşınır.
+
 ## Mock / gerçek kaynak durumu
 
 | Bileşen | Durum |
@@ -106,7 +117,7 @@ Son satır açık sözleşme sorusudur (v1 §15: enum değeri eklemek gözden ge
 | LLM | **Yalnızca mock** (`isMock=true`). Gerçek sağlayıcı adaptörü yok: sağlayıcı kararı ve API anahtarı yok. ICP promptu ve şemalar yalnızca mock ve birim testlerle sınanmıştır; gerçek bir modelin bu şemaya ne kadar uyduğu **ölçülmedi**. |
 | ICP önerisi | Mock yanıtlayıcı + fixture (`[ÖRNEK/MOCK]` etiketli). |
 | Aday analizi | Yalnızca çıktı sözleşmesi, şema, doğrulayıcı ve fixture. Analizi yapan prompt/servis **yok**. |
-| Aday kaynağı | Bu PR'da yok (AI-03). |
+| Aday kaynağı | **Yalnızca `Mock` (açıkça DEMO)** — kurgusal 14 kayıt, bağlantılar `demo.invalid`, ağ çağrısı yok. LinkedIn/Reddit/web/forum/içe aktarım **entegre değil**: katalogda `RequiresApproval`/`NotConfigured`, çağrıldığında tipli `SourceUnavailableException` (boş sonuç değil). |
 | Veri | Kişisel veri, gerçek müşteri verisi veya API anahtarı kullanılmadı. Fixture'lardaki şirket/kişi adları kurgusaldır, bağlantılar `demo.invalid`'dir. |
 
 Maliyet: sağlayıcı seçilmediği için birim fiyat/model varsayımı yapılmadı. Ölçülmemiş kaba büyüklük: ICP çağrısı sistem prompt'u + şema + girdi ≈ 1–1,5 bin girdi ve ≈ 0,7–1 bin çıktı token; onarım denemesi çağrıyı en fazla ikiye katlar. Gerçek sağlayıcı bağlanınca ölçülüp buraya yazılacaktır.
@@ -118,10 +129,12 @@ Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **666/666 başarılı**: güncel `main` 520 + AI-02 146 test. Güncel `origin/main` (`1198419`) bu branch'e alındı.
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **754/754 başarılı**: güncel `main` (`6745ecd`) 666 + AI-03 88 yeni test.
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
-GitHub Actions `Validate`: güncel `main` ile hizalı son commit push edildikten sonra PR üzerinde izlenecek; yeşil olmadan merge edilmez.
+GitHub Actions `Validate`: push sonrası son head için PR üzerinde izlenecek; yeşil olmadan merge edilmez.
+
+AI-03 test kapsamı (88): `MockCandidateSource` (tüm havuz DEMO/mock etiketli, `demo.invalid` bağlantıları, UTC `collectedAt`, kararlı ve benzersiz `SourceKey`, anahtar kelime filtresi ve VEYA eşleşmesi, eşleşme yok ≠ hata, ön filtre edilmeyen ülke/negatif kelime, imleçle tam tarama, opak imleç, farklı sorgudan gelen/bozuk/boş/aşırı uzun/kurcalanmış/aralık dışı imleç reddi, sayfa boyutu sıkıştırma, iptal, eksik veri/hedef dışı kayıtlar, beş hata türünün tipli benzetimi ve iptal önceliği); `SourceCatalog`; `SourceUnavailableException`/`UnavailableCandidateSource` (kod, yeniden denenebilirlik, `IsBlocking`, sabit ileti, tipli engel, boş sonuç dönmeme); aday sözleşmesi (`sourceKey`/`sourceExternalId` JSON'da yok, değişmez ihlalleri, mock/gerçek işaret çelişkisi); fixture güvenliği (bağlantı/e-posta/telefon yok, kurgusal ad/şirket kalıpları, `.invalid` TLD, analiz fixture'ı yalnızca havuzdaki adaylara işaret eder); sınır testleri (yalnızca Mock/Unavailable uygulamaları, `HttpClient` bağımlılığı yok, Web/Application public tiplerinde kaynak kimliği özelliği yok).
 
 AI-02 test kapsamı: ICP şeması (fixture'lar, on üç zorunlu özelliğin her birinin eksikliği, geçersiz değerler, v1 sunucu alanlarının reddi, sınır aşımı, şema–`SourceType` tutarlılığı, enum adlandırması, sayısal enum reddi); prompt (sürüm kimliği, enjeksiyon kaçışı, `additionalContext`, kurallar); servis (B2B/B2C mock, eksik girdi, dil, modelin yanlış "eksik" iddiası, B2C temizliği, dayanaksız ülke, normalizasyon, anahtar kelime çatışması → onarım ve kalıcı hata, geçersiz JSON onarımı, onarım sınırı, sunucu alanı reddi, bütçe, iptal, tipli sağlayıcı hatası); analiz sözleşmesi (iki fixture, v1 kriter kümesi, null≠0, Backend alanlarının reddi, değer aralığı, kanıtsız değer, kanıtlı null, 9 metrik sınırı, bilinmeyen kriter/kaynak türü, `http/https` dışı bağlantı, kanıt kimliği, referans bütünlüğü, yinelenen kimlik/kriter, kimlik bilgili URL, UTC zaman, provenance, istemci + doğrulayıcı onarım döngüsü).
 
@@ -129,19 +142,19 @@ AI-02 test kapsamı: ICP şeması (fixture'lar, on üç zorunlu özelliğin her 
 
 | blocked task | beklenen çıktı | sorumlu | en küçük geçici çözüm | bu sırada |
 |---|---|---|---|---|
-| INTEG-01 (#13) | BACK-02/BACK-03 servisleri ve Application sözleşmeleri `main`'de (v1.md hazır) | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | AI-03 |
+| INTEG-01 (#13) | #34 `main`'de + BACK-02/BACK-03 servisleri `main`'de + Agent 1'in açık görev ataması (v1.md hazır) | Agent 2 / Agent 1 | Başlanmadı; mock yalnızca Infrastructure içinde | `lead.analyze` tasarımı |
 | `ResearchJobError` ve `missingInputs` kararları | Yukarıdaki "açık noktalar" | Agent 1 / Agent 2 | Öneriler bu raporda | — |
 | Gerçek LLM adaptörü | Sağlayıcı kararı + API anahtarı (repoya yazılmadan) | Proje sahibi | `MockLlmProvider` | — |
 | Gerçek kaynak adaptörleri | Resmî API erişimi + hukuki (UK GDPR/kaynak koşulları) onayı | Proje sahibi / Agent 1 | Yalnızca `mock` | — |
 
 ## Sıradaki bağımsız görev
 
-1. AI-03 (`feat/ai-mock-source`): `ICandidateSource`, açıkça DEMO `MockCandidateSource`, tipli `SourceUnavailable`, imleç/iptal testleri; v1 `SourceType` ve `Candidate` alanlarıyla.
-2. Analizi yapan `lead.analyze` promptu + servis + mock yanıtlayıcı (bu PR'daki sözleşmeyi kullanır); INTEG-01'den bağımsız ve Issue açılmasını gerektirir.
-3. INTEG-01 yalnızca Backend servisleri `main`'e girdikten sonra.
+1. #34 birleşince (Agent 1): AI zinciri tamamlanır; INTEG-01 koşulları kontrol edilir.
+2. Analizi yapan `lead.analyze` promptu + servis + mock yanıtlayıcı (AI-02 analiz sözleşmesini ve bu PR'ın `SourceCandidate`'ini kullanır); INTEG-01'den bağımsızdır ve Issue açılmasını gerektirir.
+3. INTEG-01 yalnızca #34 ve Backend servisleri `main`'e girdikten ve Agent 1 açıkça görev verdikten sonra.
 
 ## Diğer ajanlara bildirimler
 
 - **Agent 2:** (a) "Paylaşılan API/DTO" bölümündeki altı açık nokta. (b) `MockLlmProvider.UseIcpResponder()` ve `IcpSuggestionService` INTEG-01'de DI'a kaydedilecek (`ILlmProvider` = `ResilientLlmProvider(MockLlmProvider)`); bu PR DI'a dokunmaz. (c) Test `.csproj`'una dokunulmadı. (d) `Application/Abstractions/AI/{Icp,Analysis,Sources}` içindeki tipler AI portunun DTO'larıdır; kendi use-case DTO'larınızla INTEG-01'de eşlenir (alan adları v1 ile aynı).
-- **Agent 1:** Bu PR #11'in kabul kriterlerini karşılar: B2B/B2C ve eksik bilgi davranışı tanımlı; pozitif/negatif kriterler ve platform önerileri şemalı; geçersiz JSON, eksik alan ve halüsinasyon geri dönüşü testli; promptVersion ve mock provenance korunur; DTO değişikliği yapılmadı (açık noktalar yukarıda). #28 incelemesindeki beş madde ve ADR-012 katman kararı korunur. Son-head `Validate` yeşil olmadan birleştirilmemelidir.
-- **Agent 3:** `SourceType` değerleri v1 ile aynıdır; mock ICP/analiz çıktıları `[ÖRNEK/MOCK]` etiketlidir ve `isMock=true` taşır. Örnek çıktılar: `Infrastructure/AI/Fixtures/`.
+- **Agent 1:** Bu PR #12'nin kabul kriterlerini karşılar: kaynak adaptörü platformdan bağımsız; fixture kaynak kimliği, URL, sinyal zamanı ve `isMock` içerir; deduplikasyon için kararlı kaynak anahtarı vardır ve API'ye açılmaz; yetkisiz scraping/canlı çağrı yoktur; fixture ve hata senaryoları testlidir. DTO değişikliği yok; ADR-012 katman kararı korunur. Son-head `Validate` yeşil olmadan birleştirilmemelidir.
+- **Agent 3:** `SourceType` değerleri v1 ile aynıdır. Mock adayların tümü `isMock=true`, `sourceType=Mock` ve `demo.invalid` bağlantısı taşır; DEMO rozeti için `isMock` yeterlidir. Örnek çıktılar: `Infrastructure/AI/Fixtures/`, `Infrastructure/Integrations/Fixtures/`.
