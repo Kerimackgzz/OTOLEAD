@@ -10,6 +10,7 @@ using LeadDiscovery.Infrastructure;
 using LeadDiscovery.Web.Authentication;
 using LeadDiscovery.Web.Errors;
 using LeadDiscovery.Web.Security;
+using LeadDiscovery.Web.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +24,7 @@ builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<IIcpService, IcpService>();
 builder.Services.AddScoped<IResearchJobService, ResearchJobService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
+builder.Services.AddFrontendShell();
 builder.Services.AddScoped<ApiAntiforgeryFilter>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
@@ -59,6 +61,8 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Static assets must stay reachable before sign-in: the login/register pages load their CSS and scripts.
+app.MapStaticAssets().AllowAnonymous();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
     .AllowAnonymous();
 app.MapControllerRoute(
