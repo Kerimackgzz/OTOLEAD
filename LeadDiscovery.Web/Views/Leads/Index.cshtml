@@ -1,0 +1,340 @@
+@model LeadWorkspaceViewModel
+@{
+    ViewData["Title"] = "Adaylar";
+    ViewData["Nav"] = "campaigns";
+    var q = Model.Query;
+    var path = Url.Action("Index", "Leads", new { campaignId = Model.Header.Id })!;
+    string ConfidenceOf(int c) => ViewText.ConfidenceLevel(c);
+}
+
+<partial name="_CampaignHeader" model="Model.Header" />
+
+<div class="workspace">
+    @* ---- Sol: filtreler (GET formu; JavaScript olmadan da çalışır) ---- *@
+    <aside class="workspace__filters panel" aria-label="Filtreler">
+        <div class="panel__header">
+            <h2>Filtreler</h2>
+            @if (q.HasActiveFilters)
+            {
+                <span class="text-small text-secondary-ink">@q.ActiveFilterCount etkin</span>
+            }
+        </div>
+
+        <div class="filters-toggle-row js-only workspace__filters-toggle">
+            <button type="button" class="btn btn-secondary btn-sm" data-toggle="filters-body">
+                <partial name="_Icon" model="@("filter")" /> Filtreleri göster / gizle
+            </button>
+        </div>
+
+        <div class="panel__body workspace__filters-body" id="filters-body">
+            <form method="get" action="@path" id="filters-form">
+                @if (!string.IsNullOrEmpty(q.DemoState))
+                {
+                    <input type="hidden" name="demoState" value="@q.DemoState" />
+                }
+
+                <div class="filter-group">
+                    <label class="form-label" for="q">Ara</label>
+                    <input type="search" class="form-control" id="q" name="q" value="@q.Q" maxlength="200" placeholder="Ad, şirket veya unvan" autocomplete="off" />
+                </div>
+
+                <fieldset class="filter-group">
+                    <legend>Skor aralığı</legend>
+                    <div class="filter-range">
+                        <div>
+                            <label class="form-label" for="minScore">En az</label>
+                            <input type="number" class="form-control" id="minScore" name="minScore" value="@q.MinScore" min="0" max="100" inputmode="numeric" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="maxScore">En çok</label>
+                            <input type="number" class="form-control" id="maxScore" name="maxScore" value="@q.MaxScore" min="0" max="100" inputmode="numeric" />
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="filter-group">
+                    <legend>Lead türü</legend>
+                    @foreach (var category in LeadCategoryExtensions.FilterOrder)
+                    {
+                        var cid = "cat-" + category.ToApiValue();
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="@cid" name="category" value="@category.ToApiValue()" checked="@q.Category.Contains(category.ToApiValue())" />
+                            <label class="form-check-label" for="@cid">@category.LongLabel() <span class="text-muted-ink">(@category.ScoreRange())</span></label>
+                        </div>
+                    }
+                </fieldset>
+
+                @if (Model.PlatformOptions.Count > 0)
+                {
+                    <fieldset class="filter-group">
+                        <legend>Kaynak platform</legend>
+                        <div class="filter-scroll">
+                            @for (var i = 0; i < Model.PlatformOptions.Count; i++)
+                            {
+                                var o = Model.PlatformOptions[i];
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="platform-@i" name="platform" value="@o.Value" checked="@o.Selected" />
+                                    <label class="form-check-label" for="platform-@i">@o.Label <span class="text-muted-ink">(@o.Count)</span></label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+
+                @if (Model.IndustryOptions.Count > 0)
+                {
+                    <fieldset class="filter-group">
+                        <legend>Sektör / konu</legend>
+                        <div class="filter-scroll">
+                            @for (var i = 0; i < Model.IndustryOptions.Count; i++)
+                            {
+                                var o = Model.IndustryOptions[i];
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="industry-@i" name="industry" value="@o.Value" checked="@o.Selected" />
+                                    <label class="form-check-label" for="industry-@i">@o.Label <span class="text-muted-ink">(@o.Count)</span></label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+
+                @if (Model.LocationOptions.Count > 0)
+                {
+                    <fieldset class="filter-group">
+                        <legend>Lokasyon</legend>
+                        <div class="filter-scroll">
+                            @for (var i = 0; i < Model.LocationOptions.Count; i++)
+                            {
+                                var o = Model.LocationOptions[i];
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="location-@i" name="location" value="@o.Value" checked="@o.Selected" />
+                                    <label class="form-check-label" for="location-@i">@o.Label <span class="text-muted-ink">(@o.Count)</span></label>
+                                </div>
+                            }
+                        </div>
+                    </fieldset>
+                }
+
+                <div class="filter-group">
+                    <label class="form-label" for="prefilterDecision">Ön filtre kararı</label>
+                    <select class="form-select" id="prefilterDecision" name="prefilterDecision">
+                        <option value="">Tüm kararlar</option>
+                        @foreach (var decision in ContractEnums.PrefilterDecision)
+                        {
+                            <option value="@decision" selected="@(q.PrefilterDecision == decision)">@ViewText.PrefilterDecision(decision)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrele</button>
+                    @if (q.HasActiveFilters)
+                    {
+                        <a class="btn btn-quiet btn-sm" href="@q.ToUrl(path, clearFilters: true)">Temizle</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </aside>
+
+    @* ---- Orta: skor sıralı aday listesi ---- *@
+    <section class="workspace__results" aria-labelledby="results-heading">
+        <div class="results-bar">
+            <div>
+                <h2 id="results-heading" class="visually-hidden">Aday listesi</h2>
+                @if (Model.State == LeadListState.Ready)
+                {
+                    <p class="results-bar__count" role="status">
+                        <strong>@Model.RangeStart–@Model.RangeEnd</strong> / <strong>@Model.TotalCount</strong> aday
+                        @if (q.HasActiveFilters)
+                        {
+                            <text> (kampanyada toplam @Model.UnfilteredCount)</text>
+                        }
+                        @if (Model.IsDemo || Model.Header.IsMock)
+                        {
+                            <text> · </text><partial name="_DemoBadge" />
+                        }
+                    </p>
+                }
+            </div>
+            @if (Model.State is LeadListState.Ready or LeadListState.NoMatches)
+            {
+                <div class="sort-form">
+                    <label class="form-label" for="sort">Sıralama</label>
+                    <select class="form-select" id="sort" name="sort" form="filters-form" data-autosubmit>
+                        @foreach (var key in ViewText.SortKeys)
+                        {
+                            <option value="@key" selected="@(q.Sort == key)">@ViewText.SortLabel(key)</option>
+                        }
+                    </select>
+                    <button type="submit" form="filters-form" class="btn btn-secondary btn-sm no-js-only">Sırala</button>
+                </div>
+            }
+        </div>
+
+        @switch (Model.State)
+        {
+            case LeadListState.Ready:
+                <div class="table-scroll" role="region" aria-label="Aday tablosu" tabindex="0">
+                    <table class="data-table lead-table" data-lead-table>
+                        <caption class="visually-hidden">Adaylar, @ViewText.SortLabel(q.Sort ?? "score_desc") sıralı</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="col-rank"><span class="visually-hidden">Sıra</span><span aria-hidden="true">#</span></th>
+                                <th scope="col" class="col-cand">Aday</th>
+                                <th scope="col" class="col-score">Skor</th>
+                                <th scope="col" class="col-type">Lead türü</th>
+                                <th scope="col" class="col-signal">Ana sinyal ve analiz özeti</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                var selectHref = q.ToUrl(path, page: Model.Page, selected: row.Id) + "#lead-detail";
+                                <tr data-lead-id="@row.Id"
+                                    data-detail-url="@Url.Action("Detail", "Leads", new { campaignId = Model.Header.Id, leadId = row.Id })"
+                                    class="@(row.IsSelected ? "is-selected" : null)"
+                                    aria-current="@(row.IsSelected ? "true" : null)">
+                                    <td class="col-rank">@row.Rank</td>
+                                    <td class="col-cand">
+                                        <a class="lead-name" href="@selectHref">@row.DisplayName</a>
+                                        <span class="lead-sub">@row.SubLine</span>
+                                        @if (row.ReviewRequired)
+                                        {
+                                            <span class="badge-flag mt-1" title="Eksik veri nedeniyle kesin karar verilemedi">
+                                                <partial name="_Icon" model="@("flag")" /> İncelenecek
+                                            </span>
+                                        }
+                                        <div class="mobile-only">
+                                            @if (row.Score is null)
+                                            {
+                                                <span class="badge-cat cat-unknown">Puanlanamadı</span>
+                                            }
+                                            else
+                                            {
+                                                <partial name="_CategoryBadge" model="row.Category" />
+                                            }
+                                            <span class="text-small">@row.PrimarySignal</span>
+                                        </div>
+                                    </td>
+                                    <td class="col-score score-cell">
+                                        @if (row.Score is { } score)
+                                        {
+                                            <span class="score-num"><span class="visually-hidden">Skor </span>@score</span>
+                                            <div class="meter meter--thin" aria-hidden="true"><span style="width:@(score)%"></span></div>
+                                        }
+                                        else
+                                        {
+                                            <span class="score-num score-num--empty">Skor yok</span>
+                                        }
+                                        <span class="score-cell__conf">Güven: @ConfidenceOf(row.Confidence)</span>
+                                    </td>
+                                    <td class="col-type">
+                                        @if (row.Score is null)
+                                        {
+                                            <span class="badge-cat cat-unknown">Puanlanamadı</span>
+                                        }
+                                        else
+                                        {
+                                            <partial name="_CategoryBadge" model="row.Category" />
+                                        }
+                                    </td>
+                                    <td class="col-signal">
+                                        <span class="signal">@row.PrimarySignal</span>
+                                        @if (!string.IsNullOrEmpty(row.Summary))
+                                        {
+                                            <p class="row-summary clamp-2">@row.Summary</p>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="pager" aria-label="Sayfalama">
+                        <span>Sayfa <strong>@Model.Page</strong> / @Model.TotalPages</span>
+                        <span class="pager__links">
+                            @if (Model.Page > 1)
+                            {
+                                <a class="btn btn-secondary btn-sm" rel="prev" href="@q.ToUrl(path, page: Model.Page - 1)">Önceki</a>
+                            }
+                            else
+                            {
+                                <span class="btn btn-secondary btn-sm is-disabled" aria-disabled="true">Önceki</span>
+                            }
+                            @if (Model.Page < Model.TotalPages)
+                            {
+                                <a class="btn btn-secondary btn-sm" rel="next" href="@q.ToUrl(path, page: Model.Page + 1)">Sonraki</a>
+                            }
+                            else
+                            {
+                                <span class="btn btn-secondary btn-sm is-disabled" aria-disabled="true">Sonraki</span>
+                            }
+                        </span>
+                    </nav>
+                }
+                break;
+
+            case LeadListState.NoMatches:
+                <div class="panel">
+                    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+                        "Filtrelere uyan aday yok",
+                        "Seçtiğiniz filtreler hiçbir adayı eşleştirmiyor. Filtreleri gevşetin veya temizleyin.",
+                        StateKind.Empty, "Filtreleri temizle", q.ToUrl(path, clearFilters: true), null, 3))" />
+                </div>
+                break;
+
+            case LeadListState.NoData:
+                <div class="panel">
+                    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+                        "Bu kampanyada henüz aday yok",
+                        "Aday havuzu, kaynak seçimi ve araştırma adımlarından sonra oluşur. Bu adımlar bu sürümde henüz yok; şimdilik ICP kriterlerini hazırlayıp onaylayabilirsiniz.",
+                        StateKind.Empty, "ICP kriterlerine git", Url.Action("Icp", "Campaigns", new { id = Model.Header.Id }), null, 3))" />
+                </div>
+                break;
+
+            case LeadListState.Error:
+                <div class="panel">
+                    <partial name="_StateMessage" model="@(new StateMessageViewModel(
+                        "Adaylar yüklenemedi",
+                        Model.ErrorMessage ?? "Beklenmeyen bir sorun oluştu.",
+                        StateKind.Error, "Yeniden dene", q.ToUrl(path, page: q.Page),
+                        $"Başvuru kodu: {Model.ErrorReference}", 3))" />
+                </div>
+                break;
+        }
+    </section>
+
+    @* ---- Sağ: seçili adayın ayrıntıları ---- *@
+    <aside id="lead-detail" class="workspace__detail panel" aria-label="Seçili aday ayrıntıları" tabindex="-1">
+        <div data-detail-content>
+            @if (Model.SelectedError is not null)
+            {
+                <div class="panel__body"><div class="notice notice-danger" role="alert"><div><span class="notice__title">Ayrıntılar yüklenemedi</span><p>@Model.SelectedError</p></div></div></div>
+            }
+            else if (Model.Selected is not null)
+            {
+                <partial name="_LeadDetail" model="Model.Selected" />
+            }
+            else
+            {
+                <div class="panel__body">
+                    <p class="form-hint mt-0">
+                        @(Model.State == LeadListState.Ready ? "Ayrıntıları görmek için listeden bir aday seçin." : "Gösterilecek aday yok.")
+                    </p>
+                </div>
+            }
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/lead-workspace.js" defer></script>
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/css/leads.css" asp-append-version="true" />
+}

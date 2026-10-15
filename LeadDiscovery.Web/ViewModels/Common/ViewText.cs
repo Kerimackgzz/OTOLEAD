@@ -12,9 +12,11 @@ public static class ViewText
 
     public static string DateTime(DateTimeOffset value) => value.UtcDateTime.ToString("d MMM yyyy HH:mm", Tr) + " UTC";
 
-    /// <summary>Yalnızca mutlak http/https bağlantılarına izin verir; javascript: gibi şemalar null döner.</summary>
+    /// <summary>Yalnızca kimlik bilgisi içermeyen mutlak http/https bağlantılarına izin verir.</summary>
     public static string? SafeUrl(string? value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        && string.IsNullOrEmpty(uri.UserInfo)
             ? uri.AbsoluteUri
             : null;
 
