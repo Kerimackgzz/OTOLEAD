@@ -1,3 +1,4 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Common.Exceptions;
 using LeadDiscovery.Application.Icp;
@@ -40,17 +41,114 @@ public sealed class IcpServiceTests
     }
 
     [Fact]
-    public async Task AiModeFailsClosedBecauseNoProviderIsWiredIntoTheBackendYet()
+    public async Task AiModeBuildsTheProposalFromTheSuggestionServiceAndKeepsProvenance()
     {
         await using var db = NewDb();
         var user = Guid.NewGuid();
         var campaign = await SeedCampaignAsync(db, user);
+        var service = IcpFor(db, user);
 
-        await Assert.ThrowsAsync<ServiceUnavailableException>(() => IcpFor(db, user).ProposeAsync(
+        var proposal = await service.ProposeAsync(
             campaign.Id,
-            new IcpProposeRequest(IcpProposalMode.Ai, null),
-            CancellationToken.None));
+            new IcpProposeRequest(IcpProposalMode.Ai, "Prioritise regulated companies."),
+            CancellationToken.None);
+
+        Assert.Equal(IcpProposalMode.Ai, proposal.Mode);
+        Assert.Equal("Proposed", proposal.Status);
+        Assert.Equal(1, proposal.Revision);
+        Assert.True(proposal.IsMock);
+        Assert.Equal("mock", proposal.Provider);
+        Assert.Equal("mock-llm-1", proposal.Model);
+        Assert.False(string.IsNullOrWhiteSpace(proposal.PromptVersion));
+        Assert.False(string.IsNullOrWhiteSpace(proposal.ReasoningSummary));
+        Assert.NotEmpty(proposal.Profile.Segments!);
+        Assert.NotEmpty(proposal.Profile.PositiveKeywords!);
+        Assert.NotEmpty(proposal.Profile.PlatformSuggestions!);
+
+        // The stored proposal is the same one the client reads back and approves.
+        var stored = await service.GetProposalAsync(campaign.Id, proposal.ProposalId, CancellationToken.None);
+        Assert.Equal("mock", stored.Provider);
+        Assert.True(stored.IsMock);
+        var approved = await service.ApproveAsync(
+            campaign.Id,
+            new IcpApproveRequest(proposal.ProposalId, proposal.ProposalVersion, proposal.Profile),
+            CancellationToken.None);
+        Assert.Equal("Approved", approved.Status);
+        Assert.True(approved.IsMock);
+    }
+
+    [Fact]
+    public async Task AiModeFlowsProductAndAdditionalContextToTheProvider()
+    {
+        await using var db = NewDb();
+        var user = Guid.NewGuid();
+        var campaign = await SeedCampaignAsync(db, user, Domain.Products.SalesModel.B2C);
+        var llm = NewMockLlm().CaptureRequests();
+
+        await IcpFor(db, user, SuggestionsOver(llm)).ProposeAsync(
+            campaign.Id,
+            new IcpProposeRequest(IcpProposalMode.Ai, "  Focus on early adopters.  "),
+            CancellationToken.None);
+
+        var request = Assert.Single(llm.Requests);
+        var input = string.Join(' ', request.Variables.Values);
+        Assert.Contains("Treasury Flow", input, StringComparison.Ordinal);
+        Assert.Contains("Focus on early adopters.", input, StringComparison.Ordinal);
+        Assert.Contains("B2C", input, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AiProviderFailuresBecomeOneSafeServiceUnavailableAndSaveNothing()
+    {
+        foreach (var kind in Enum.GetValues<LlmFailureKind>())
+        {
+            await using var db = NewDb();
+            var user = Guid.NewGuid();
+            var campaign = await SeedCampaignAsync(db, user);
+            var llm = NewMockLlm();
+            for (var attempt = 0; attempt < 4; attempt++)
+                llm.EnqueueFailure(new LlmProviderException(kind));
+
+            var exception = await Assert.ThrowsAsync<ServiceUnavailableException>(() => IcpFor(db, user, SuggestionsOver(llm))
+                .ProposeAsync(campaign.Id, new IcpProposeRequest(IcpProposalMode.Ai, null), CancellationToken.None));
+
+            Assert.DoesNotContain("llm_", exception.ToString(), StringComparison.OrdinalIgnoreCase);
+            Assert.Empty(db.IcpProposals);
+        }
+    }
+
+    [Fact]
+    public async Task AiInvalidModelOutputBecomesServiceUnavailableWithoutLeakingContent()
+    {
+        await using var db = NewDb();
+        var user = Guid.NewGuid();
+        var campaign = await SeedCampaignAsync(db, user);
+        var llm = NewMockLlm();
+        llm.EnqueueContent("this is not json: secret-model-text");
+        llm.EnqueueContent("still not json: secret-model-text");
+
+        var exception = await Assert.ThrowsAsync<ServiceUnavailableException>(() => IcpFor(db, user, SuggestionsOver(llm))
+            .ProposeAsync(campaign.Id, new IcpProposeRequest(IcpProposalMode.Ai, null), CancellationToken.None));
+
+        Assert.DoesNotContain("secret-model-text", exception.ToString(), StringComparison.Ordinal);
         Assert.Empty(db.IcpProposals);
+    }
+
+    [Fact]
+    public async Task ASecondProposalSupersedesTheAiOneAndOnlyTheLatestCanBeApproved()
+    {
+        await using var db = NewDb();
+        var user = Guid.NewGuid();
+        var campaign = await SeedCampaignAsync(db, user);
+        var service = IcpFor(db, user);
+        var ai = await service.ProposeAsync(campaign.Id, new IcpProposeRequest(IcpProposalMode.Ai, null), CancellationToken.None);
+        var manual = await service.ProposeAsync(campaign.Id, Manual, CancellationToken.None);
+
+        Assert.Equal(2, manual.Revision);
+        await Assert.ThrowsAsync<IcpVersionConflictException>(() => service.ApproveAsync(
+            campaign.Id,
+            new IcpApproveRequest(ai.ProposalId, ai.ProposalVersion, ai.Profile),
+            CancellationToken.None));
     }
 
     [Fact]

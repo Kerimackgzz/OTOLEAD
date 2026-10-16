@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Application.Abstractions.AI.Analysis;
 using LeadDiscovery.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using static LeadDiscovery.Tests.Backend.BackendTestSupport;
 
 namespace LeadDiscovery.Tests.Web;
@@ -185,7 +187,7 @@ public sealed class IcpResearchLeadApiTests
     }
 
     [Fact]
-    public async Task AiProposalModeFailsClosedWith503ProblemJson()
+    public async Task AiProposalModeReturnsAMockMarkedProposalWithProvenance()
     {
         await using var factory = new ApiWebApplicationFactory();
         using var client = factory.CreateApiClient(Guid.NewGuid());
@@ -194,17 +196,51 @@ public sealed class IcpResearchLeadApiTests
 
         using var response = await SendAsync(
             client, HttpMethod.Post, $"/api/v1/campaigns/{campaignId}/icp/propose", new { mode = "Ai" }, csrf);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var proposal = await response.Content.ReadFromJsonAsync<JsonElement>();
 
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        AssertProblemJson(response);
-        Assert.Equal("urn:leaddiscovery:problem:service-unavailable", problem.GetProperty("type").GetString());
-        Assert.True(problem.TryGetProperty("traceId", out _));
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal("Ai", proposal.GetProperty("mode").GetString());
+        Assert.True(proposal.GetProperty("isMock").GetBoolean());
+        Assert.Equal("mock", proposal.GetProperty("provider").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(proposal.GetProperty("model").GetString()));
+        Assert.False(string.IsNullOrWhiteSpace(proposal.GetProperty("promptVersion").GetString()));
+        AssertHasAllProfileArrays(proposal.GetProperty("profile"));
+        Assert.NotEmpty(proposal.GetProperty("profile").GetProperty("positiveKeywords").EnumerateArray());
 
         using var invalidMode = await SendAsync(
             client, HttpMethod.Post, $"/api/v1/campaigns/{campaignId}/icp/propose", new { mode = "Telepathy" }, csrf);
         Assert.Equal(HttpStatusCode.BadRequest, invalidMode.StatusCode);
         AssertProblemJson(invalidMode);
+    }
+
+    [Fact]
+    public async Task AiProviderFailureReturnsASafe503WithoutInternalCodes()
+    {
+        await using var factory = new ApiWebApplicationFactory(services =>
+        {
+            var llm = NewMockLlm();
+            llm.EnqueueFailure(new LlmProviderException(LlmFailureKind.Authentication));
+            services.RemoveAll<ILlmProvider>();
+            services.AddSingleton<ILlmProvider>(llm);
+        });
+        using var client = factory.CreateApiClient(Guid.NewGuid());
+        var csrf = await GetCsrfTokenAsync(client);
+        var campaignId = await CreateCampaignAsync(client, csrf);
+
+        using var response = await SendAsync(
+            client, HttpMethod.Post, $"/api/v1/campaigns/{campaignId}/icp/propose", new { mode = "Ai" }, csrf);
+        var raw = await response.Content.ReadAsStringAsync();
+        var problem = JsonDocument.Parse(raw).RootElement;
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        AssertProblemJson(response);
+        Assert.Equal("urn:leaddiscovery:problem:service-unavailable", problem.GetProperty("type").GetString());
+        Assert.True(problem.TryGetProperty("traceId", out _));
+        Assert.DoesNotContain("llm_", raw, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("authentication", raw, StringComparison.OrdinalIgnoreCase);
+
+        using var afterFailure = await client.GetAsync($"/api/v1/campaigns/{campaignId}/icp");
+        await AssertHiddenNotFoundAsync(afterFailure);
     }
 
     [Fact]
