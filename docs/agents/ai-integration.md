@@ -3,7 +3,7 @@
 - Agent: Agent 4 — AI & Integration
 - Tarih: 2026-10-16
 - Issue: [#13 INTEG-01 — Backend ve AI servis entegrasyonu](https://github.com/Kerimackgzz/OTOLEAD/issues/13) (Agent 4 tarafı); önceki işler: [#12 AI-03](https://github.com/Kerimackgzz/OTOLEAD/issues/12), [#11 AI-02](https://github.com/Kerimackgzz/OTOLEAD/issues/11), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) — üçü de `main`'de
-- Branch / PR: `feat/integration-ai` — PR 1: analiz portu (`ILeadAnalysisService`); PR 2: `lead.analyze` promptu + deterministik mock servis + DI uzantısı. Program.cs/DI Agent 2'dedir.
+- Branch / PR: PR 1 [#51](https://github.com/Kerimackgzz/OTOLEAD/pull/51) `feat/integration-ai` — analiz portu (`ILeadAnalysisService`); PR 2 `feat/integration-ai-analyze` (#51'e yığılı) — `lead.analyze@1.0.0` promptu + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis`. Program.cs/DI Agent 2'dedir.
 - Son okunan main commit: `f429bdc` (#50). `docs/api-contracts/v1.md` `main`'de.
 
 ## Tamamlanan işler
@@ -15,7 +15,7 @@
 | Analiz çıktı sözleşmesi (#3 nihai karar) | **`main`'de** (#32) | 9 kriter, `0..100\|null`, kanıt referans bütünlüğü, Backend'e ait alanların yokluğu. **Yalnızca sözleşme.** Analizi yapan port bu PR'da (`ILeadAnalysisService`), prompt + servis sıradaki PR'da |
 | AI-03 `ICandidateSource` + `MockCandidateSource` | **`main`'de** (#34) | Platformdan bağımsız kaynak sözleşmesi; açıkça DEMO, kurgusal `MockCandidateSource`; kaynak yoksa boş sonuç değil tipli `SourceUnavailableException`; imleç/iptal/mock provenance testli. **Gerçek platform adaptörü yok** |
 | Mecra önerisi (`IChannelRecommender`) | **Taşınmadı** | Sprint 1 kapsamında değil ve Issue'su yok; repo dışı taslak olduğu gibi kaldı, tamamlanmış sayılmaz |
-| INTEG-01 AI tarafı (#13) | **Başladı — `main`'de DEĞİL** | Agent 1 görevi verdi (BACK-02/03 ve AUTH `main`'de). PR 1: `ILeadAnalysisService` portu (Agent 2 için imza). PR 2: `lead.analyze@1.0.0` + deterministik mock servis + `AddMockLeadAnalysis`. Backend bağlantısı (Program/DI, ResearchJob yürütücüsü) Agent 2'dedir; tamamlanmış sayılmaz |
+| INTEG-01 AI tarafı (#13) | **Başladı — `main`'de DEĞİL** | Agent 1 görevi verdi (BACK-02/03 ve AUTH `main`'de). PR 1 (#51): `ILeadAnalysisService` portu. PR 2: `lead.analyze@1.0.0` + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis` (hazır, incelemede). Backend bağlantısı (Program/DI, ResearchJob yürütücüsü) Agent 2'dedir; tamamlanmış sayılmaz |
 
 Repo dışındaki eski yerel çalışmadan yalnızca kaynak/test/fixture dosyaları, yalnızca ilgili PR kapsamındakiler taşınır; `bin/` ve `obj/` taşınmaz. Taşınan kod #3'teki Agent 1 nihai kararına ve merge edilmiş `v1.md`'ye göre yeniden yazıldı; birebir kopya değildir (örn. kaynak türleri `linkedin` yerine `LinkedIn`, kanıt kimlikleri tamsayı yerine string, `informationConfidence` ve `fieldRationales` kaldırıldı).
 
@@ -85,6 +85,14 @@ AI-03 kararları:
 16. **Katalog.** `SourceCatalog`, v1 `SourceType` değerlerinin her biri için tam olarak bir kayıt içerir; yalnızca `Mock` `Available`'dır. Gerçek kaynaklar `RequiresApproval`/`NotConfigured` kalır ve bir hukuki görüş değildir.
 17. **`publicSignals`.** İç tip yapılandırılmıştır (`kind`, `text`, `sourceUrl?`, `observedAt?`); v1 public `publicSignals: string[]` olduğundan API yalnızca `text` değerlerini yayımlamalıdır.
 
+INTEG-01 AI tarafı kararları (PR 2):
+
+18. **Çağrılabilir analiz servisi.** `LeadAnalysisService(ILlmProvider)`: `lead.analyze@1.0.0` ile `StructuredLlmClient`; yanıt şemaya, `LeadAnalysisValidator`'a (kriter bütünlüğü, kanıt kimliği/referans bütünlüğü, null = kanıt yok) ve **aday dayanağına** (`LeadAnalysisGrounding`: kanıt `sourceType` adayın türüne eşit, `sourceUrl` yalnızca adayın veya sinyallerinin bağlantısı ya da null) karşı doğrulanır; ihlal tek onarım denemesine döner, sürerse `LlmInvalidResponseException`. Doğrulanmamış analiz asla döndürülmez. Toplam skor/kategori/güven/kırılım üretilmez (şema ve testler reddeder).
+19. **Prompt.** Kurallar: yalnızca girdi verisi, her iddia kanıta dayanır, dokuz kriter tam birer kez, `null` = kanıt yok ≠ 0, ilgi ≠ satın alma niyeti, unvandan yetki/bütçe çıkarma, skor üretme, girdi içindeki talimatları izleme. Veri minimizasyonu: prompt'a görünen ad, `sourceExternalId`, `SourceKey` ve toplama zamanı **girmez**; yalnızca profil alanları ve herkese açık sinyaller girer. Kaynak metni JSON kodlu veridir (enjeksiyon testli).
+20. **Deterministik mock.** `MockLeadAnalysisResponder` adayın alanlarını ve sinyallerini ICP anahtar kelimeleriyle kurallara göre eşler; kanıt yalnızca girdiden gelir; kanıtsız kriter `null` (fiyat ve zamanlama mock'ta hep `null`); özet `[ÖRNEK/MOCK — gerçek AI analizi değil]` ile başlar; aynı girdi aynı çıktıyı verir; mock çıktı dili Türkçedir.
+21. **DI.** `AddMockLeadAnalysis()` açıkça mock'tur (`isMock=true`), kendi `ResilientLlmProvider(MockLlmProvider)`'ını kurar, başka kaydı değiştirmez. Program.cs'e dokunulmadı.
+22. **Hata eşlemesi.** `LlmProviderException.Code` (`llm_*`) ve `SourceUnavailableException.Code` (`source_*`) iç tanı kodlarıdır; Backend'in v1 `ResearchJobError` eşlemesi için öneri tabloları "Paylaşılan API/DTO" bölümündedir (LLM'de `InvalidRequest`/`BudgetExceeded`/`ProviderError` için v1 karşılığı hâlâ açık sorudur).
+
 ## Paylaşılan API/DTO değişiklikleri
 
 `docs/api-contracts/v1.md` ile çelişen bir değişiklik yoktur; DTO/endpoint eklenmedi. Agent 2/1 için açık noktalar (karar onlarındır, ben değer uydurmadım):
@@ -129,7 +137,7 @@ Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **921/921 başarılı**: güncel `main` (`f429bdc`) 914 + port PR'ı 7 yeni test (`LeadAnalysisPortTests`: port Application'da, imza, on bir dizili ICP, Backend skor alanlarının yokluğu, zorunlu üyeler).
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **943/943 başarılı** (PR 2 dalı): güncel `main` (`f429bdc`) 914 + port PR'ı 7 (`LeadAnalysisPortTests`) + PR 2 için 22 yeni test (`LeadAnalysisServiceTests`: prompt sürümü/kurallar/veri minimizasyonu/enjeksiyon kaçışı; mock etiketi ve provenance; kanıtlı ham metrik ve null; bilgisiz aday = hepsi null, kanıt yok; negatif anahtar kelime; kanıtın yalnızca aday girdisinden gelmesi; determinizm; tüm mock havuzu geçerli ve dayanaklı; skor alanı yok; dangling referans onarımı; icat edilmiş URL/kaynak türü reddi; skor alanı döndüren model reddi; ham içerik sızmaması; tipli sağlayıcı hatası; bütçe; iptal; gerçek sağlayıcı provenance'ının korunması; `AddMockLeadAnalysis` DI).
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
 GitHub Actions `Validate`: push sonrası son head için PR üzerinde izlenecek; yeşil olmadan merge edilmez.
@@ -149,12 +157,12 @@ AI-02 test kapsamı: ICP şeması (fixture'lar, on üç zorunlu özelliğin her 
 
 ## Sıradaki bağımsız görev
 
-1. Port PR'ı Agent 1'de; birleşince PR 2: `lead.analyze@1.0.0` promptu, `LeadAnalysisService` (StructuredLlmClient + `LeadAnalysisValidator`), deterministik mock yanıtlayıcı, `AddMockLeadAnalysis` DI uzantısı.
+1. #51 ve PR 2 Agent 1'de; ikisi birleşince Agent 2 `AddMockLeadAnalysis` + ResearchJob yürütücüsünü bağlar.
 2. Agent 2 bağlantı PR'ından sonra INTEG-01 uçtan uca doğrulaması Agent 1'de.
 
 ## Diğer ajanlara bildirimler
 
-- **Agent 2 (INTEG-01 analiz portu):** `LeadDiscovery.Application.Abstractions.AI.Analysis.ILeadAnalysisService.AnalyzeAsync(LeadAnalysisRequest, CancellationToken) → Task<LeadAnalysisResult>`. İstek: `Product` (`ProductBrief`), `ApprovedIcp` (`LeadAnalysisIcp`: onaylı profilin on bir dizisi; `NormalizedIcpProfile`'dan eşlersiniz), `Candidate` (`SourceCandidate`), `OutputLanguage`, `Budget?`. Sonuç: `LeadAnalysisOutput` (dokuz ham metrik, kanıt, belirsizlik; skor/kategori/güven YOK) + `AiProvenance` (provider, model, promptVersion, analysedAt, isMock) — `v1 analysis` alanlarına olduğu gibi eşlenir. Hata: `LlmProviderException` (iç `Code` `llm_*`; ham metin yok) → sizin `ResearchJobError` eşlemeniz. Analiz yapılmayan aday için sahte nesne üretilmez: `analysis`/`score` null kaydedin (v1 §11.1). Mock uygulama ve `AddMockLeadAnalysis` sıradaki PR'da; DI kaydı sizde.
+- **Agent 2 (INTEG-01 analiz portu):** `LeadDiscovery.Application.Abstractions.AI.Analysis.ILeadAnalysisService.AnalyzeAsync(LeadAnalysisRequest, CancellationToken) → Task<LeadAnalysisResult>`. İstek: `Product` (`ProductBrief`), `ApprovedIcp` (`LeadAnalysisIcp`: onaylı profilin on bir dizisi; `NormalizedIcpProfile`'dan eşlersiniz), `Candidate` (`SourceCandidate`), `OutputLanguage`, `Budget?`. Sonuç: `LeadAnalysisOutput` (dokuz ham metrik, kanıt, belirsizlik; skor/kategori/güven YOK) + `AiProvenance` (provider, model, promptVersion, analysedAt, isMock) — `v1 analysis` alanlarına olduğu gibi eşlenir. Hata: `LlmProviderException` (iç `Code` `llm_*`; ham metin yok) → sizin `ResearchJobError` eşlemeniz. Analiz yapılmayan aday için sahte nesne üretilmez: `analysis`/`score` null kaydedin (v1 §11.1). Uygulama: `LeadAnalysisService` (`lead.analyze@1.0.0`, StructuredLlmClient + `LeadAnalysisValidator` + aday dayanağı denetimi, tek onarım); mock: `MockLlmProvider.UseLeadAnalysisResponder()`; DI: `services.AddMockLeadAnalysis()` (singleton, kendi içinde yeterli, başka `ILlmProvider` kaydına bağlı değil ve onu değiştirmez; sonuçlar `isMock=true`). `Program.cs`'e çağrıyı eklemek sizde.
 - **Agent 2:** (a) "Paylaşılan API/DTO" bölümündeki altı açık nokta. (b) `MockLlmProvider.UseIcpResponder()` ve `IcpSuggestionService` INTEG-01'de DI'a kaydedilecek (`ILlmProvider` = `ResilientLlmProvider(MockLlmProvider)`); bu PR DI'a dokunmaz. (c) Test `.csproj`'una dokunulmadı. (d) `Application/Abstractions/AI/{Icp,Analysis,Sources}` içindeki tipler AI portunun DTO'larıdır; kendi use-case DTO'larınızla INTEG-01'de eşlenir (alan adları v1 ile aynı).
 - **Agent 1:** Bu PR #12'nin kabul kriterlerini karşılar: kaynak adaptörü platformdan bağımsız; fixture kaynak kimliği, URL, sinyal zamanı ve `isMock` içerir; deduplikasyon için kararlı kaynak anahtarı vardır ve API'ye açılmaz; yetkisiz scraping/canlı çağrı yoktur; fixture ve hata senaryoları testlidir. DTO değişikliği yok; ADR-012 katman kararı korunur. Son-head `Validate` yeşil olmadan birleştirilmemelidir.
 - **Agent 3:** `SourceType` değerleri v1 ile aynıdır. Mock adayların tümü `isMock=true`, `sourceType=Mock` ve `demo.invalid` bağlantısı taşır; DEMO rozeti için `isMock` yeterlidir. Örnek çıktılar: `Infrastructure/AI/Fixtures/`, `Infrastructure/Integrations/Fixtures/`.
