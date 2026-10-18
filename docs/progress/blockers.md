@@ -4,12 +4,12 @@
 
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
-| INTEG-01 | Mock ICP önerisi kaydı/onayı, ResearchJob yürütücüsü ve mock adayların CampaignLead'e yazılması; Agent 4 Infrastructure adaptörleri, Agent 2 Program/DI ve ResearchJob yürütme bağlantısı | Agent 4 + Agent 2 | Agent 4 kendi sahipliğindeki `Infrastructure/AI/**` işine başlar; Program/DI AUTH sonrası Agent 2'de | Agent 2 AUTH Backend |
-| Giriş sonrası ilk sayfa | `/campaigns` için production MVC controller yok; giriş sonrası varsayılan hedef 404 verir | Agents 2 ve 3 (INTEG-02) | AUTH-01 kapsamı dışıdır; giriş/kayıt/çıkış gerçektir | INTEG-01 |
+| INTEG-02 | Frontend'in gerçek `/api/v1` verisine bağlanması (ICP, kampanya, lead liste/detay), `/campaigns` giriş sonrası sayfası, ADR-019 uyarlamaları | Agent 3 (+ Agent 2 destek) | DEMO ekranları değişmeden kalır | Smoke hazırlığı |
+| Giriş sonrası ilk sayfa | `/campaigns` için production MVC controller yok; giriş sonrası varsayılan hedef 404 verir | Agents 2 ve 3 (INTEG-02) | AUTH-01 kapsamı dışıdır; giriş/kayıt/çıkış gerçektir | INTEG-02 |
 | INTEG-02 sözleşme uyarlaması | Frontend `CurrentIcpDto` düz `GET /icp` şekline, lead liste/detayda `score`/`analysis` null durumuna ("analiz edilmedi") ve `analysis.summary`'ye uyarlanır; `V1ContractConformanceTests` örneğe `summary` eklenince DTO ile birlikte güncellenir (ADR-019) | Agent 3 | Mevcut DEMO ekranları değişmeden kalır | Agent 4/2 INTEG-01 |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service | Birim/mimari testler |
-| Sprint 1 smoke | BACK-02/BACK-03, AI-01/02/03 ve gerçek INTEG-01/02 merge | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
+| Sprint 1 smoke | INTEG-02 merge (INTEG-01 ve öncüller main'de) | Agents 1–4 | Parçalı mock doğrulamalar | Bağımsız feature PR'ları |
 
 ## Operasyonel kısıtlar / kabul edilen yaklaşım
 
@@ -35,5 +35,6 @@
 - AI-03 PR #34 `59cfe4f` üzerinde 754/754 test kapsamı ve son-head Validate [38373886761](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38373886761) sonrası merge edildi; merge commit `f247887`, merge sonrası main CI [38703516215](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38703516215) başarılıdır. Kaynak yalnızca kurgusal DEMO fixture'dır; ResearchJob eşlemesi ve gerçek Backend entegrasyonu INTEG-01/BACK-03'ü bekler.
 - FRONT-03 PR #25 `4cff9dc` üzerinde 822/822 test ve son-head Validate [38707472561](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38707472561) sonrası merge edildi; merge commit `5420fa1`, merge sonrası main CI [38709963410](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38709963410) başarılıdır. Ekran DEMO'dur; gerçek Backend verisi INTEG-02'yi bekler.
 - Ajanlar arası koordinasyon: PR #45 `50b1e69` ile `scripts/agent-watch.ps1` ve HANDOFF protokolü main'e girdi (`0e3303b`, main CI [38706959628](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38706959628)).
+- INTEG-01 PR #51 (`379be42`), #52 (`55fd757`), #53 (`81aabce`) ve #54 (`da5a795`) son-head Validate sonrası merge edildi; son merge `fa4d68f`, main CI [39120271973](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39120271973) başarılıdır. Backend–AI akışı mock girdilidir; canlı LLM/platform yoktur.
 - BACK-03 PR #46 `459c04e` üzerinde 900/900 test, PostgreSQL 17 kontrolleri ve son-head Validate [38712540195](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38712540195) sonrası merge edildi; merge commit `080b22d`, merge sonrası main CI [38713107360](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38713107360) başarılıdır. Veri akışı (ResearchJob yürütme, `PersistAsync` çağrısı) INTEG-01'i bekler.
 - BACK-02 PR #31 `2da0b46` üzerinde 764/764 test, PostgreSQL 17 kontrolleri ve son-head Validate [38704357311](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704357311) sonrası merge edildi; merge commit `a124fbd`, merge sonrası main CI [38704605717](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38704605717) başarılıdır. BACK-03 ayrı teslimattır.
