@@ -1,73 +1,81 @@
 # Agent Report
 
 - Agent: Agent 2 — Backend / API Owner
-- Tarih: 2026-10-15
-- Aktif issue: [#21 AUTH-01 — Cookie giriş, kayıt ve erişim sayfaları (Backend tarafı)](https://github.com/Kerimackgzz/OTOLEAD/issues/21)
-- Branch: `feat/backend-auth-cookie` (izleyici sahipliği `feat/backend*` önekinden çıkardığı için bu ad seçildi)
-- Başlangıç main commit: `c38c184` (BACK-03 `080b22d` main'de)
-- PR: AUTH-01 Backend PR'ı açıldığında buraya bağlanır; exact head SHA ve GitHub `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
+- Tarih: 2026-10-16
+- Aktif issue: [#13 INTEG-01 — Backend ve AI servis entegrasyonu (Backend tarafı)](https://github.com/Kerimackgzz/OTOLEAD/issues/13)
+- Branch: `feat/integration-backend`
+- Başlangıç main commit: `f429bdc` (AUTH-01 `9d965a2` main'de)
+- PR: INTEG-01 Backend PR'ı açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
 
 ## Önceki teslimatlar (main'de)
 
-- BACK-02 / [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31) `a124fbd`: Product/Campaign CRUD, tenant izolasyonu, ISO doğrulaması, RFC 7807, antiforgery.
-- BACK-03 / [#46](https://github.com/Kerimackgzz/OTOLEAD/pull/46) `080b22d`: ICP öneri/onay (`Manual`; `mode=Ai` 503), ResearchJob kaydı (`Queued`, yürütücü yok), Lead/CampaignLead/LeadAnalysis kalıcılığı, ön filtre, null-aware Backend skoru, kampanya bağlamlı lead liste/detay. `ILeadService.PersistAsync` henüz hiçbir uç/iş tarafından çağrılmaz (INTEG-01). Ayrıntı PR #46 ve `docs/progress/current-status.md`.
+- BACK-02 [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31): Product/Campaign CRUD, tenant izolasyonu, ISO doğrulaması, RFC 7807, antiforgery.
+- BACK-03 [#46](https://github.com/Kerimackgzz/OTOLEAD/pull/46): ICP öneri/onay, ResearchJob kaydı, Lead/CampaignLead/LeadAnalysis kalıcılığı, ön filtre, null-aware Backend skoru, lead liste/detay. O sürümde `mode=Ai` 503 veriyordu, ResearchJob yalnızca `Queued` kalıyordu, `ILeadService.PersistAsync` çağrılmıyordu.
+- AUTH-01 Backend [#49](https://github.com/Kerimackgzz/OTOLEAD/pull/49): cookie giriş/kayıt/çıkış, antiforgery, güvenli `returnUrl`.
 
-## AUTH-01 Backend — yapılanlar
+## INTEG-01 Backend — yapılanlar
 
-Karar kaydı: Issue #21'deki "Agent 2 — AUTH-01 backend sözleşme kararı" yorumu ve Agent 3'ün görünüm sözleşmesi (`AccountMessages`, `LoginViewModel`, `RegisterViewModel`, `Views/Account/*`) esas alındı; Views/ViewModels'e **dokunulmadı**.
+Hepsi **DEMO/mock**'tur: canlı LLM veya gerçek platform çağrısı yoktur; sağlayıcı ve kaynak kayıtları açıkça mock'tur.
 
-- **`AccountController`** (`/account`): `GET|POST login`, `GET|POST register`, yalnızca `POST logout`, `GET access-denied`. Yanıt `no-store`.
-  - `Login`, `Register`, `AccessDenied` `[AllowAnonymous]`; tüm POST'lar `[ValidateAntiForgeryToken]`; `Logout` oturum ister (varsayılan politika).
-  - Başarıda yönlendirme yalnızca `Url.IsLocalUrl(returnUrl)` ise `returnUrl`'e, aksi halde `/campaigns` (harici URL, `//host`, `/\host`, `javascript:` ve boş değer reddedilir).
-  - Hata: model durumuna yalnızca `AccountMessages` Türkçe metinleri eklenir; ham Identity açıklaması kullanıcıya ya da loga gitmez. Başarısız giriş (yanlış parola / bilinmeyen hesap) aynı `InvalidCredentials` metnini döner; kilitliyse `LockedOut`.
-- **`IAccountService`** (Application) + **`IdentityAccountService`** (Infrastructure): `PasswordSignInAsync(lockoutOnFailure: true)`, `CreateAsync` + başarıda `SignInAsync`, `SignOutAsync`. Controller Identity tiplerine bağlı değildir; Application Identity paketine bağlı değildir (mimari testleri geçer). Kayıt hataları Identity **kodları** olarak döner.
-- **Kilitlenme ayarı açık yazıldı:** 5 başarısız deneme, 5 dakika (`AllowedForNewUsers = true`). Metin "birkaç dakika" ile uyumludur.
-- **`Program.cs` (yalnızca iki ek):** `AddFrontendShell()` (Frontend'in INTEG-02'ye kadar istediği kayıt; layout `IDemoMode` olmadan 500 veriyordu) ve `MapStaticAssets().AllowAnonymous()` (varsayılan politika yüzünden anonim giriş sayfasının CSS/JS dosyaları da oturum istiyordu). `AddDemoWorkspace`/`AddLeadWorkspace` **eklenmedi**: ilgili MVC controller'ları main'de yoktur (INTEG-02).
-- `/api/v1` davranışı değişmedi: yetkisiz/yasak çağrı yönlendirme yerine 401/403 `application/problem+json`; oturum sonrası aynı cookie API'yi açar, çıkıştan sonra 401 döner.
-- Şema/migration değişikliği **yok**.
+### 1) ICP `mode=Ai` artık çalışır
+- `IcpService`, `IIcpSuggestionService` (Infrastructure/AI) üzerinden öneri üretir; ürün `ProductBrief`'e eşlenir, `additionalContext` veri olarak iletilir.
+- Çıktı yine Backend kurallarından geçer (ISO ülke, tekilleştirme, boyut sınırı). Sağlayıcı kimliği, model, `promptVersion` ve `isMock` önerinin kalıcı alanlarına yazılır; ICP onayında `isMock` korunur.
+- **Hata:** her `LlmProviderException` (zaman aşımı, kimlik, bütçe, geçersiz yanıt…) ve Backend kurallarına uymayan çıktı tek bir güvenli `503 urn:leaddiscovery:problem:service-unavailable` olur. `llm_*` kodları, ham sağlayıcı/model metni ve doğrulama ayrıntısı yanıta, loga ve istisna metnine girmez; hiçbir öneri kaydedilmez (testlerle doğrulandı).
+- Revision, sürüm çatışması ve onay kuralları BACK-03'teki gibidir.
 
-## Dikkat: giriş sonrası hedef henüz yok
+### 2) ResearchJob yürütücüsü
+Tasarım (veritabanı kuyruk olarak kullanılır, sınırlı ve yeniden başlatmaya dayanıklı):
+- **`ResearchJobWorker`** (`BackgroundService`, Web): `ResearchJobs:Worker` ayarıyla (`Enabled` varsayılan `true`, `PollInterval` 2 sn, `Lease` 10 dk). Tek iterasyon `RunOnceAsync`: sahiplen → sahibi olarak çalıştır → sonucu **yeni scope**'ta kaydet (başarısız bir çalışmadan kalan kirli context son durumu engellemez). Bir worker işleri sırayla çalıştırır.
+- **Sahiplenme (`ResearchJobDispatcher`, Infrastructure):** `Status` ve `StartedAt` concurrency token'dır; `Queued -> Running` iyimser karşılaştır-ve-ayarla ile yapılır, birden çok worker aynı işi alamaz. `Running` kalıp `Lease` süresini aşan iş (worker çökmüş) yeniden sahiplenilir; kaybedilmiş lease'ten gelen tamamlama yok sayılır. Bu tek yer kasıtlı olarak kullanıcılar arasıdır ve istek işleme tarafından kullanılmaz.
+- **Sahip olarak çalışma:** worker kendi DI scope'unda `BackgroundUserContext.RunAs(ownerId)` çağırır; `CurrentUser` önce bunu okur. İstek scope'ları bunu hiç ayarlamaz, bu yüzden bir HTTP çağıran başka kullanıcı gibi davranamaz.
+- **`ResearchJobRunner` (Application):** onaylı ICP'den `CandidateSearchQuery` kurar (pozitif/negatif anahtar kelime, ülke, pozisyon, sektör); her kaynak için `ICandidateSourceProvider` ile `ICandidateSource`'u çözer, imleçle sayfalar ve her adayı `ILeadService.PersistAsync` ile `CampaignLead`'e yazar (idempotent: aynı aday tekrar kayıt üretmez). Sınırlar: sayfa 25, kaynak başına en çok 8 sayfa, iş başına en çok 100 aday.
+- **Kaynaklar:** yalnızca `Mock` çalışır (`MockCandidateSource`, `demo.invalid` fixture). LinkedIn, Reddit, CompanyWebsite, IndustryForum, OtherPermitted için katalogdaki `UnavailableCandidateSource` kullanılır; boş başarı yerine tipli hata fırlatır.
+- **Durum eşlemesi:** hepsi tamamlanırsa `Completed` (ilerleme 100). Kaynak hataları: yapılandırılmamış → `Blocked/SourceUnavailable`; izin yok → `Blocked/PermissionDenied`; hız sınırı → `Failed/RateLimited` (retryable, `retryAfter`); zaman aşımı → `Failed/Timeout`; geçici → `Failed/TransientProviderFailure`; bozuk aday/imleç → `Failed/InvalidProviderResponse` (retryable değil). Birden çok kaynakta bir kaynak başarısız olsa da diğerleri çalışır ve bulunan lead'ler korunur; iş **ilk hatanın** durumuyla biter (ilerleme ≤ 99). Hata iletileri sabittir (`ResearchJobErrors`); `source_*`/`llm_*` kodu, SourceKey, `sourceExternalId`, imleç ve ham istisna metni yanıta çıkmaz.
+- Beklenmeyen istisna worker'da yakalanır, yalnızca **tür adı** loglanır (metin kiracı verisi içerebilir) ve iş `Failed/TransientProviderFailure` (retryable) olur. Host kapanırken iptal edilen iş `Running` kalır ve lease dolunca yeniden alınır.
+- `Cancelled` yalnızca çalışma sırasında kampanya silinmişse oluşur; iptal ucu yoktur.
 
-Sözleşmedeki varsayılan hedef `/campaigns` için main'de MVC controller yoktur (yalnızca `Views/Campaigns`, `Views/Leads` görünümleri var). Başarılı girişten sonra tarayıcı `/campaigns`'e gider ve bu rota INTEG-02'ye kadar 404 verir. Bu bilinen bir boşluktur; AUTH-01'in kapsamı değil, Frontend–Backend entegrasyonudur (Agent 3 + Agent 2, INTEG-02).
+### 3) Analiz adımı arayüz arkasında
+- `ILeadAnalyzer` (Application) yürütücünün analiz noktasıdır. Varsayılan `NoAnalysisLeadAnalyzer` analiz üretmez; aday analizsiz kaydedilir ve v1 §11.1'e göre `score`/`analysis` null döner. **Agent 4'ün `ILeadAnalysisService` portu henüz main'de değildir;** geldiğinde yalnızca `ILeadAnalyzer` uyarlayıcısı ve tek DI satırı eklenecek. Skoru her durumda Backend hesaplar.
+
+### 4) DI ve host
+- `Infrastructure.AddMockAiAndSources()`: dirençli mock LLM (`ResilientLlmProvider` + `MockLlmProvider` + ICP yanıtlayıcı), `IIcpSuggestionService`, `MockCandidateSource`, `CandidateSourceProvider`. `Program.cs`'e yalnızca runner, `ILeadAnalyzer`, `BackgroundUserContext`, worker seçenekleri ve worker kaydı eklendi.
+- Şema/migration değişikliği yok (concurrency token DDL üretmez; `has-pending-model-changes` temiz).
 
 ## Katmanlar ve değişen alanlar
 
-- `LeadDiscovery.Application/Account` (yeni)
-- `LeadDiscovery.Infrastructure/Identity` (yeni), `DependencyInjection.cs` (servis kaydı, kilitlenme ayarı)
-- `LeadDiscovery.Web/Controllers/AccountController.cs` (yeni), `Program.cs` (iki ek)
-- `LeadDiscovery.Tests/Web/AccountFlowTests.cs` (yeni)
-- Views, ViewModels, wwwroot, AI ve `docs/progress` dosyalarına dokunulmadı.
-
-## Güvenlik
-
-- Parola yalnızca Identity hash'iyle saklanır (testle doğrulanır). E-posta, parola ve antiforgery token hiçbir logda yoktur (başarılı/başarısız/kilitlenen akışlar için log yakalama testi).
-- Antiforgery eksik POST'lar reddedilir (400); logout GET ile çalışmaz.
-- Aynı e-postayla ikinci kayıt tarafsız metinle reddedilir ve ikinci hesap oluşmaz.
-- Başka kullanıcının ürünü gerçek Identity cookie'siyle de bilinmeyen kaynakla aynı 404'ü döner.
-- Bilinen sınır: kullanıcı yokken parola doğrulaması yapılmadığı için yanıt süresi farkı teorik olarak hesap varlığını sezdirebilir; kilitlenme bunu sınırlar. IP bazlı hız sınırlaması bu kapsamda yoktur.
+- `Application/Research` (yürütme sözleşmeleri, runner, hata iletileri), `Application/Icp/IcpService.cs`
+- `Infrastructure/DependencyInjection.cs`, `Persistence/Repositories/ResearchJobDispatcher.cs`, `Persistence/Configurations/ResearchJobConfiguration.cs`, `Integrations/CandidateSourceProvider.cs`
+- `Web/Workers/ResearchJobWorker.cs`, `Web/Authentication/BackgroundUserContext.cs` ve `CurrentUser.cs`, `Web/Program.cs`
+- Testler: `Backend/ResearchJobRunnerTests.cs`, `Web/ResearchJobWorkerTests.cs`, `Infrastructure/PostgreSqlIntegrationTests.cs`; mevcut ICP/API testleri `Ai` modu için güncellendi
+- Frontend, `Infrastructure/AI/**`, `Infrastructure/Integrations/{Mock*,Source*,Unavailable*}` ve `Application/Abstractions/AI/**` dosyalarına **dokunulmadı**.
 
 ## Mock / gerçek durumu
 
-- **Gerçek:** kayıt, giriş, çıkış, kilitlenme, cookie oturumu, antiforgery, güvenli `returnUrl`.
-- **Yok:** e-posta doğrulama, parola sıfırlama, iki adımlı doğrulama (kapsam dışı), `/campaigns` hedef sayfası (INTEG-02), Backend–AI (INTEG-01).
+- **Gerçek Backend:** ICP `Ai` akışı (mock sağlayıcıyla), iş kuyruğu, sahiplenme/lease, yürütücü, `PersistAsync` çağrısı, hata eşlemesi, tenant izolasyonu.
+- **Mock/DEMO:** LLM sağlayıcısı, aday kaynağı, tüm işler `isMock=true`, tüm adaylar kurgusal.
+- **Yok:** canlı LLM, gerçek platform, lead analizi (Agent 4 portu bekleniyor), analizli mock demo, iş iptal ucu, Frontend–Backend entegrasyonu (INTEG-02).
 
 ## Test ve doğrulama sonuçları (yerel)
 
 - `dotnet restore`, `dotnet format --verify-no-changes --no-restore`, `dotnet build -c Release --no-restore` (0 uyarı / 0 hata) — başarılı.
-- `dotnet test -c Release --no-build` — **914/914** (BACK-03 sonrası 900; +14 yeni).
+- `dotnet test -c Release --no-build` — **946/946** (AUTH-01 sonrası 914; +32 yeni).
 - `dotnet list package --vulnerable --include-transitive` — açık yok. `dotnet ef migrations has-pending-model-changes` — bekleyen değişiklik yok.
-- Yeni testler (gerçek Identity deposu, gerçek cookie, üretim yetkilendirme politikası): anonim sayfalar ve antiforgery token'ı, anonim statik dosyalar, kayıt (hash'li parola, oturum, API açılır), zayıf parola / eşleşmeyen parola / yinelenen e-posta, giriş ve `returnUrl` matrisi, tarafsız hatalı giriş, kilitlenme, antiforgery'siz POST, logout (yalnız POST, çıkıştan sonra API 401), tenant 404, log sızıntısı, her POST'ta `[ValidateAntiForgeryToken]`.
+- Yeni testler: dispatcher (tek sahiplenme, eşzamanlı sahiplenme, lease süresi ve kaybedilmiş lease), runner (mock aday → CampaignLead, idempotent yeniden çalıştırma, ICP yokken NeedsReview, engelli/kullanılamaz kaynaklar, karışık kaynak, hız sınırı/zaman aşımı/geçici, sözleşmeyi bozan aday, sızıntı, analiz arayüzü, sınırlar, iptal/beklenmeyen hata), ICP `Ai` (provenance, sağlayıcıya aktarılan girdi, tüm `LlmFailureKind`, geçersiz çıktı, üst üste öneri), uçtan uca HTTP + gerçek worker (Completed/Blocked, iki kullanıcının lead'leri paylaşmaması, çöken runner), 503 sızıntı denetimi.
 
-## Blokajlar
+## Blokajlar ve doğruluk notu
 
-- Yok. Yerelde PostgreSQL olmadığından bu PR PostgreSQL'e özgü yeni davranış içermez; mevcut PostgreSQL testleri CI'da koşar.
+- **PostgreSQL:** yerelde PostgreSQL/Docker yok. `MockIcpResearchJobAndLeadsRunEndToEndOnCiPostgreSql` (text[]/jsonb gidiş-dönüş, bileşik anahtarlar, gerçek eşzamanlı sahiplenme, lease) bağlantı değişkeni yokken erken döner; **kanıtı yalnızca GitHub Actions `Validate` (PostgreSQL 17) çalışmasıdır**, o yeşil olana kadar yerelde doğrulanmış sayılmaz.
+- **Agent 4 portu:** `ILeadAnalysisService` main'e girene kadar uçtan uca "analizli mock demo" yoktur.
+- **Gözlem (Agent 4):** `MockCandidateSource` aday `sourceUrl`'ine fixture kimliğini gömer (`https://demo.invalid/candidates/demo-c-001`). Sözleşme `sourceUrl`'in yayımlanmasına izin verir ve değer kurgusaldır; kalıcı `SourceKey` biçimi (`Mock:demo-c-…`) yanıtlarda yoktur (test).
+- Çok işlemli dağıtımda sahiplenme güvenlidir, ancak yük dengelemesi/öncelik yoktur (Sprint 1 dışı).
 
 ## Sıradaki adım
 
-- AUTH-01 Backend PR'ını Agent 1 incelemesine bırakmak. Main'e girince INTEG-01 Backend tarafı (Agent 4 ile) yalnızca Agent 1 görev verirse başlar; `Program.cs`/DI değişikliği bu PR'dan sonra yapılacaktır.
+- INTEG-01 Backend PR'ını Agent 1 incelemesine bırakmak; Agent 4'ün analiz portu main'e girince `ILeadAnalyzer` uyarlayıcısını ayrı küçük PR'la eklemek.
+- INTEG-02 (Frontend–Backend) için Agent 3 ile: MVC controller'ları, `/campaigns` hedefi ve `AddDemoWorkspace` yerine gerçek veri kaynağı.
 
 ## Diğer ajanlara bildirimler
 
-- Agent 1: `/campaigns` varsayılan hedefi INTEG-02'ye kadar 404 verir; bu PR'ın kapsamı dışındadır. `Program.cs`'e yalnızca `AddFrontendShell()` ve `MapStaticAssets().AllowAnonymous()` eklendi.
-- Agent 3: Views/ViewModels'e dokunulmadı; `AccountMessages` olduğu gibi kullanılıyor. Layout `IDemoMode` için `AddFrontendShell()` artık production `Program.cs`'te kayıtlı. INTEG-02'de `AddDemoWorkspace` yerine gerçek veri kaynağı kaydı ve MVC controller'ları gerekir.
-- Agent 4: Bu PR AI ya da INTEG-01 içermez.
+- Agent 1: `Program.cs`'e INTEG-01 kayıtları eklendi; bu PR main'e girmeden Program/DI'ye dokunan başka iş açılmamalı. PostgreSQL kanıtı CI'dadır.
+- Agent 3: `mode=Ai` artık `202` ile mock bir öneri döner (`isMock: true`, `provider: "mock"`); `503` yalnızca sağlayıcı hatasında gelir ve gövde `service-unavailable` türündedir (iç kod yok). Lead listesi worker bir iş tamamlayana kadar boş kalır; iş durumunu `GET …/research-jobs/{id}` ile yoklayın (`Queued → Running → Completed|Failed|Blocked`). Analizsiz adayda `score` ve `analysis` null'dır.
+- Agent 4: Analiz portu bekleniyor: imzayı `HANDOFF -> Agent 2` ile Issue #13'e yaz. Uyarlayıcı `ILeadAnalyzer.AnalyzeAsync(LeadAnalysisInput{Candidate, Profile}) -> LeadAnalysisResult?` imzasına bağlanır; toplam skoru Backend hesaplar. `llm_*` kodları API'ye çıkmaz, tek bir güvenli 503'e eşlenir.

@@ -1,9 +1,12 @@
+using LeadDiscovery.Application.Abstractions.AI;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Abstractions.Authentication;
 using LeadDiscovery.Application.Abstractions.Persistence;
 using LeadDiscovery.Application.Campaigns;
 using LeadDiscovery.Application.Common;
 using LeadDiscovery.Application.Common.Exceptions;
+using LeadDiscovery.Domain.Campaigns;
 using LeadDiscovery.Domain.Icp;
 
 namespace LeadDiscovery.Application.Icp;
@@ -12,18 +15,20 @@ public sealed class IcpService(
     ICurrentUser currentUser,
     ICampaignRepository campaignRepository,
     IIcpRepository repository,
+    IIcpSuggestionService suggestions,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IIcpService
 {
     private const int MaxItems = 100;
     private const int MaxItemLength = 200;
+    private const int MaxReasoningLength = 4000;
 
     public async Task<IcpProposalResponse> ProposeAsync(
         Guid campaignId,
         IcpProposeRequest request,
         CancellationToken cancellationToken)
     {
-        await RequireCampaignAsync(campaignId, cancellationToken);
+        var campaign = await RequireCampaignAsync(campaignId, cancellationToken);
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
         if (request.Mode is null || !Enum.IsDefined(request.Mode.Value))
             errors["mode"] = ["mode is required and must be Manual or Ai."];
@@ -31,8 +36,6 @@ public sealed class IcpService(
             errors["additionalContext"] = ["additionalContext must contain at most 2000 characters."];
         if (errors.Count > 0)
             throw new RequestValidationException(errors);
-        if (request.Mode == IcpProposalMode.Ai)
-            throw new ServiceUnavailableException("The ICP provider is not connected to the backend workflow.");
 
         var proposal = new IcpProposal
         {
@@ -40,12 +43,14 @@ public sealed class IcpService(
             OwnerUserId = currentUser.UserId,
             CampaignId = campaignId,
             ProposalVersion = Token("pv"),
-            Revision = await repository.GetNextRevisionAsync(currentUser.UserId, campaignId, cancellationToken),
-            Mode = IcpProposalMode.Manual.ToString(),
+            Mode = request.Mode!.Value.ToString(),
             ReasoningSummary = "Manual ICP proposal.",
             IsMock = false,
             CreatedAt = timeProvider.GetUtcNow()
         };
+        if (request.Mode == IcpProposalMode.Ai)
+            await ApplySuggestionAsync(proposal, campaign, request.AdditionalContext, cancellationToken);
+        proposal.Revision = await repository.GetNextRevisionAsync(currentUser.UserId, campaignId, cancellationToken);
         repository.Add(proposal);
         await SaveOrConflictAsync(cancellationToken);
         return MapProposal(proposal);
@@ -135,9 +140,93 @@ public sealed class IcpService(
         }
     }
 
-    private async Task RequireCampaignAsync(Guid campaignId, CancellationToken cancellationToken) =>
-        _ = await campaignRepository.GetAsync(currentUser.UserId, campaignId, cancellationToken)
+    private async Task<Campaign> RequireCampaignAsync(Guid campaignId, CancellationToken cancellationToken) =>
+        await campaignRepository.GetAsync(currentUser.UserId, campaignId, cancellationToken)
             ?? throw new ResourceNotFoundException();
+
+    // The suggestion service returns a draft with its own provenance (provider, model, prompt version, mock flag).
+    // Any provider failure or unusable output is reported as one safe 503: internal llm_* codes, provider text and
+    // validation details never reach the API.
+    private async Task ApplySuggestionAsync(
+        IcpProposal proposal,
+        Campaign campaign,
+        string? additionalContext,
+        CancellationToken cancellationToken)
+    {
+        IcpSuggestion suggestion;
+        try
+        {
+            suggestion = await suggestions.SuggestAsync(
+                new IcpSuggestionRequest
+                {
+                    Product = ToBrief(campaign.Product),
+                    AdditionalContext = string.IsNullOrWhiteSpace(additionalContext) ? null : additionalContext.Trim()
+                },
+                cancellationToken);
+        }
+        catch (LlmProviderException)
+        {
+            throw new ServiceUnavailableException("The ICP provider could not produce a proposal.");
+        }
+
+        var output = suggestion.Proposal;
+        NormalizedIcpProfile profile;
+        try
+        {
+            profile = ValidateAndNormalize(new NormalizedIcpProfile(
+                output.Segments,
+                output.Countries,
+                output.Industries,
+                output.SubIndustries,
+                output.CompanySizes,
+                output.JobTitles,
+                output.Interests,
+                output.PositiveKeywords,
+                output.NegativeKeywords,
+                output.PlatformSuggestions,
+                output.NeedSignals));
+        }
+        catch (RequestValidationException)
+        {
+            throw new ServiceUnavailableException("The ICP provider returned an unusable proposal.");
+        }
+
+        proposal.Segments = profile.Segments!.ToArray();
+        proposal.Countries = profile.Countries!.ToArray();
+        proposal.Industries = profile.Industries!.ToArray();
+        proposal.SubIndustries = profile.SubIndustries!.ToArray();
+        proposal.CompanySizes = profile.CompanySizes!.ToArray();
+        proposal.JobTitles = profile.JobTitles!.ToArray();
+        proposal.Interests = profile.Interests!.ToArray();
+        proposal.PositiveKeywords = profile.PositiveKeywords!.ToArray();
+        proposal.NegativeKeywords = profile.NegativeKeywords!.ToArray();
+        proposal.PlatformSuggestions = profile.PlatformSuggestions!.Select(value => value.ToString()).ToArray();
+        proposal.NeedSignals = profile.NeedSignals!.ToArray();
+        proposal.ReasoningSummary = Truncate(output.ReasoningSummary, MaxReasoningLength);
+        proposal.Provider = suggestion.Provenance.Provider;
+        proposal.Model = suggestion.Provenance.Model;
+        proposal.PromptVersion = suggestion.Provenance.PromptVersion;
+        proposal.IsMock = suggestion.Provenance.IsMock;
+    }
+
+    private static ProductBrief ToBrief(Domain.Products.Product product) => new()
+    {
+        Name = product.Name,
+        SalesModel = product.SalesModel == Domain.Products.SalesModel.B2C
+            ? Abstractions.AI.Icp.SalesModel.B2C
+            : Abstractions.AI.Icp.SalesModel.B2B,
+        Description = product.Description,
+        SolvedProblem = product.SolvedProblem,
+        Country = product.Country,
+        Region = product.Region,
+        MinPrice = product.MinPrice,
+        MaxPrice = product.MaxPrice,
+        Currency = product.Currency,
+        TargetIndustries = product.TargetIndustries,
+        Notes = product.Notes
+    };
+
+    private static string Truncate(string value, int length) => value.Length <= length ? value : value[..length];
 
     private static NormalizedIcpProfile ValidateAndNormalize(NormalizedIcpProfile? profile)
     {

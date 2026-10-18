@@ -10,6 +10,7 @@ using LeadDiscovery.Infrastructure;
 using LeadDiscovery.Web.Authentication;
 using LeadDiscovery.Web.Errors;
 using LeadDiscovery.Web.Security;
+using LeadDiscovery.Web.Workers;
 using LeadDiscovery.Web.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
 
@@ -24,6 +25,13 @@ builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<IIcpService, IcpService>();
 builder.Services.AddScoped<IResearchJobService, ResearchJobService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
+builder.Services.AddScoped<BackgroundUserContext>();
+builder.Services.AddScoped<IResearchJobRunner, ResearchJobRunner>();
+// Until a lead-analysis service is connected (INTEG-01 AI side) candidates are stored unanalysed (v1 11.1).
+builder.Services.AddSingleton<ILeadAnalyzer, NoAnalysisLeadAnalyzer>();
+builder.Services.Configure<ResearchJobWorkerOptions>(builder.Configuration.GetSection("ResearchJobs:Worker"));
+builder.Services.AddSingleton<ResearchJobWorker>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<ResearchJobWorker>());
 builder.Services.AddFrontendShell();
 builder.Services.AddScoped<ApiAntiforgeryFilter>();
 builder.Services.AddSingleton(TimeProvider.System);

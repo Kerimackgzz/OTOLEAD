@@ -1,5 +1,6 @@
 using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Application.Abstractions.AI.Analysis;
+using IIcpSuggestionService = LeadDiscovery.Application.Abstractions.AI.Icp.IIcpSuggestionService;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Abstractions.Authentication;
 using LeadDiscovery.Application.Icp;
@@ -7,6 +8,9 @@ using LeadDiscovery.Application.Leads;
 using LeadDiscovery.Application.Research;
 using LeadDiscovery.Domain.Campaigns;
 using LeadDiscovery.Domain.Products;
+using LeadDiscovery.Infrastructure.AI.Icp;
+using LeadDiscovery.Infrastructure.AI.Mock;
+using LeadDiscovery.Infrastructure.Integrations;
 using LeadDiscovery.Infrastructure.Persistence;
 using LeadDiscovery.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -59,11 +63,29 @@ internal static class BackendTestSupport
         return campaign;
     }
 
-    public static IcpService IcpFor(AppDbContext db, Guid userId) => new(
+    public static MockLlmProvider NewMockLlm() => new MockLlmProvider().UseIcpResponder();
+
+    public static IcpSuggestionService SuggestionsOver(MockLlmProvider llm) => new(llm);
+
+    public static IcpService IcpFor(AppDbContext db, Guid userId, IIcpSuggestionService? suggestions = null) => new(
         new TestUser(userId),
         new CampaignRepository(db),
         new IcpRepository(db),
+        suggestions ?? SuggestionsOver(NewMockLlm()),
         db,
+        TimeProvider.System);
+
+    public static ResearchJobRunner RunnerFor(
+        AppDbContext db,
+        Guid userId,
+        ICandidateSourceProvider? sources = null,
+        ILeadAnalyzer? analyzer = null) => new(
+        new TestUser(userId),
+        new CampaignRepository(db),
+        new IcpRepository(db),
+        sources ?? new CandidateSourceProvider(new MockCandidateSource()),
+        analyzer ?? new NoAnalysisLeadAnalyzer(),
+        LeadsFor(db, userId),
         TimeProvider.System);
 
     public static ResearchJobService JobsFor(AppDbContext db, Guid userId) => new(

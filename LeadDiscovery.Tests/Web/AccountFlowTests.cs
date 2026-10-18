@@ -26,6 +26,7 @@ internal sealed class AuthWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("ResearchJobs:Worker:Enabled", "false");
         builder.ConfigureLogging(logging =>
         {
             logging.ClearProviders();

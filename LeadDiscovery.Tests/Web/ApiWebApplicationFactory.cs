@@ -15,19 +15,25 @@ using Microsoft.Extensions.Options;
 
 namespace LeadDiscovery.Tests.Web;
 
-internal sealed class ApiWebApplicationFactory : WebApplicationFactory<Program>
+internal sealed class ApiWebApplicationFactory(
+    Action<IServiceCollection>? configureServices = null,
+    bool workerEnabled = false)
+    : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"api-tests-{Guid.NewGuid():N}";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("ResearchJobs:Worker:Enabled", workerEnabled ? "true" : "false");
+        builder.UseSetting("ResearchJobs:Worker:PollInterval", "00:00:00.050");
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<AppDbContext>();
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+            configureServices?.Invoke(services);
             services.AddAuthorization(options =>
             {
                 var apiAccessPolicy = new AuthorizationPolicyBuilder()
