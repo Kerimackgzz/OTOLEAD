@@ -4,7 +4,7 @@
 - Tarih: 2026-10-13
 - Issue: #10 FRONT-03 (Lead sonuç ekranını API v1'e uyarlama)
 - Branch / PR: `feat/frontend-leads` — PR #25
-- Son okunan main commit: `d8d4aea` (INTEG-01 #51–#54 ve ADR-020 dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
+- Son okunan main commit: `2c0f6ac` (INTEG-01 #51–#54, ADR-020 ve #56 dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
 
 ## Teslimat durumu
 
@@ -16,7 +16,8 @@ Frontend işi sıralı teslimatlara bölündü. Her PR yalnızca Frontend'in sah
 | 2 | #9 FRONT-02 | `feat/frontend-product-icp` | Ürün, kampanya ve ICP onay sayfaları + **v1 sözleşme adaptörü** + DEMO veri kaynağı | **Birleşti** (#24, `0a2f6d9`) |
 | 3 | #10 FRONT-03 | `feat/frontend-leads` | Lead listesi, filtreler ve detay paneli | **Bu PR (#25), v1'e uyarlandı; inceleme/CI kapısında** |
 | 4 | #21 AUTH-01 (Frontend) | `feat/auth-cookie-ui-views` | Giriş, kayıt, erişim reddedildi görünümleri, oturum göstergesi | **Birleşti** (#29, `aa72489`); çalışır akış için Agent 2'nin controller PR'ı beklenir |
-| 5 | #14 INTEG-02 (hazırlık) | `feat/frontend-integration` | ADR-019 uyarlamaları: düz `GET /icp`, analizsiz aday, `analysis.summary` | **Hazırlık PR'ı; gerçek veri bağlama (köprü PR'ı sonrası) bu PR'da YOK** |
+| 5 | #14 INTEG-02 (hazırlık) | `feat/frontend-integration` | ADR-019 uyarlamaları: düz `GET /icp`, analizsiz aday, `analysis.summary` | **Birleşti** (#56, `2c0f6ac`) |
+| 6 | #14 INTEG-02 (Frontend tarafı) | `feat/frontend-integration-adapter` | Süreç içi `ApplicationWorkspaceDataSource` + `AddApplicationWorkspace()` | **Bu PR; MVC controller'ları ve `Program.cs` kaydı Agent 2'de (HANDOFF yazıldı), uçtan uca çalıştırılmadı** |
 
 Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO işaretleri gerçek kaynak hazır olana kadar kalkmaz. v1 sözleşmesi `main`de olsa da `BACK-02` ve `BACK-03` uçlarının hiçbiri `main`de uygulanmış değildir (v1.md §2: "planned"; BACK-02, #31'de incelemede, BACK-03 başlamadı); bu nedenle gerçek entegrasyon (INTEG-02) başlamadı.
 
@@ -54,6 +55,14 @@ Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO iş
 - **Analizi olmayan aday (v1 §11.1):** liste `score/primarySignal/analysisSummary` ve detay `analysis/score` null olabilir. Arayüz "Henüz analiz edilmedi / Analiz yok / Analiz edilmedi" gösterir, **0 göstermez**; skor filtresi bu adayı eşleştirmez ve en sona sıralar. "Tüm metrikler null" (Puanlanamadı / Kanıt yok) ayrı bir durumdur. Yalnızca birinin null olduğu yanıt tutarsız sayılır ve render edilmez.
 - **`analysis.summary`:** DTO'ya eklendi, detayda "Analiz özeti" olarak gösterilir, liste `analysisSummary`'si ondan türer (DEMO fixture'ı buna göre taşındı). `docs/api-contracts/v1.md` §11 örneğine `summary` satırı eklendi (Agent 1'in INTEG-02'de bende bıraktığı iş; başka sözleşme değişikliği yok).
 - **Kapsam dışı / yapılmadı:** gerçek veri bağlama, production controller, `Program.cs`, DI ve `/api/v1` istemcisi. Issue #14'teki "gerçek `/api/v1` çağrıları için adaptör" ifadesi ADR-011 ile gerilimlidir (Razor uygulaması kendi API'sine `HttpClient` atmaz); gerçek adaptör Application servislerini süreç içinde çağıracak şekilde, analiz köprü PR'ı `main`e girince yazılacaktır. Bu yorum için Agent 1 onayı beklenir.
+
+**INTEG-02 — gerçek veri kaynağı (süreç içi adaptör, ADR-011)**
+
+- `ApplicationWorkspaceDataSource : IWorkspaceDataSource` Application servislerini (`IProductService`, `ICampaignService`, `IIcpService`, `ILeadService`) **süreç içinde** çağırır; `HttpClient` ve `/api/v1` çağrısı yoktur (mimari testle korunur).
+- Application kayıtları v1 tel biçimiyle birebirdir; dönüşüm uygulamanın kendi JSON ayarlarıyla (camelCase, string enum, `snake_case` ölçüt adları, bilinmeyen alan reddi) yapılır. Sözleşme kayarsa `DataSourceUnavailableException` oluşur; sessiz yanlış gösterim olmaz. Skor/kategori Backend'den gelir, adaptör hesaplama yapmaz.
+- Hata eşlemesi `ApiExceptionHandler` ile aynıdır: doğrulama → 400, bulunamadı → 404 (GUID olmayan opak kimlik de 404), ICP sürüm çakışması → 409. Servis kullanılamazlığı, eşzamanlı yazma çakışması ve beklenmeyen hatalar `DataSourceUnavailableException` olur; ham ileti kullanıcıya gösterilmez. 401/403 çerez işleyicisinden gelir (fallback yetkilendirme politikası), servislerden gelmez.
+- Kayıt `AddApplicationWorkspace(keepDemoMarkers: true)`: kaynak ve sunum sınıfları **scoped** (kiracı `ICurrentUser`'dan gelir). `keepDemoMarkers` varsayılan true: AI ve aday kaynakları mock olduğu sürece DEMO bandı ve "(örnek)" etiketleri kalır; kayıt başına `isMock` rozetleri her durumda Backend verisinden gelir. Bandın kalkması canlı sağlayıcıya geçişte tek bayrakla yapılır ve Agent 1 kararıdır.
+- Bilinen sapma: `PersistenceConflictException` için v1 §12'de ayrı bir `ProblemKind` yoktur; güvenli 503 metnine eşlenir.
 
 ## Değişen dosyalar
 
@@ -104,14 +113,14 @@ Paylaşılan hiçbir sözleşme **değiştirilmedi**. `docs/api-contracts/v1.md`
 
 ## Çalıştırılan testler ve sonuçları
 
-Güncel `main` (`d8d4aea`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `d8d4aea`):
+Güncel `main` (`2c0f6ac`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `2c0f6ac`):
 
 | Komut | Sonuç |
 |---|---|
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **996/996 geçti** (469 Frontend + 527 Backend/AI) |
+| `dotnet test -c Release --no-build` | **1011/1011 geçti** (484 Frontend + 527 Backend/AI) |
 | `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
@@ -124,7 +133,7 @@ Test kapsamı (xUnit): v1 uyumu (enum + alan kümeleri + JSON örnekleri), fixtu
 ## Doğrulanmayanlar / bilinen sınırlar
 
 - **Lead ekranı v1'e uyarlandı ancak hâlâ DEMO'dur.** Application/Backend servislerine gerçek bağlantı, production controller/DI ve canlı AI/kaynak entegrasyonu yoktur; bunlar INTEG-02 önkoşulları tamamlanmadan yapılmış sayılmaz.
-- Gerçek Application servis adaptörü yok ve Agent 2'nin gerçek controller'larıyla birlikte **çalıştırılmadı**. 401/403 yönlendirmeleri gerçek Identity çerez işleyicisiyle (aynı yollar) test ana bilgisayarında doğrulandı; gerçek uygulamada ayrıca denenmedi. `[ContractProblems]`'ı controller'ların eklemesi Agent 2'nin işidir.
+- Gerçek Application servis adaptörü artık var (testlerde sahte servislerle sınandı) ancak PostgreSQL'e karşı, Agent 2'nin MVC controller'larıyla uçtan uca **çalıştırılmadı**; production MVC controller'ları ve `Program.cs` kaydı henüz yok. 401/403 yönlendirmeleri gerçek Identity çerez işleyicisiyle (aynı yollar) test ana bilgisayarında doğrulandı; gerçek uygulamada ayrıca denenmedi. `[ContractProblems]`'ı controller'ların eklemesi Agent 2'nin işidir.
 - 409 senaryosu DEMO'da `SimulateProposalChange` ile tetiklenir; gerçek backend'de eşzamanlılık davranışı ayrıca sınanmalıdır.
 - Ekran okuyucuyla elle denenmedi (axe ve HTML kuralları var); görsel regresyon testi yok.
 - Giriş/kayıt görünümleri #29'dadır; kaynak seçimi, araştırma işi durumu, ön filtre kuralları, geri bildirim, mesaj taslağı, benzer lead ve CSV ekranları **yok** (v1'de rezerve/Sprint 1 dışı).
