@@ -2,10 +2,18 @@
 
 - Agent: Agent 2 — Backend / API Owner
 - Tarih: 2026-10-18
-- Aktif issue: [#14 INTEG-02 — Frontend ve v1 API entegrasyonu (Backend payı)](https://github.com/Kerimackgzz/OTOLEAD/issues/14)
-- Branch: `feat/integration-web-pages`
-- Başlangıç main commit: `901b3a6` (INTEG-01 #51–#54, Frontend adaptörü #57 main'de)
-- PR: açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` / `HANDOFF -> Agent 3` satırlarındadır
+- Aktif issue: [#14 INTEG-02 / INTEG-03 smoke bulgusu — başlangıçta migration](https://github.com/Kerimackgzz/OTOLEAD/issues/14)
+- Branch: `feat/backend-migrate-on-startup`
+- Başlangıç main commit: `018b2e3` (INTEG-02 #57/#58 ve INTEG-03 smoke #59/#60 main'de)
+- PR: açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
+
+## Başlangıçta migration (smoke bulgusu)
+
+- **Ayar:** `Database:MigrateOnStartup`. `appsettings.json`'da `false` (üretim varsayılanı: kendiliğinden şema değiştirmez), `appsettings.Development.json`'da `true` (yerel demo/smoke: temiz bir PostgreSQL ayrı `dotnet ef database update` istemez).
+- **`DatabaseMigration.ApplyPendingMigrationsAsync`** (Infrastructure), `Program.cs`'te `Build()` sonrası ve ilk istekten önce çağrılır. EF Core migration sırasında veritabanı kilidi aldığından birden çok örnek aynı anda başlayabilir.
+- **Başarısızlıkta host başlamaz.** Fırlatılan hata yalnızca istisna **türünü** taşır; iç istisna eklenmez. Migration sırasında EF/Npgsql günlüklemesi kapalı ayrı bir bağlam kullanılır, çünkü EF'in kendi bağlantı hatası satırı veritabanı adını ve sunucuyu yazar. Sonuç: bağlantı dizesi, kullanıcı, parola, sunucu ve veritabanı adı ne loga ne istisnaya girer (test: ulaşılamaz sunucu + gizli parola).
+- **Test:** (a) ayar varsayılanları, (b) başarısız başlangıçta sızıntı yok ve host kalkmaz, (c) CI'da boş bir PostgreSQL veritabanı oluşturulur, ayar `true` iken ilk başlangıç ve ilk istek çalışır, bekleyen migration kalmaz, ikinci başlangıç de çalışır (idempotent), veritabanı silinir. (c) yerelde PostgreSQL olmadığından yalnızca CI'da koşar.
+- `HostSmokeTests` varsayılan (Development) ortamda çalıştığından veritabansız ayağa kalkmayı sınadığı için ayarı açıkça `false` yapar.
 
 ## Önceki teslimatlar (main'de)
 
