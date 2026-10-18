@@ -7,6 +7,7 @@ using LeadDiscovery.Application.Leads;
 using LeadDiscovery.Application.Products;
 using LeadDiscovery.Application.Research;
 using LeadDiscovery.Infrastructure;
+using LeadDiscovery.Infrastructure.Persistence;
 using LeadDiscovery.Web.Authentication;
 using LeadDiscovery.Web.Errors;
 using LeadDiscovery.Web.Security;
@@ -60,6 +61,10 @@ builder.Services.AddAuthorizationBuilder()
         .Build());
 
 var app = builder.Build();
+
+// Off by default; on in Development/local demos so a fresh database needs no separate migration step.
+if (app.Configuration.GetValue<bool>(DatabaseMigration.SettingName))
+    await DatabaseMigration.ApplyPendingMigrationsAsync(app.Services);
 
 // Two branches on purpose: UseExceptionHandler("/error") rewrites the request path before the handlers run, which
 // would hide /api/v1 from ApiExceptionHandler. API exceptions get problem+json, pages get the HTML error page.
