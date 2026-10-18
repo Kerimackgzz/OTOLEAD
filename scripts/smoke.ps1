@@ -24,13 +24,37 @@ function Check([string]$name, [bool]$ok, [string]$detail = '') {
   else { Write-Output "FAIL  $name $detail"; $script:failures.Add($name) }
 }
 
+function NewSession {
+  $handler = [System.Net.Http.HttpClientHandler]::new()
+  $handler.AllowAutoRedirect = $false
+  $handler.UseCookies = $true
+  $handler.CookieContainer = [System.Net.CookieContainer]::new()
+  $client = [System.Net.Http.HttpClient]::new($handler)
+  $client.Timeout = [TimeSpan]::FromSeconds(60)
+  $client
+}
+
+# Returns an object with StatusCode (int), Content (string) and Headers.Location (string or $null).
 function Send($session, [string]$method, [string]$path, $body = $null, [hashtable]$headers = @{}) {
-  $p = @{
-    Uri = "$BaseUrl$path"; Method = $method; WebSession = $session; MaximumRedirection = 0
-    SkipHttpErrorCheck = $true; Headers = $headers
+  $req = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::new($method), "$BaseUrl$path")
+  foreach ($k in $headers.Keys) {
+    if ($k -eq 'Content-Type') { continue }
+    $req.Headers.TryAddWithoutValidation($k, [string]$headers[$k]) | Out-Null
   }
-  if ($null -ne $body) { $p.Body = $body }
-  Invoke-WebRequest @p
+  if ($null -ne $body) {
+    if ($body -is [hashtable]) {
+      $pairs = [System.Collections.Generic.List[System.Collections.Generic.KeyValuePair[string, string]]]::new()
+      foreach ($k in $body.Keys) { $pairs.Add([System.Collections.Generic.KeyValuePair[string, string]]::new([string]$k, [string]$body[$k])) }
+      $req.Content = [System.Net.Http.FormUrlEncodedContent]::new($pairs)
+    }
+    else {
+      $req.Content = [System.Net.Http.StringContent]::new([string]$body, [System.Text.Encoding]::UTF8, 'application/json')
+    }
+  }
+  $resp = $session.SendAsync($req).GetAwaiter().GetResult()
+  $text = $resp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+  $loc = if ($resp.Headers.Location) { $resp.Headers.Location.OriginalString } else { $null }
+  [pscustomobject]@{ StatusCode = [int]$resp.StatusCode; Content = $text; Headers = [pscustomobject]@{ Location = $loc } }
 }
 
 function Token($session, [string]$path) {
@@ -45,9 +69,7 @@ function Form($session, [string]$path, [hashtable]$fields) {
   Send $session 'POST' $path $fields
 }
 
-function NewSession { $s = $null; Invoke-WebRequest -Uri "$BaseUrl/health" -SessionVariable s -SkipHttpErrorCheck | Out-Null; $s }
-
-function Location($r) { if ($r.Headers.Location) { [string]($r.Headers.Location | Select-Object -First 1) } else { '' } }
+function Location($r) { if ($r.Headers.Location) { [string]$r.Headers.Location } else { '' } }
 
 $password = 'Str0ng!Passw0rd'
 
