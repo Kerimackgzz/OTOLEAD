@@ -70,11 +70,11 @@ public sealed partial class AdapterArchitectureTests
     }
 
     [Fact]
-    public void The_only_data_source_implementation_is_the_demo_one_until_the_real_application_adapter_exists()
+    public void Data_sources_are_the_demo_one_and_the_in_process_application_adapter_only()
     {
         var implementations = Web.GetTypes().Where(t => typeof(IWorkspaceDataSource).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false });
 
-        Assert.Equal(new[] { "DemoWorkspaceDataSource" }, implementations.Select(t => t.Name));
+        Assert.Equal(new[] { "ApplicationWorkspaceDataSource", "DemoWorkspaceDataSource" }, implementations.Select(t => t.Name).Order(StringComparer.Ordinal));
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 // YEREL İSKELE — bu dosya Agent 3'ün DEĞİL, Agent 2'nin (BACK-01) sahipliğindedir. Bkz. docs/agents/frontend-local-scaffolding.md.
 // Yalnızca frontend görünümlerini yerelde çalıştırıp doğrulamak içindir; ortak repoya bu haliyle taşınmaz.
-// Agent 2'nin Program.cs'ine eklenecek satırlar (INTEG-02'ye kadar): AddFrontendShell(); AddDemoWorkspace(); AddLeadWorkspace();   (INTEG-02: AddDemoWorkspace yerine AddWorkspaceDataSource(<Application servislerini çağıran adaptör>); AddLeadWorkspace aynı kalır)
+// Agent 2'nin Program.cs'ine eklenecek satırlar. YEREL İSKELE DEMO kullanır: AddFrontendShell(); AddDemoWorkspace(); AddLeadWorkspace();
+// GERÇEK UYGULAMA (INTEG-02): AddFrontendShell(); AddApplicationWorkspace(); AddLeadWorkspace();   — AddApplicationWorkspace, Application servislerini
+// süreç içinde çağırır (ADR-011), scoped kaydolur; AddDemoWorkspace ile birlikte KULLANILMAZ. keepDemoMarkers varsayılan true: AI/kaynaklar mock olduğu sürece DEMO bandı kalır.
 using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Common;
 
