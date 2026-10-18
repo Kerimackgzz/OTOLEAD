@@ -124,7 +124,7 @@ Güncel `main` (`2c0f6ac`) + bu branch, `git archive HEAD` ile çıkarılan temi
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **1011/1011 geçti** (484 Frontend + 527 Backend/AI) |
+| `dotnet test -c Release --no-build` | **1048/1048 geçti** (517 Frontend + 531 Backend/AI) |
 | `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
