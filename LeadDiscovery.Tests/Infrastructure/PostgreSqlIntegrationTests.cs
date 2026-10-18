@@ -18,6 +18,7 @@ namespace LeadDiscovery.Tests.Infrastructure;
 /// <c>Validate</c> run provides the service. It is one test on purpose: the job queue is shared database state, so
 /// only one test may have <c>Queued</c> jobs at a time.
 /// </summary>
+[Collection(LeadDiscovery.Tests.Web.PostgreSqlJobsGroup.Name)]
 public sealed class PostgreSqlIntegrationTests
 {
     [Fact]

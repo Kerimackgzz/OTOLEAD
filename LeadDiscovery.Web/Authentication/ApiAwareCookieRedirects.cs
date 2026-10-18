@@ -7,6 +7,9 @@ public static class ApiAwareCookieRedirects
 {
     private static readonly PathString ApiPrefix = new("/api/v1");
 
+    /// <summary>The page scripts mark their <c>fetch</c> calls with this header (lead detail panel).</summary>
+    private const string FetchHeader = "X-Requested-With";
+
     public static void Configure(CookieAuthenticationOptions options)
     {
         options.Cookie.HttpOnly = true;
@@ -26,7 +29,10 @@ public static class ApiAwareCookieRedirects
         RedirectContext<CookieAuthenticationOptions> context,
         int statusCode)
     {
-        if (context.Request.Path.StartsWithSegments(ApiPrefix))
+        // API calls and the page scripts' fetch calls get a status code: a redirect would paint the login page
+        // into a panel or hand an HTML body to a JSON client.
+        if (context.Request.Path.StartsWithSegments(ApiPrefix)
+            || context.Request.Headers.ContainsKey(FetchHeader))
         {
             context.Response.StatusCode = statusCode;
             return Task.CompletedTask;

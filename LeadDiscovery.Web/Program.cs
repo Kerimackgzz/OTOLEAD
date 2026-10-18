@@ -11,6 +11,7 @@ using LeadDiscovery.Web.Authentication;
 using LeadDiscovery.Web.Errors;
 using LeadDiscovery.Web.Security;
 using LeadDiscovery.Web.Workers;
+using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Common;
 using Microsoft.AspNetCore.Authorization;
 
@@ -33,6 +34,9 @@ builder.Services.Configure<ResearchJobWorkerOptions>(builder.Configuration.GetSe
 builder.Services.AddSingleton<ResearchJobWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ResearchJobWorker>());
 builder.Services.AddFrontendShell();
+// INTEG-02: pages call the Application services in process (no HttpClient to our own API). Not AddDemoWorkspace.
+builder.Services.AddApplicationWorkspace();
+builder.Services.AddLeadWorkspace();
 builder.Services.AddScoped<ApiAntiforgeryFilter>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
@@ -57,13 +61,23 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+// Two branches on purpose: UseExceptionHandler("/error") rewrites the request path before the handlers run, which
+// would hide /api/v1 from ApiExceptionHandler. API exceptions get problem+json, pages get the HTML error page.
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments("/api/v1"),
+    api => api.UseExceptionHandler());
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api/v1"),
+    pages => pages.UseExceptionHandler("/error"));
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api/v1"),
+    pages => pages.UseStatusCodePagesWithReExecute("/error/{0}"));
 app.UseStatusCodePages(ApiStatusCodePages.WriteAsync);
 app.UseRouting();
 app.UseAuthentication();
@@ -73,9 +87,7 @@ app.UseAuthorization();
 app.MapStaticAssets().AllowAnonymous();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
     .AllowAnonymous();
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllers();
 
 app.Run();
 

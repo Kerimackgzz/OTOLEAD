@@ -2,16 +2,38 @@
 
 - Agent: Agent 2 — Backend / API Owner
 - Tarih: 2026-10-18
-- Aktif issue: [#13 INTEG-01 — Backend ve AI servis entegrasyonu (Backend tarafı)](https://github.com/Kerimackgzz/OTOLEAD/issues/13)
-- Branch: `feat/backend-lead-analysis` (INTEG-01 analiz bağlantısı)
-- Başlangıç main commit: `3633560` (INTEG-01 Backend #53 ve Agent 4 #51/#52 main'de)
-- PR: analiz bağlantı PR'ı açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
+- Aktif issue: [#14 INTEG-02 — Frontend ve v1 API entegrasyonu (Backend payı)](https://github.com/Kerimackgzz/OTOLEAD/issues/14)
+- Branch: `feat/integration-web-pages`
+- Başlangıç main commit: `901b3a6` (INTEG-01 #51–#54, Frontend adaptörü #57 main'de)
+- PR: açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` / `HANDOFF -> Agent 3` satırlarındadır
 
 ## Önceki teslimatlar (main'de)
 
 - BACK-02 [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31): Product/Campaign CRUD, tenant izolasyonu, ISO doğrulaması, RFC 7807, antiforgery.
 - BACK-03 [#46](https://github.com/Kerimackgzz/OTOLEAD/pull/46): ICP öneri/onay, ResearchJob kaydı, Lead/CampaignLead/LeadAnalysis kalıcılığı, ön filtre, null-aware Backend skoru, lead liste/detay. O sürümde `mode=Ai` 503 veriyordu, ResearchJob yalnızca `Queued` kalıyordu, `ILeadService.PersistAsync` çağrılmıyordu.
 - AUTH-01 Backend [#49](https://github.com/Kerimackgzz/OTOLEAD/pull/49): cookie giriş/kayıt/çıkış, antiforgery, güvenli `returnUrl`.
+
+## INTEG-02 Backend payı — yapılanlar
+
+Agent 3'ün #57 isteği ve Issue #14 görevi uygulandı. Views/ViewModels'e **dokunulmadı**.
+
+- **MVC controller'ları** (`Controllers/`), `docs/agents/frontend-reference/*.txt` referanslarından; ince: yalnızca rota, model bağlama ve sonuç seçimi, tüm kullanım senaryosu `WorkspacePresenter` / `LeadWorkspacePresenter`'dadır (test: controller bağımlılıkları yalnızca presenter'lar ve `IAccountService`).
+  - `CampaignsController`: liste, yeni/oluştur, düzenle/güncelle, ICP gözden geçir/onayla. ICP onayında sürüm çakışması `409` durumuyla yeniden gösterilir (düzenlemeler korunur), doğrulama `400` form alanlarına bağlanır.
+  - `LeadsController`: `GET /campaigns/{id}/leads` (liste hatasında `503`) ve `GET …/leads/{leadId}/detail` parçası.
+  - `HomeController`: `GET /` → `/campaigns`. Anonim ziyaretçi yedek yetkilendirme politikasıyla giriş sayfasına (`ReturnUrl` ile) yönlenir. Giriş sonrası varsayılan hedef `/campaigns` artık var.
+  - `SystemController`: `/error` ve `/error/{code}` HTML hata sayfaları (anonim).
+  - `[ContractProblems]`: 401 → giriş, 403 → erişim yok, 404 → tek "bulunamadı" sayfası (eksik ve başka kullanıcının kaydı aynı).
+- **`Program.cs`:** `AddApplicationWorkspace()` ve `AddLeadWorkspace()` (`AddDemoWorkspace` kullanılmaz; kaynak ve sunum sınıfları scoped, kiracıyı `ICurrentUser` verir). `MapControllerRoute` yerine `MapControllers()` (hepsi öznitelik rotalı).
+- **İstisna ve durum kodu boru hattı:** `UseExceptionHandler("/error")` isteğin yolunu işleyiciler çalışmadan önce `/error` yaptığı için `ApiExceptionHandler`'ın `/api/v1` kontrolünü kırıyordu (testler 500 verdi). Bu yüzden iki dal: `/api/v1` için `UseExceptionHandler()` (problem+json), diğerleri için `UseExceptionHandler("/error")`. Sayfa dalında `UseStatusCodePagesWithReExecute("/error/{0}")`; API dalında önceki problem+json sayfaları.
+- **Detay parçası ve oturum:** sayfa betiği `fetch` isteklerine `X-Requested-With: fetch` ekler. Çerez işleyicisi artık bu başlığı taşıyan isteklerde (ve `/api/v1`'de) oturum yoksa **401**, yetki yoksa **403** döner; yönlendirme yapmaz, bu yüzden panele giriş sayfası basılmaz.
+- **Uçtan uca test** (`PagesFlow`): gerçek Identity çerezi, gerçek sayfalar, süreç içi adaptör, gerçek worker. Akış: anonim `/` → giriş; kayıt; `/` → `/campaigns`; kampanya + ürün formu (mock ICP önerisi); ICP onayı; araştırma işi (API, aynı oturum) → worker; lead sayfası mock adayları, DEMO bandı ve `badge-demo` rozetleriyle gösterir, `SourceKey` yok; detay parçası 200; başka kullanıcı (ICP, lead, düzenle, yabancı ve rastgele kimlik) **404** ve veri yok; çıkış sonrası sayfa yönlenir, `fetch` ve API **401**. Aynı akış bellek içi depoda her zaman, PostgreSQL'de CI'da koşar.
+- Şema/migration değişikliği yok.
+
+## Bulgular (Agent 1 / Agent 3'e)
+
+1. **Arayüzde araştırma başlatma yolu yok.** Sayfalar bir `ResearchJob` başlatmaz; lead sayfası ancak iş API ile başlatılırsa dolar. Uçtan uca testte iş API'den başlatılıyor. Kullanıcı için "Araştırmayı başlat" düğmesi (Views, Agent 3) ve ona bağlı ince bir POST eylemi gerekir; eylemi ben eklerim, düğmeyi Agent 3.
+2. Anonim kullanıcı bilinmeyen bir adres istediğinde 404 yerine giriş sayfasına yönlenir (yedek yetkilendirme politikası); adresin varlığı sızmaz. Oturumlu kullanıcı HTML 404 sayfası görür.
+3. `MockCandidateSource` aday `sourceUrl`'ine fixture kimliğini gömer (`demo.invalid`); kalıcı `SourceKey` biçimi sayfada yok (test).
 
 ## INTEG-01 Backend — yapılanlar
 
@@ -63,7 +85,7 @@ Tasarım (veritabanı kuyruk olarak kullanılır, sınırlı ve yeniden başlatm
 ## Test ve doğrulama sonuçları (yerel)
 
 - `dotnet restore`, `dotnet format --verify-no-changes --no-restore`, `dotnet build -c Release --no-restore` (0 uyarı / 0 hata) — başarılı.
-- `dotnet test -c Release --no-build` — **988/988** (main'deki 975 + bu PR'da 13 yeni).
+- `dotnet test -c Release --no-build` — **1015/1015** (INTEG-02 PR'ında; main'de 1011 → bu PR'ın 4 yeni testi dahil 1015). Bu PR'ın testleri: `PagesFlow` uçtan uca (bellek içi + PostgreSQL), bilinmeyen sayfa/API hata biçimi, sayfa controller bağımlılıkları; PostgreSQL işleri `PostgreSqlJobsGroup` koleksiyonunda seri çalışır (paylaşılan iş kuyruğu).
 - `dotnet list package --vulnerable --include-transitive` — açık yok. `dotnet ef migrations has-pending-model-changes` — bekleyen değişiklik yok.
 - Yeni testler: dispatcher (tek sahiplenme, eşzamanlı sahiplenme, lease süresi ve kaybedilmiş lease), runner (mock aday → CampaignLead, idempotent yeniden çalıştırma, ICP yokken NeedsReview, engelli/kullanılamaz kaynaklar, karışık kaynak, hız sınırı/zaman aşımı/geçici, sözleşmeyi bozan aday, sızıntı, analiz arayüzü, sınırlar, iptal/beklenmeyen hata), ICP `Ai` (provenance, sağlayıcıya aktarılan girdi, tüm `LlmFailureKind`, geçersiz çıktı, üst üste öneri), uçtan uca HTTP + gerçek worker (Completed/Blocked, iki kullanıcının lead'leri paylaşmaması, çöken runner), 503 sızıntı denetimi.
 
