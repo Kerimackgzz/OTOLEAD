@@ -3,10 +3,12 @@
 - Agent: Agent 1 — Orchestrator
 - Tarih: 2026-10-15
 - Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/contract-clarify-20261015` / durum PR'ı
-- Son okunan main commit: `9d965a2`
+- Branch / PR: `coord/status-integ01-20261018` / durum PR'ı
+- Son okunan main commit: `fa4d68f`
 
 ## Tamamlanan işler
+
+- INTEG-01 (Issue #13) dört PR ile tamamlandı; her biri exact son head ve güncel main kontrolüyle, yeşil Validate sonrası squash merge edildi: #51 `379be42` -> `afa03c0`, #52 `55fd757` -> `c732ad5`, #53 `81aabce` -> `3633560`, #54 `da5a795` -> `fa4d68f`; her merge sonrası main CI başarılı (ayrıntı current-status.md). İncelemede doğrulananlar: prompt girdisinin JSON veri olarak girmesi, şema + kanıt dayanağı doğrulaması ve tek onarım, AI'nin skor/kategori/güven üretmemesi, kaynak kimliklerinin prompt'a girmemesi, `[ÖRNEK/MOCK]` etiketi, worker'ın iş sahibi kimliğini yalnız kendi scope'unda kullanması, `Mock` dışı kaynakların `Blocked` olması, sabit güvenli hata metinleri, onaylı ICP yokken analizsiz (`null`) kayıt ve PostgreSQL entegrasyon testi. LLM hata eşlemesi ADR-020 ile karara bağlandı. Tümü DEMO/mock; INTEG-02 ve smoke başlamadı.
 
 - PR #49 AUTH-01 Backend exact `fbd7906` head'inde incelendi: güncel main'i içeriyor; `AccountController` ince, giriş/kayıt/çıkış POST + antiforgery, yanlış parola/bilinmeyen hesap aynı mesaj, 5 denemede 5 dk kilitlenme, yalnız yerel `returnUrl`, log'a e-posta/parola yazılmıyor, `/api/v1` redirectsiz 401/403 korunuyor; `Program.cs`'e yalnız `AddFrontendShell()` (varsayılan DEMO bandı) ve anonim statik varlıklar eklendi, Views'e dokunulmadı. Son-head Validate [38715844072](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38715844072) sonrası squash merge; merge commit'i `9d965a2`, main CI [38716931383](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38716931383) başarılıdır. Giriş sonrası `/campaigns` sayfası yoktur; çalışır uçtan uca akış olarak raporlanmadı.
 - Agent 3'ün Issue #14 uyum incelemesi (düz `GET /icp`, analizi olmayan adayda null `score`/`analysis`, `analysis.summary`) ADR-019 ile karara bağlandı; v1.md §6.3 ve §11.1 Backend'in gerçek şekline hizalandı, Backend kodu değişmedi, Frontend uyarlaması INTEG-02'dedir.
