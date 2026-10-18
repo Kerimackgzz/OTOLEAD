@@ -22,7 +22,7 @@ public class DemoFixtureIntegrityTests
         var leads = await AllLeads();
 
         Assert.Equal(12, leads.Count);
-        Assert.Equal(5, leads.Select(l => l.Score.Category).Distinct().Count());
+        Assert.Equal(5, leads.Select(l => l.Score!.Category).Distinct().Count());
     }
 
     [Fact]
@@ -33,15 +33,15 @@ public class DemoFixtureIntegrityTests
         foreach (var lead in await AllLeads())
         {
             Assert.True(lead.Candidate.IsMock, $"{lead.Candidate.Id} aday isMock değil");
-            Assert.True(lead.Analysis.IsMock, $"{lead.Candidate.Id} analiz isMock değil");
+            Assert.True(lead.Analysis!.IsMock, $"{lead.Candidate.Id} analiz isMock değil");
             Assert.Null(lead.Candidate.SourceUrl);
             Assert.All(lead.Analysis.Evidence, e => Assert.Null(e.SourceUrl));
             Assert.Equal("deterministic-mock", lead.Analysis.Provider);
         }
 
         Assert.All((await source.GetCampaignsAsync()).Items, c => Assert.True(c.ContainsMockData));
-        Assert.True((await source.GetCurrentIcpAsync(DemoIds.FintechCampaign)).Proposal.IsMock);
-        Assert.True((await source.GetCurrentIcpAsync(DemoIds.FintechCampaign)).Approved!.IsMock);
+        Assert.True((await source.GetCurrentIcpAsync(DemoIds.FintechCampaign)).AsProposal().IsMock);
+        Assert.True((await source.GetCurrentIcpAsync(DemoIds.FintechCampaign)).AsApproved()!.IsMock);
     }
 
     [Fact]
@@ -49,9 +49,9 @@ public class DemoFixtureIntegrityTests
     {
         foreach (var lead in await AllLeads())
         {
-            var expected = V1ScoringReference.Compute(V1ScoringReference.B2cV1, lead.Analysis.Metrics);
+            var expected = V1ScoringReference.Compute(V1ScoringReference.B2cV1, lead.Analysis!.Metrics);
 
-            Assert.Equal(expected.TotalScore, lead.Score.TotalScore);
+            Assert.Equal(expected.TotalScore, lead.Score!.TotalScore);
             Assert.Equal(expected.Category, lead.Score.Category);
             Assert.Equal(expected.Confidence, lead.Score.Confidence);
             Assert.Equal("b2c-v1", lead.Score.WeightVersion);
@@ -63,9 +63,9 @@ public class DemoFixtureIntegrityTests
     {
         var leads = await AllLeads();
 
-        Assert.All(leads, l => Assert.Null(l.Analysis.Metrics.Single(m => m.Criterion == "decision_authority").Value));
+        Assert.All(leads, l => Assert.Null(l.Analysis!.Metrics.Single(m => m.Criterion == "decision_authority").Value));
         // Null'u sıfır sayan hesap (v1'in yasakladığı) en az bir aday için farklı bir toplam üretirdi.
-        Assert.Contains(leads, l => V1ScoringReference.NullAsZeroTotal(V1ScoringReference.B2cV1, l.Analysis.Metrics) != l.Score.TotalScore);
+        Assert.Contains(leads, l => V1ScoringReference.NullAsZeroTotal(V1ScoringReference.B2cV1, l.Analysis!.Metrics) != l.Score!.TotalScore);
     }
 
     [Fact]
@@ -73,12 +73,12 @@ public class DemoFixtureIntegrityTests
     {
         foreach (var lead in await AllLeads())
         {
-            var breakdown = lead.Score.Breakdown;
+            var breakdown = lead.Score!.Breakdown;
             Assert.Equal(ContractEnums.AnalysisCriterion.Order(StringComparer.Ordinal), breakdown.Select(b => b.Criterion).Order(StringComparer.Ordinal));
 
             Assert.All(breakdown, b =>
             {
-                var metric = lead.Analysis.Metrics.Single(m => m.Criterion == b.Criterion);
+                var metric = lead.Analysis!.Metrics.Single(m => m.Criterion == b.Criterion);
                 Assert.Equal(metric.Value, b.RawScore);
                 if (b.RawScore is null)
                 {
@@ -103,7 +103,7 @@ public class DemoFixtureIntegrityTests
     {
         foreach (var lead in await AllLeads())
         {
-            var ids = lead.Analysis.Evidence.Select(e => e.Id).ToList();
+            var ids = lead.Analysis!.Evidence.Select(e => e.Id).ToList();
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
 
             var references = lead.Analysis.Metrics.SelectMany(m => m.EvidenceIds).Concat(lead.Analysis.NeedSignals.SelectMany(n => n.EvidenceIds));
@@ -148,9 +148,9 @@ public class DemoFixtureIntegrityTests
         foreach (var lead in await AllLeads())
         {
             Assert.Contains(lead.Candidate.SourceType, ContractEnums.SourceType);
-            Assert.Contains(lead.Score.Category!, ContractEnums.LeadCategory);
+            Assert.Contains(lead.Score!.Category!, ContractEnums.LeadCategory);
             Assert.Contains(lead.Prefilter.Decision, ContractEnums.PrefilterDecision);
-            Assert.All(lead.Analysis.Metrics, m => Assert.Contains(m.Criterion, ContractEnums.AnalysisCriterion));
+            Assert.All(lead.Analysis!.Metrics, m => Assert.Contains(m.Criterion, ContractEnums.AnalysisCriterion));
             Assert.All(lead.Analysis.Evidence, e => Assert.Contains(e.SourceType, ContractEnums.SourceType));
         }
 
@@ -164,10 +164,10 @@ public class DemoFixtureIntegrityTests
             Assert.Contains(campaign.Product.SalesModel, ContractEnums.SalesModel);
 
             var icp = await source.GetCurrentIcpAsync(campaign.Id);
-            Assert.Contains(icp.Proposal.Status, ContractEnums.IcpStatus);
-            Assert.Contains(icp.Proposal.Mode, ContractEnums.IcpProposalMode);
-            Assert.All(icp.Proposal.Profile.PlatformSuggestions, p => Assert.Contains(p, ContractEnums.SourceType));
-            Assert.All(icp.Proposal.Profile.Countries, c => Assert.Matches("^[A-Z]{2}$", c));
+            Assert.Contains(icp.AsProposal().Status, ContractEnums.IcpStatus);
+            Assert.Contains(icp.AsProposal().Mode, ContractEnums.IcpProposalMode);
+            Assert.All(icp.AsProposal().Profile.PlatformSuggestions, p => Assert.Contains(p, ContractEnums.SourceType));
+            Assert.All(icp.AsProposal().Profile.Countries, c => Assert.Matches("^[A-Z]{2}$", c));
         }
     }
 
@@ -183,15 +183,33 @@ public class DemoFixtureIntegrityTests
     }
 
     [Fact]
+    public async Task Current_icp_is_one_flat_object_whose_status_and_nullables_follow_section_6_3()
+    {
+        var source = TestSupport.NewDemoSource();
+
+        var approved = await source.GetCurrentIcpAsync(DemoIds.FintechCampaign);
+        var proposed = await source.GetCurrentIcpAsync(DemoIds.B2BCampaign);
+
+        Assert.Equal("Approved", approved.Status);
+        Assert.NotNull(approved.ProfileVersion);
+        Assert.NotNull(approved.ApprovedAt);
+        Assert.Equal(DemoIds.FintechProposal, approved.ProposalId);
+        Assert.Equal("Proposed", proposed.Status);
+        Assert.Null(proposed.ProfileVersion);
+        Assert.Null(proposed.ApprovedAt);
+        Assert.Equal(DemoIds.B2BCampaign, proposed.CampaignId);
+    }
+
+    [Fact]
     public async Task Approved_icp_fixture_is_consistent_with_its_proposal()
     {
         var source = TestSupport.NewDemoSource();
         var current = await source.GetCurrentIcpAsync(DemoIds.FintechCampaign);
         var original = await source.GetIcpProposalAsync(DemoIds.FintechCampaign, DemoIds.FintechProposal);
-        var approved = current.Approved!;
+        var approved = current.AsApproved()!;
 
         Assert.Equal(original.ProposalId, approved.ProposalId);
-        Assert.Equal(current.Proposal.ProposalVersion, approved.ProposalVersion);
+        Assert.Equal(current.AsProposal().ProposalVersion, approved.ProposalVersion);
         Assert.Equal(original.Revision + 1, approved.Revision);
         Assert.Equal("Approved", approved.Status);
         Assert.False(string.IsNullOrWhiteSpace(approved.ProfileVersion));

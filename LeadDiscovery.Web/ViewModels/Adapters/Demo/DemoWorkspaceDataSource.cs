@@ -159,7 +159,13 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         {
             RequireCampaign(campaignId);
             if (!_icp.TryGetValue(campaignId, out var state)) throw NotFound();
-            return Task.FromResult(new CurrentIcpDto(state.Current, state.Approved));
+            var proposal = state.Current;
+            var approved = state.Approved;
+            return Task.FromResult(new CurrentIcpDto(
+                campaignId, proposal.ProposalId, proposal.ProposalVersion, approved?.ProfileVersion,
+                approved?.Revision ?? proposal.Revision, approved is null ? proposal.Status : "Approved", proposal.Mode,
+                approved?.Profile ?? proposal.Profile, proposal.ReasoningSummary, proposal.Provider, proposal.Model,
+                proposal.PromptVersion, proposal.IsMock || (approved?.IsMock ?? false), proposal.CreatedAt, approved?.ApprovedAt));
         }
     }
 
@@ -237,10 +243,10 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         var filtered = all.Where(l => Matches(l, query));
         var sorted = query.Sort switch
         {
-            "score_asc" => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenBy(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
+            "score_asc" => filtered.OrderBy(l => l.Detail.Score?.TotalScore is null).ThenBy(l => l.Detail.Score?.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
             "name_asc" => filtered.OrderBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
             "date_desc" => filtered.OrderByDescending(l => l.Detail.Candidate.CollectedAt).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal),
-            _ => filtered.OrderBy(l => l.Detail.Score.TotalScore is null).ThenByDescending(l => l.Detail.Score.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal)
+            _ => filtered.OrderBy(l => l.Detail.Score?.TotalScore is null).ThenByDescending(l => l.Detail.Score?.TotalScore).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.LeadId, StringComparer.Ordinal)
         };
 
         var ordered = sorted.ToList();
@@ -274,7 +280,7 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         var leads = _leads.TryGetValue(stored.Id, out var list) ? list : [];
 
         var mock = icp is { Original.IsMock: true }
-                   || leads.Any(l => l.Detail.Candidate.IsMock || l.Detail.Analysis.IsMock);
+                   || leads.Any(l => l.Detail.Candidate.IsMock || (l.Detail.Analysis?.IsMock ?? false));
 
         return stored with
         {
@@ -299,14 +305,14 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
 
     private static bool Matches(LeadRecord lead, LeadQuery q)
     {
-        var score = lead.Detail.Score.TotalScore;
-        // Puansız adaylar (tüm metrikler null) skor filtresiyle eşleşmez (v1 §10).
+        var score = lead.Detail.Score?.TotalScore;
+        // Puansız (tüm metrikler null) ve analizsiz adaylar skor filtresiyle eşleşmez (v1 §10, §11.1).
         if ((q.MinScore is not null || q.MaxScore is not null) && score is null) return false;
         if (q.MinScore is { } min && score < min) return false;
         if (q.MaxScore is { } max && score > max) return false;
 
         if (q.PrefilterDecision is not null && lead.Detail.Prefilter.Decision != q.PrefilterDecision) return false;
-        if (!In(q.Category, lead.Detail.Score.Category)) return false;
+        if (!In(q.Category, lead.Detail.Score?.Category)) return false;
         if (!In(q.Platform, lead.Detail.Candidate.SourceType)) return false;
         if (!In(q.Industry, lead.Detail.Candidate.Industry)) return false;
         if (!In(q.Location, lead.Detail.Candidate.Location)) return false;
@@ -334,8 +340,8 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
 
     private static LeadListItemDto ToListItem(LeadRecord l) => new(
         l.LeadId, l.Detail.Candidate,
-        new LeadScoreSummaryDto(l.Detail.Score.TotalScore, l.Detail.Score.Category, l.Detail.Score.Confidence),
-        l.PrimarySignal, l.AnalysisSummary, l.IntentLevel, l.Detail.Prefilter.Decision, l.Detail.Prefilter.ReviewReason);
+        l.Detail.Score is null ? null : new LeadScoreSummaryDto(l.Detail.Score.TotalScore, l.Detail.Score.Category, l.Detail.Score.Confidence),
+        l.Detail.Analysis is null ? null : l.PrimarySignal, l.Detail.Analysis?.Summary, l.IntentLevel, l.Detail.Prefilter.Decision, l.Detail.Prefilter.ReviewReason);
 
     private sealed record IcpState(IcpProposalDto Original, string CurrentVersion, int CurrentRevision, ApprovedIcpDto? Approved)
     {
@@ -354,6 +360,6 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
 
     private sealed record LeadGroup(string CampaignId, List<LeadRecord> Items);
 
-    /// <summary>Liste satırına özgü alanlar (primarySignal, analysisSummary, intentLevel) detay DTO'sunda yoktur (v1 §10–11).</summary>
-    private sealed record LeadRecord(string LeadId, string? PrimarySignal, string? AnalysisSummary, string IntentLevel, LeadDetailDto Detail);
+    /// <summary>Liste satırına özgü alanlar (primarySignal, intentLevel) detay DTO'sunda yoktur (v1 §10–11); analysisSummary detaydaki <c>analysis.summary</c>'den türetilir.</summary>
+    private sealed record LeadRecord(string LeadId, string? PrimarySignal, string IntentLevel, LeadDetailDto Detail);
 }

@@ -114,7 +114,7 @@ public class LeadWorkspacePresenterTests
     {
         var source = TestSupport.NewDemoSource();
         var original = await source.GetLeadAsync(DemoIds.FintechCampaign, DemoIds.Lead(1));
-        var evidence = original.Analysis.Evidence.Select((item, index) => item with
+        var evidence = original.Analysis!.Evidence.Select((item, index) => item with
         {
             SourceUrl = index == 0
                 ? "javascript:alert(document.cookie)"
@@ -137,10 +137,48 @@ public class LeadWorkspacePresenterTests
     {
         var source = TestSupport.NewDemoSource();
         var original = await source.GetLeadAsync(DemoIds.FintechCampaign, DemoIds.Lead(1));
-        var badMetric = original.Analysis.Metrics[0] with { EvidenceIds = ["missing-evidence"] };
+        var badMetric = original.Analysis!.Metrics[0] with { EvidenceIds = ["missing-evidence"] };
         var invalid = original with { Analysis = original.Analysis with { Metrics = [badMetric, .. original.Analysis.Metrics.Skip(1)] } };
 
         Assert.Throws<InvalidDataException>(() => LeadMapper.ToDetail(invalid));
+    }
+
+    [Fact]
+    public async Task Unanalysed_lead_maps_to_a_not_analysed_state_without_inventing_scores_or_evidence()
+    {
+        var presenter = new LeadWorkspacePresenter(TestSupport.NewDemoSourceWith(root => TestSupport.MakeUnanalysed(root, 3)));
+
+        var detail = (await presenter.LeadDetailAsync(DemoIds.FintechCampaign, DemoIds.Lead(3)))!;
+        var workspace = (await presenter.LeadWorkspaceAsync(DemoIds.FintechCampaign, new LeadQueryViewModel()))!;
+        var row = workspace.Rows.Single(r => r.Id == DemoIds.Lead(3));
+
+        Assert.False(detail.Analysed);
+        Assert.Null(detail.Score);
+        Assert.Empty(detail.Metrics);
+        Assert.Empty(detail.Breakdown);
+        Assert.Empty(detail.Evidence);
+        Assert.False(row.Analysed);
+        Assert.Null(row.Score);
+        Assert.Equal(string.Empty, row.Summary);
+        Assert.Equal(LeadListState.Ready, workspace.State);
+    }
+
+    [Fact]
+    public async Task Analysis_without_score_or_score_without_analysis_is_an_inconsistent_response()
+    {
+        var original = await TestSupport.NewDemoSource().GetLeadAsync(DemoIds.FintechCampaign, DemoIds.Lead(1));
+
+        Assert.Throws<InvalidDataException>(() => LeadMapper.ToDetail(original with { Score = null }));
+        Assert.Throws<InvalidDataException>(() => LeadMapper.ToDetail(original with { Analysis = null }));
+    }
+
+    [Fact]
+    public async Task Detail_exposes_the_analysis_summary()
+    {
+        var detail = (await NewPresenter().LeadDetailAsync(DemoIds.FintechCampaign, DemoIds.Lead(1)))!;
+
+        Assert.True(detail.Analysed);
+        Assert.False(string.IsNullOrWhiteSpace(detail.Summary));
     }
 
     [Fact]

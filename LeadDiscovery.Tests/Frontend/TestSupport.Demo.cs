@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Adapters.Demo;
 
 namespace LeadDiscovery.Tests.Frontend;
@@ -48,6 +49,17 @@ internal static partial class TestSupport
         lead["score"]!["confidence"] = 0;
     }
 
+    /// <summary>
+    /// Fintech kampanyasındaki <paramref name="leadNumber"/>. adayı "henüz analiz edilmedi" yapar (v1 §11.1): detayda
+    /// <c>analysis</c> ve <c>score</c> null'dır; aday ve ön filtre kalır. Bu, "tüm metrikler null" durumundan (<see cref="MakeUnscored"/>) farklıdır.
+    /// </summary>
+    public static void MakeUnanalysed(JsonNode root, int leadNumber)
+    {
+        var lead = root["leads"]![0]!["items"]!.AsArray().Single(item => (string?)item!["leadId"] == DemoIds.Lead(leadNumber))!["detail"]!.AsObject();
+        lead["analysis"] = null;
+        lead["score"] = null;
+    }
+
     /// <summary>Fintech kampanyasındaki ilk adayları kopyalayarak toplam sayıyı artırır (sayfalama sınaması). Kimlikler benzersiz kalır.</summary>
     public static void CloneLeads(JsonNode root, int copies)
     {
@@ -80,6 +92,18 @@ internal static partial class TestSupport
 
         throw new FileNotFoundException($"Depo kökünde bulunamadı: {relativePath}");
     }
+}
+
+/// <summary>Düz GET .../icp yanıtını (v1 §6.3) testlerde öneri ve onay görünümü olarak okur.</summary>
+internal static class CurrentIcpTestExtensions
+{
+    public static IcpProposalDto AsProposal(this CurrentIcpDto c) => new(
+        c.ProposalId, c.CampaignId, c.ProposalVersion, c.Revision, c.IsApproved ? "Proposed" : c.Status, c.Mode, c.Profile,
+        c.ReasoningSummary, c.Provider, c.Model, c.PromptVersion, c.IsMock, c.CreatedAt);
+
+    public static ApprovedIcpDto? AsApproved(this CurrentIcpDto c) => c.IsApproved
+        ? new ApprovedIcpDto(c.CampaignId, c.ProposalId, c.ProposalVersion, c.ProfileVersion!, c.Revision, c.Status, c.Profile, c.IsMock, c.ApprovedAt!.Value)
+        : null;
 }
 
 /// <summary>DEMO fixture'ındaki sabit (kurgusal) kimlikler. Arayüz kimlikleri opak kabul eder; testler bu sabitleri kullanır.</summary>

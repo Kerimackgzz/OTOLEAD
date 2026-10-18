@@ -16,6 +16,7 @@ Frontend işi sıralı teslimatlara bölündü. Her PR yalnızca Frontend'in sah
 | 2 | #9 FRONT-02 | `feat/frontend-product-icp` | Ürün, kampanya ve ICP onay sayfaları + **v1 sözleşme adaptörü** + DEMO veri kaynağı | **Birleşti** (#24, `0a2f6d9`) |
 | 3 | #10 FRONT-03 | `feat/frontend-leads` | Lead listesi, filtreler ve detay paneli | **Bu PR (#25), v1'e uyarlandı; inceleme/CI kapısında** |
 | 4 | #21 AUTH-01 (Frontend) | `feat/auth-cookie-ui-views` | Giriş, kayıt, erişim reddedildi görünümleri, oturum göstergesi | **Birleşti** (#29, `aa72489`); çalışır akış için Agent 2'nin controller PR'ı beklenir |
+| 5 | #14 INTEG-02 (hazırlık) | `feat/frontend-integration` | ADR-019 uyarlamaları: düz `GET /icp`, analizsiz aday, `analysis.summary` | **Hazırlık PR'ı; gerçek veri bağlama (köprü PR'ı sonrası) bu PR'da YOK** |
 
 Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO işaretleri gerçek kaynak hazır olana kadar kalkmaz. v1 sözleşmesi `main`de olsa da `BACK-02` ve `BACK-03` uçlarının hiçbiri `main`de uygulanmış değildir (v1.md §2: "planned"; BACK-02, #31'de incelemede, BACK-03 başlamadı); bu nedenle gerçek entegrasyon (INTEG-02) başlamadı.
 
@@ -46,6 +47,13 @@ Bu işin hiçbir parçası **gerçek backend/AI'ya bağlı değildir**; DEMO iş
 - Boş kampanya, filtre sonucu yok, liste hatası, detay bulunamadı, detay yükleniyor/hata ve JavaScript'siz aday seçimi ayrı durumlardır. DEMO bandı ve aday/analiz mock rozetleri korunur.
 - **Agent 1 hardening (2026-10-15):** `sourceUrl` kimlik bilgisi (userinfo) içeriyorsa reddedilir; kanıt gözlem zamanı UTC tarih+saat gösterilir; tüm sıralamalarda son tie-breaker `leadId` (ordinal) olup sıra deterministiktir (testli).
 - Production controller veya `Program.cs` değiştirilmedi. `LeadDiscovery.Tests/Frontend/Hosting/LeadsController.cs` yalnızca yürütülebilir frontend sözleşme test iskesidir; INTEG-02 değildir.
+
+**INTEG-02 hazırlığı (Issue #14, Agent 1 izniyle) — ADR-019 uyarlamaları, hâlâ DEMO**
+
+- **Düz `GET /campaigns/{id}/icp` (v1 §6.3):** `CurrentIcpDto` tek düz nesnedir (`campaignId, proposalId, proposalVersion, profileVersion, revision, status, mode, profile, reasoningSummary, provider, model, promptVersion, isMock, createdAt, approvedAt`). Presenter özgün öneriyi her zaman `GET …/icp/proposals/{id}` ile ayrıca okur (karşılaştırma tabanı); onay yalnızca `status=Approved` iken düz nesneden türetilir. `V1ContractConformanceTests` alan listesini §6.3 metninden okuyup DTO ile karşılaştırır.
+- **Analizi olmayan aday (v1 §11.1):** liste `score/primarySignal/analysisSummary` ve detay `analysis/score` null olabilir. Arayüz "Henüz analiz edilmedi / Analiz yok / Analiz edilmedi" gösterir, **0 göstermez**; skor filtresi bu adayı eşleştirmez ve en sona sıralar. "Tüm metrikler null" (Puanlanamadı / Kanıt yok) ayrı bir durumdur. Yalnızca birinin null olduğu yanıt tutarsız sayılır ve render edilmez.
+- **`analysis.summary`:** DTO'ya eklendi, detayda "Analiz özeti" olarak gösterilir, liste `analysisSummary`'si ondan türer (DEMO fixture'ı buna göre taşındı). `docs/api-contracts/v1.md` §11 örneğine `summary` satırı eklendi (Agent 1'in INTEG-02'de bende bıraktığı iş; başka sözleşme değişikliği yok).
+- **Kapsam dışı / yapılmadı:** gerçek veri bağlama, production controller, `Program.cs`, DI ve `/api/v1` istemcisi. Issue #14'teki "gerçek `/api/v1` çağrıları için adaptör" ifadesi ADR-011 ile gerilimlidir (Razor uygulaması kendi API'sine `HttpClient` atmaz); gerçek adaptör Application servislerini süreç içinde çağıracak şekilde, analiz köprü PR'ı `main`e girince yazılacaktır. Bu yorum için Agent 1 onayı beklenir.
 
 ## Değişen dosyalar
 

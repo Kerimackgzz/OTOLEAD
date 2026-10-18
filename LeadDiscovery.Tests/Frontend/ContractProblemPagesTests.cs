@@ -187,7 +187,7 @@ public sealed class ContractProblemPagesTests
             ["NegativeKeywords"] = "kendi kelimem"
         });
         Assert.Equal(HttpStatusCode.Redirect, retry.StatusCode);
-        var approved = (await rig.Demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).Approved!;
+        var approved = (await rig.Demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).AsApproved()!;
         Assert.Equal(new[] { "Kendi sektörüm" }, approved.Profile.Industries);
     }
 

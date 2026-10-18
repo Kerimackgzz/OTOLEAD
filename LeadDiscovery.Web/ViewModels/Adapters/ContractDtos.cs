@@ -139,10 +139,30 @@ public sealed record ApprovedIcpDto(
     DateTimeOffset ApprovedAt);
 
 /// <summary>
-/// GET .../icp: kampanyanın güncel ICP durumu (en son öneri veya onaylı profil), yoksa 404. v1.md yanıt şeklini
-/// ayrıca tanımlamaz; adaptör, belgelenmiş iki şeklin birleşimini kullanır: her zaman güncel öneri, onaylıysa onay da.
+/// GET .../icp (v1 §6.3, ADR-019): kampanyanın güncel ICP durumu — TEK DÜZ nesne, yoksa 404. <c>Status</c> <c>Proposed</c> veya
+/// <c>Approved</c>'dır; <c>Profile</c> onaylıysa onaylı profildir. <c>ProfileVersion</c> ve <c>ApprovedAt</c> onaya dek null'dır;
+/// <c>Provider/Model/PromptVersion</c> öneri bir AI sağlayıcısından gelmediyse null'dır. Özgün öneri
+/// <c>GET .../icp/proposals/{proposalId}</c> ile okunur.
 /// </summary>
-public sealed record CurrentIcpDto(IcpProposalDto Proposal, ApprovedIcpDto? Approved);
+public sealed record CurrentIcpDto(
+    string CampaignId,
+    string ProposalId,
+    string ProposalVersion,
+    string? ProfileVersion,
+    int Revision,
+    string Status,
+    string Mode,
+    IcpProfileDto Profile,
+    string ReasoningSummary,
+    string? Provider,
+    string? Model,
+    string? PromptVersion,
+    bool IsMock,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ApprovedAt)
+{
+    public bool IsApproved => Status == "Approved";
+}
 
 // ---- Candidate, evidence, analysis, score (v1 §8) ----
 
@@ -173,6 +193,7 @@ public sealed record AnalysisMetricDto(string Criterion, int? Value, IReadOnlyLi
 public sealed record NeedSignalDto(string Summary, IReadOnlyList<string> EvidenceIds);
 
 public sealed record LeadAnalysisDto(
+    string Summary,                 // kısa, güvenli analiz özeti; liste satırındaki analysisSummary'nin kaynağı (v1 §11.1)
     IReadOnlyList<AnalysisMetricDto> Metrics,
     IReadOnlyList<NeedSignalDto> NeedSignals,
     IReadOnlyList<EvidenceDto> Evidence,
@@ -205,20 +226,20 @@ public sealed record LeadScoreSummaryDto(int? TotalScore, string? Category, int 
 public sealed record LeadListItemDto(
     string LeadId,
     CandidateDto Candidate,
-    LeadScoreSummaryDto Score,
+    LeadScoreSummaryDto? Score,     // analizi olmayan adayda null (v1 §11.1); asla 0 uydurulmaz
     string? PrimarySignal,
     string? AnalysisSummary,
     string IntentLevel,             // IntentLevel
     string PrefilterDecision,       // PrefilterDecision
     string? ReviewReason);
 
-/// <summary>Kampanya bağlamlı detay. v1 detay yanıtı primarySignal/analysisSummary taşımaz; bunlar yalnızca liste satırındadır.</summary>
+/// <summary>Kampanya bağlamlı detay. v1 detay yanıtı primarySignal/analysisSummary taşımaz (özet <c>analysis.summary</c>'dir); intent yalnızca liste satırındadır.</summary>
 public sealed record LeadDetailDto(
     string CampaignId,
     CandidateDto Candidate,
     PrefilterDto Prefilter,
-    LeadAnalysisDto Analysis,
-    LeadScoreDto Score);
+    LeadAnalysisDto? Analysis,      // analizi olmayan adayda null; candidate ve prefilter yine vardır (v1 §11.1)
+    LeadScoreDto? Score);
 
 public sealed record FacetValueDto(string Value, int Count);
 

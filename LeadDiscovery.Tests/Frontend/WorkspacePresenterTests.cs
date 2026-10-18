@@ -84,7 +84,7 @@ public class WorkspacePresenterTests
         var campaign = await demo.GetCampaignAsync(result.CampaignId!);
         Assert.Equal("PocketWise Plus", campaign.Name);                // kampanya adı boşken ürün adı
         Assert.Equal("Proposed", campaign.IcpStatus);
-        Assert.Equal("Ai", (await demo.GetCurrentIcpAsync(campaign.Id)).Proposal.Mode);
+        Assert.Equal("Ai", (await demo.GetCurrentIcpAsync(campaign.Id)).AsProposal().Mode);
         Assert.Equal("NL", source.LastProductWrite!.Country);
         Assert.Equal(new[] { "E-ticaret" }, source.LastProductWrite.TargetIndustries);
     }
@@ -97,7 +97,7 @@ public class WorkspacePresenterTests
         var result = await presenter.CreateCampaignAsync(Form(proposeIcp: false));
         var review = await presenter.IcpReviewAsync(result.CampaignId!);
 
-        Assert.Equal("Manual", (await demo.GetCurrentIcpAsync(result.CampaignId!)).Proposal.Mode);
+        Assert.Equal("Manual", (await demo.GetCurrentIcpAsync(result.CampaignId!)).AsProposal().Mode);
         Assert.True(review!.IsManual);
         Assert.False(review.IsMock);
         Assert.Null(review.ProvenanceText);
@@ -191,7 +191,7 @@ public class WorkspacePresenterTests
         var (presenter, _, demo) = NewPresenter();
 
         var review = (await presenter.IcpReviewAsync(DemoIds.B2BCampaign))!;
-        var current = (await demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).Proposal;
+        var current = (await demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).AsProposal();
 
         Assert.Equal(current.ProposalId, review.ProposalId);
         Assert.Equal(current.ProposalVersion, review.ProposalVersion);
@@ -250,7 +250,7 @@ public class WorkspacePresenterTests
         Assert.True(refreshed.ProposalChanged);
         Assert.Equal("Kendi sektörüm", refreshed.Sections.Single(s => s.Definition.Key == "Industries").Value);   // düzenleme korundu
         Assert.NotEqual(review.ProposalVersion, refreshed.ProposalVersion);
-        Assert.Equal((await demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).Proposal.ProposalVersion, refreshed.ProposalVersion);
+        Assert.Equal((await demo.GetCurrentIcpAsync(DemoIds.B2BCampaign)).AsProposal().ProposalVersion, refreshed.ProposalVersion);
         Assert.Equal("Proposed", (await demo.GetCampaignAsync(DemoIds.B2BCampaign)).IcpStatus);      // hiçbir şey onaylanmadı
 
         // Yenilenen sürümle yeniden gönderince onay geçer ve kullanıcının düzenlemesi korunur.

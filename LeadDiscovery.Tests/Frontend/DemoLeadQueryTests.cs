@@ -7,7 +7,7 @@ public class DemoLeadQueryTests
 {
     private static Task<LeadPageDto> Query(LeadQuery q) => TestSupport.NewDemoSource().GetLeadsAsync(DemoIds.FintechCampaign, q);
 
-    private static int?[] Scores(LeadPageDto page) => page.Items.Select(i => i.Score.TotalScore).ToArray();
+    private static int?[] Scores(LeadPageDto page) => page.Items.Select(i => i.Score!.TotalScore).ToArray();
 
     private static async Task<ContractProblemException> Rejected(LeadQuery q) =>
         await Assert.ThrowsAsync<ContractProblemException>(() => Query(q));
@@ -91,7 +91,7 @@ public class DemoLeadQueryTests
         {
             Assert.Equal("Reddit", i.Candidate.SourceType);
             Assert.Equal("Londra, GB", i.Candidate.Location);
-            Assert.Contains(i.Score.Category!, new[] { "Hot", "Warm" });
+            Assert.Contains(i.Score!.Category!, new[] { "Hot", "Warm" });
         });
         Assert.Equal(new int?[] { 92, 78 }, Scores(page));
     }
@@ -150,6 +150,41 @@ public class DemoLeadQueryTests
     }
 
     [Fact]
+    public async Task Unanalysed_leads_have_null_score_and_summary_in_the_list_and_null_analysis_and_score_in_the_detail()
+    {
+        var source = TestSupport.NewDemoSourceWith(root => TestSupport.MakeUnanalysed(root, 12));
+
+        var page = await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(PageSize: 100));
+        var item = page.Items.Single(i => i.LeadId == DemoIds.Lead(12));
+        var detail = await source.GetLeadAsync(DemoIds.FintechCampaign, DemoIds.Lead(12));
+
+        Assert.Null(item.Score);
+        Assert.Null(item.PrimarySignal);
+        Assert.Null(item.AnalysisSummary);
+        Assert.Null(detail.Analysis);
+        Assert.Null(detail.Score);
+        Assert.NotNull(detail.Candidate);
+        Assert.NotNull(detail.Prefilter);
+        Assert.Equal(page.Items[^1].LeadId, item.LeadId);                                   // analizsizler en sonda
+        Assert.Equal(11, (await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(MinScore: 0))).TotalCount);
+        Assert.Empty((await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(Category: ["OutOfScope"]))).Items);
+    }
+
+    [Fact]
+    public async Task List_analysis_summary_comes_from_the_detail_analysis_summary()
+    {
+        var source = TestSupport.NewDemoSource();
+
+        var page = await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(PageSize: 100));
+        foreach (var item in page.Items)
+        {
+            var detail = await source.GetLeadAsync(DemoIds.FintechCampaign, item.LeadId);
+            Assert.False(string.IsNullOrWhiteSpace(detail.Analysis!.Summary));
+            Assert.Equal(detail.Analysis.Summary, item.AnalysisSummary);
+        }
+    }
+
+    [Fact]
     public async Task Unscored_leads_do_not_match_a_score_filter_and_sort_last()
     {
         var source = TestSupport.NewDemoSourceWith(root =>
@@ -171,10 +206,10 @@ public class DemoLeadQueryTests
         var ascending = await source.GetLeadsAsync(DemoIds.FintechCampaign, new LeadQuery(Sort: "score_asc", PageSize: 100));
 
         Assert.Equal(12, all.TotalCount);
-        Assert.Null(all.Items[^1].Score.TotalScore);           // azalan sırada puansız en sonda
-        Assert.Null(all.Items[^1].Score.Category);
+        Assert.Null(all.Items[^1].Score!.TotalScore);           // azalan sırada puansız en sonda
+        Assert.Null(all.Items[^1].Score!.Category);
         Assert.Equal(11, ranged.TotalCount);                    // skor filtresi puansızı eşleştirmez
-        Assert.Null(ascending.Items[^1].Score.TotalScore);      // artan sırada da en sonda
+        Assert.Null(ascending.Items[^1].Score!.TotalScore);      // artan sırada da en sonda
     }
 
     [Theory]

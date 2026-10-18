@@ -47,7 +47,7 @@ public class DemoCampaignLifecycleTests
         var (source, campaign) = await NewCampaign("Ai", Product("B2B", "NL", ["E-ticaret", "SaaS"]));
 
         var current = await source.GetCurrentIcpAsync(campaign.Id);
-        var proposal = current.Proposal;
+        var proposal = current.AsProposal();
 
         Assert.True(proposal.IsMock);
         Assert.Equal("Ai", proposal.Mode);
@@ -60,7 +60,7 @@ public class DemoCampaignLifecycleTests
         Assert.NotEmpty(proposal.Profile.CompanySizes);
         Assert.NotEmpty(proposal.Profile.NeedSignals);
         Assert.False(string.IsNullOrWhiteSpace(proposal.ProposalVersion));
-        Assert.Null(current.Approved);
+        Assert.Null(current.AsApproved());
 
         var summary = await source.GetCampaignAsync(campaign.Id);
         Assert.Equal("Proposed", summary.IcpStatus);
@@ -72,7 +72,7 @@ public class DemoCampaignLifecycleTests
     {
         var (source, campaign) = await NewCampaign("Ai", Product("B2C"));
 
-        var profile = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal.Profile;
+        var profile = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal().Profile;
 
         Assert.Empty(profile.JobTitles);
         Assert.Empty(profile.CompanySizes);
@@ -84,7 +84,7 @@ public class DemoCampaignLifecycleTests
     {
         var (source, campaign) = await NewCampaign("Manual");
 
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
 
         Assert.Equal("Manual", proposal.Mode);
         Assert.False(proposal.IsMock);
@@ -101,7 +101,7 @@ public class DemoCampaignLifecycleTests
     public async Task Approving_returns_the_full_profile_with_a_new_profile_version_and_keeps_the_original_proposal_immutable()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
         var profile = proposal.Profile with { Industries = ["SaaS"], NegativeKeywords = [.. proposal.Profile.NegativeKeywords, "kripto"] };
 
         var first = await source.ApproveIcpAsync(campaign.Id, new ApproveIcpRequestDto(proposal.ProposalId, proposal.ProposalVersion, profile));
@@ -128,7 +128,7 @@ public class DemoCampaignLifecycleTests
         var current = await source.GetCurrentIcpAsync(DemoIds.FintechCampaign);
 
         await source.ApproveIcpAsync(DemoIds.FintechCampaign,
-            new ApproveIcpRequestDto(current.Proposal.ProposalId, current.Proposal.ProposalVersion, current.Proposal.Profile));
+            new ApproveIcpRequestDto(current.AsProposal().ProposalId, current.AsProposal().ProposalVersion, current.AsProposal().Profile));
 
         var summary = await source.GetCampaignAsync(DemoIds.FintechCampaign);
         Assert.Equal("Active", summary.Status);
@@ -139,7 +139,7 @@ public class DemoCampaignLifecycleTests
     public async Task A_stale_proposal_version_is_a_409_conflict_that_does_not_reveal_the_current_version()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
 
         source.SimulateProposalChange(campaign.Id);       // başka bir istemci öneriyi değiştirdi
         var problem = await Problem(() => source.ApproveIcpAsync(campaign.Id,
@@ -152,7 +152,7 @@ public class DemoCampaignLifecycleTests
         Assert.False(string.IsNullOrWhiteSpace(problem.TraceId));
 
         // Güncel sürümü yeniden yükleyen istemci onaylayabilir.
-        var reloaded = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var reloaded = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
         Assert.NotEqual(proposal.ProposalVersion, reloaded.ProposalVersion);
         var approved = await source.ApproveIcpAsync(campaign.Id, new ApproveIcpRequestDto(reloaded.ProposalId, reloaded.ProposalVersion, proposal.Profile));
         Assert.Equal("Approved", approved.Status);
@@ -162,7 +162,7 @@ public class DemoCampaignLifecycleTests
     public async Task A_superseded_proposal_cannot_be_approved()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var old = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var old = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
 
         var fresh = await source.ProposeIcpAsync(campaign.Id, new IcpProposeRequestDto("Manual", null));
 
@@ -176,7 +176,7 @@ public class DemoCampaignLifecycleTests
     public async Task Missing_version_or_arrays_are_validation_errors_keyed_by_request_paths()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
         var broken = proposal.Profile with { NegativeKeywords = null!, NeedSignals = null! };
 
         var problem = await Problem(() => source.ApproveIcpAsync(campaign.Id, new ApproveIcpRequestDto(proposal.ProposalId, "  ", broken)));
@@ -190,7 +190,7 @@ public class DemoCampaignLifecycleTests
     public async Task Countries_must_be_iso_codes_and_platforms_must_be_source_types()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
         var bad = proposal.Profile with { Countries = ["Britain"], PlatformSuggestions = ["Reddit (örnek)"] };
 
         var problem = await Problem(() => source.ApproveIcpAsync(campaign.Id, new ApproveIcpRequestDto(proposal.ProposalId, proposal.ProposalVersion, bad)));
@@ -202,7 +202,7 @@ public class DemoCampaignLifecycleTests
     public async Task Missing_foreign_and_unproposed_resources_all_return_the_same_404()
     {
         var (source, campaign) = await NewCampaign("Ai");
-        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).Proposal;
+        var proposal = (await source.GetCurrentIcpAsync(campaign.Id)).AsProposal();
         var request = new ApproveIcpRequestDto(proposal.ProposalId, proposal.ProposalVersion, proposal.Profile);
 
         var unknownCampaign = await Problem(() => source.ApproveIcpAsync(DemoIds.Unknown, request));
@@ -297,13 +297,13 @@ public class DemoCampaignLifecycleTests
 
         var badId = await Problem(() => source.ApproveIcpAsync(
             DemoIds.B2BCampaign,
-            new ApproveIcpRequestDto("not-a-guid", proposal.Proposal.ProposalVersion, proposal.Proposal.Profile)));
+            new ApproveIcpRequestDto("not-a-guid", proposal.AsProposal().ProposalVersion, proposal.AsProposal().Profile)));
         var badCountry = await Problem(() => source.ApproveIcpAsync(
             DemoIds.B2BCampaign,
             new ApproveIcpRequestDto(
-                proposal.Proposal.ProposalId,
-                proposal.Proposal.ProposalVersion,
-                proposal.Proposal.Profile with { Countries = ["ZZ"] })));
+                proposal.AsProposal().ProposalId,
+                proposal.AsProposal().ProposalVersion,
+                proposal.AsProposal().Profile with { Countries = ["ZZ"] })));
 
         Assert.Contains("proposalId", badId.Errors.Keys);
         Assert.Contains("profile.countries", badCountry.Errors.Keys);

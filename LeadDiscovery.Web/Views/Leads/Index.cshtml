@@ -208,7 +208,7 @@
                                         <div class="mobile-only">
                                             @if (row.Score is null)
                                             {
-                                                <span class="badge-cat cat-unknown">Puanlanamadı</span>
+                                                <span class="badge-cat cat-unknown">@(row.Analysed ? "Puanlanamadı" : "Analiz edilmedi")</span>
                                             }
                                             else
                                             {
@@ -225,14 +225,14 @@
                                         }
                                         else
                                         {
-                                            <span class="score-num score-num--empty">Skor yok</span>
+                                            <span class="score-num score-num--empty">@(row.Analysed ? "Skor yok" : "Analiz yok")</span>
                                         }
                                         <span class="score-cell__conf">Güven: @ConfidenceOf(row.Confidence)</span>
                                     </td>
                                     <td class="col-type">
                                         @if (row.Score is null)
                                         {
-                                            <span class="badge-cat cat-unknown">Puanlanamadı</span>
+                                            <span class="badge-cat cat-unknown">@(row.Analysed ? "Puanlanamadı" : "Analiz edilmedi")</span>
                                         }
                                         else
                                         {
