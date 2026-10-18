@@ -1,5 +1,5 @@
 {
-  "_uyari": "DEMO VERİSİ. Aşağıdaki kampanyalar, adaylar ve analizler kurgusaldır; hiçbir gerçek kişi, hesap veya kaynaktan alınmamıştır. Şekil docs/api-contracts/v1.md sözleşmesinin frontend yansımasıdır (bkz. ContractDtos.cs); sözleşmede tanımlı olmayan 'leads[].primarySignal/analysisSummary/intentLevel' yalnızca liste satırı içindir.",
+  "_uyari": "DEMO VERİSİ. Aşağıdaki kampanyalar, adaylar ve analizler kurgusaldır; hiçbir gerçek kişi, hesap veya kaynaktan alınmamıştır. Şekil docs/api-contracts/v1.md sözleşmesinin frontend yansımasıdır (bkz. ContractDtos.cs); sözleşmede tanımlı olmayan 'leads[].primarySignal/intentLevel' yalnızca liste satırı içindir (analysisSummary, detay analysis.summary alanından türetilir).",
   "campaigns": [
     {
       "id": "c0a00000-0000-4000-8000-000000000001",
@@ -154,7 +154,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000001",
           "primarySignal": "Seyahat kartı arıyor, yakında yurt dışına gidecek",
-          "analysisSummary": "Yakın tarihli seyahat planı olan ve kart seçeneklerini karşılaştıran kullanıcı; ürünle güçlü örtüşme.",
           "intentLevel": "High",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -223,6 +222,7 @@
               ],
               "whyNotHigher": ["Ücret beklentisini açıkça belirtmemiş","Aktivite tek topluluğa sınırlı"],
               "missingData": ["Gelir / bütçe aralığı"],
+              "summary": "Yakın tarihli seyahat planı olan ve kart seçeneklerini karşılaştıran kullanıcı; ürünle güçlü örtüşme.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -251,7 +251,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000002",
           "primarySignal": "Bütçe yönetimi için uygulama arıyor",
-          "analysisSummary": "Bütçe uygulaması arayan ve günlük kullanım beklentisi olan kullanıcı.",
           "intentLevel": "High",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -316,6 +315,7 @@
               "whyFit": ["Bütçe takibi doğrudan ürünün ana işlevi","Ücretsiz denemeye açık olduğunu belirtmiş"],
               "whyNotHigher": ["Kesin bir satın alma zamanı belirtmemiş"],
               "missingData": ["Kullandığı banka / kart"],
+              "summary": "Bütçe uygulaması arayan ve günlük kullanım beklentisi olan kullanıcı.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -344,7 +344,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000003",
           "primarySignal": "Maaşını yönetmek için uygulama arıyor",
-          "analysisSummary": "Maaş ve harcamalarını tek uygulamada toplamak isteyen kullanıcı; fiyat konusunda esnek görünüyor.",
           "intentLevel": "High",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -409,6 +408,7 @@
               "whyFit": ["Ürünün ana kullanım senaryosunu tarif ediyor","Son iki günde aktif"],
               "whyNotHigher": ["İlgi alanları ürünle kısmen örtüşüyor"],
               "missingData": ["Aylık ücret beklentisi"],
+              "summary": "Maaş ve harcamalarını tek uygulamada toplamak isteyen kullanıcı; fiyat konusunda esnek görünüyor.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -437,7 +437,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000004",
           "primarySignal": "Döviz kuru düşük kart araştırıyor",
-          "analysisSummary": "Kart karşılaştıran ama henüz karar aşamasında olmayan kullanıcı.",
           "intentLevel": "Medium",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -499,6 +498,7 @@
               "whyFit": ["Döviz kuru konusu ürünün değer önerisiyle örtüşüyor"],
               "whyNotHigher": ["Belirli bir satın alma zamanı yok","İlgisi karşılaştırma aşamasında"],
               "missingData": ["Seyahat planı","Bütçe"],
+              "summary": "Kart karşılaştıran ama henüz karar aşamasında olmayan kullanıcı.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -527,7 +527,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000005",
           "primarySignal": "Dijital bankaların avantajlarını öğreniyor",
-          "analysisSummary": "Dijital bankaları öğrenme aşamasında; ürüne ilgisi genel.",
           "intentLevel": "Medium",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -589,6 +588,7 @@
               "whyFit": ["Dijital bankacılık ICP sektörleriyle eşleşiyor"],
               "whyNotHigher": ["Satın alma niyeti dolaylı","Aktivite eski"],
               "missingData": ["Karar zamanı"],
+              "summary": "Dijital bankaları öğrenme aşamasında; ürüne ilgisi genel.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -617,7 +617,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000006",
           "primarySignal": "Öğrenciler için dijital banka soruyor",
-          "analysisSummary": "Öğrenci profili; fiyata duyarlı, ürünün ücretsiz katmanıyla ilgilenebilir.",
           "intentLevel": "Medium",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -679,6 +678,7 @@
               "whyFit": ["Bütçe takibi ilgisi var","Yakın tarihte aktif"],
               "whyNotHigher": ["Fiyat beklentisi ürünün ücretli planının altında olabilir"],
               "missingData": ["Gelir durumu"],
+              "summary": "Öğrenci profili; fiyata duyarlı, ürünün ücretsiz katmanıyla ilgilenebilir.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -707,7 +707,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000007",
           "primarySignal": "Bütçe yönetim yöntemi arıyor",
-          "analysisSummary": "Tablo mu uygulama mı diye düşünüyor; ilgi var ancak aktivite eski.",
           "intentLevel": "Medium",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -769,6 +768,7 @@
               "whyFit": ["Bütçe takibi ihtiyacı açık"],
               "whyNotHigher": ["Uygulamalara güvensizlik","Son aktivite 2+ hafta önce"],
               "missingData": ["Güncel aktivite","Bütçe"],
+              "summary": "Tablo mu uygulama mı diye düşünüyor; ilgi var ancak aktivite eski.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -797,7 +797,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000008",
           "primarySignal": "Yeni ödeme yöntemi denemeyi düşünüyor",
-          "analysisSummary": "Genel ödeme merakı; konum ve kaynak bilgisi eksik olduğundan kesin karar verilemedi.",
           "intentLevel": "Medium",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -859,6 +858,7 @@
               "whyFit": ["Ödeme yöntemlerine ilgi var"],
               "whyNotHigher": ["Bağlam yetersiz","Konum doğrulanamadı"],
               "missingData": ["Konum","Bütçe","Kullanım amacı"],
+              "summary": "Genel ödeme merakı; konum ve kaynak bilgisi eksik olduğundan kesin karar verilemedi.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -887,7 +887,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000009",
           "primarySignal": "Genel bilgi arıyor",
-          "analysisSummary": "Uluslararası ödeme konusunda bilgi topluyor; kısa vadede satın alma sinyali zayıf.",
           "intentLevel": "Low",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -949,6 +948,7 @@
               "whyFit": ["ICP ülkesinde ve konusunda"],
               "whyNotHigher": ["Satın alma niyeti düşük","Aktivite eski"],
               "missingData": ["Somut ihtiyaç"],
+              "summary": "Uluslararası ödeme konusunda bilgi topluyor; kısa vadede satın alma sinyali zayıf.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -977,7 +977,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000010",
           "primarySignal": "Yalnızca kampanya ve indirim arıyor",
-          "analysisSummary": "Kampanya odaklı; aktivite tarihi belirsiz olduğundan ayrıca incelenmesi önerilir.",
           "intentLevel": "Low",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -1039,6 +1038,7 @@
               "whyFit": ["Kredi kartı konusuyla ilgili"],
               "whyNotHigher": ["Kampanya dışında ürün ilgisi yok","Fiyat odaklı"],
               "missingData": ["Konum","Aktivite tarihi"],
+              "summary": "Kampanya odaklı; aktivite tarihi belirsiz olduğundan ayrıca incelenmesi önerilir.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -1067,7 +1067,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000011",
           "primarySignal": "Sadece indirim ve cashback arıyor",
-          "analysisSummary": "Fiyat odaklı, ürünün ücretli özelliklerine ilgisi düşük.",
           "intentLevel": "Low",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -1129,6 +1128,7 @@
               "whyFit": ["Bütçe uygulaması konusunda gönderi paylaşmış"],
               "whyNotHigher": ["Ücretli ürüne ilgi yok","Aktivite eski"],
               "missingData": [],
+              "summary": "Fiyat odaklı, ürünün ücretli özelliklerine ilgisi düşük.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",
@@ -1157,7 +1157,6 @@
         {
           "leadId": "f0a00000-0000-4000-8000-000000000012",
           "primarySignal": "Yatırım platformu arıyor (negatif kriter)",
-          "analysisSummary": "Yatırım odaklı; ürün kapsamı dışında. Negatif anahtar kelime eşleşmesi.",
           "intentLevel": "Low",
           "detail": {
             "campaignId": "c0a00000-0000-4000-8000-000000000001",
@@ -1219,6 +1218,7 @@
               "whyFit": [],
               "whyNotHigher": ["Yatırım odaklı; ürün kapsamı dışında","Negatif anahtar kelime: yatırım tavsiyesi / trading"],
               "missingData": [],
+              "summary": "Yatırım odaklı; ürün kapsamı dışında. Negatif anahtar kelime eşleşmesi.",
               "provider": "deterministic-mock",
               "model": "mock-analysis-v1",
               "promptVersion": "lead-analysis-v1",

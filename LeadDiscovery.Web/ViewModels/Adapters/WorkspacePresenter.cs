@@ -162,20 +162,23 @@ public sealed class WorkspacePresenter
         var current = campaign is null ? null : await OrNull(() => _data.GetCurrentIcpAsync(campaignId, ct));
         if (campaign is null || current is null) return null;
 
-        var proposal = current.Proposal;
-        var product = await OrNull(() => _data.GetProductAsync(campaign.Product.Id, ct));
+        // Düz GET .../icp (v1 §6.3): özgün öneri her zaman ayrıca okunur — karşılaştırma tabanı ve değişmez alanlar oradadır.
+        var original = await OrNull(() => _data.GetIcpProposalAsync(campaignId, current.ProposalId, ct));
+        if (original is null) return null;
 
-        // Önerilen değerler: onaylıysa özgün öneri (karşılaştırma için değişmez), değilse güncel öneri.
-        var baseline = proposal;
-        if (current.Approved is { } approved && approved.ProposalId == proposal.ProposalId)
-            baseline = await OrNull(() => _data.GetIcpProposalAsync(campaignId, proposal.ProposalId, ct)) ?? proposal;
+        var proposal = original with { ProposalVersion = current.ProposalVersion, Revision = current.IsApproved ? original.Revision : current.Revision };
+        var approvedIcp = current.IsApproved && current.ProfileVersion is not null && current.ApprovedAt is not null
+            ? new ApprovedIcpDto(current.CampaignId, current.ProposalId, current.ProposalVersion, current.ProfileVersion,
+                current.Revision, current.Status, current.Profile, current.IsMock, current.ApprovedAt.Value)
+            : null;
+        var product = await OrNull(() => _data.GetProductAsync(campaign.Product.Id, ct));
 
         // Gönderilen sürüm güncelle uyuşmuyorsa (başka biri önerinin sürümünü değiştirdi) kullanıcı uyarılır.
         var changed = markProposalChanged
                       || (edited?.ProposalVersion is { } postedVersion && postedVersion != proposal.ProposalVersion)
                       || (edited?.ProposalId is { } postedId && postedId != proposal.ProposalId);
 
-        return WorkspaceMapper.ToIcpReview(campaign, product, proposal, baseline, current.Approved, edited, changed);
+        return WorkspaceMapper.ToIcpReview(campaign, product, proposal, original, approvedIcp, edited, changed);
     }
 
     /// <summary>

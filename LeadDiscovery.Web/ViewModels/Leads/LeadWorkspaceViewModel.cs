@@ -22,7 +22,8 @@ public sealed record LeadRowViewModel(
     bool ReviewRequired,
     string? ReviewReason,
     bool IsMock,
-    bool IsSelected);
+    bool IsSelected,
+    bool Analysed);
 
 public sealed record BreakdownRowViewModel(
     string Criterion,
@@ -61,6 +62,9 @@ public sealed class LeadDetailViewModel
     public string? SourceUrl { get; init; }
     public string CollectedText { get; init; } = string.Empty;
     public IReadOnlyList<string> PublicSignals { get; init; } = [];
+    /// <summary>false: aday henüz analiz edilmedi (v1 §11.1). Skor, metrik ve kanıt alanları boştur; sıfır gösterilmez.</summary>
+    public bool Analysed { get; init; }
+    public string Summary { get; init; } = string.Empty;
     public int? Score { get; init; }
     public LeadCategory Category { get; init; }
     public int Confidence { get; init; }

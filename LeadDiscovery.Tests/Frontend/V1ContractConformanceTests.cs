@@ -163,6 +163,18 @@ public sealed partial class V1ContractConformanceTests
     }
 
     [Fact]
+    public void Current_icp_is_the_flat_object_of_section_6_3()
+    {
+        var text = string.Join('\n', Doc.Value.Lines("### 6.3"));
+        var braces = System.Text.RegularExpressions.Regex.Match(text, @"`\{ (campaignId[^}]*) \}`");
+        Assert.True(braces.Success, "v1.md §6.3 düz yanıt alan listesi bulunamadı.");
+
+        var documented = braces.Groups[1].Value.Split(',').Select(f => f.Trim()).Order(StringComparer.Ordinal);
+        Assert.Equal(documented, Names(typeof(CurrentIcpDto)).Where(n => n != "isApproved").Order(StringComparer.Ordinal));
+        Assert.Contains("one flat object", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Problem_types_match_the_urns_in_section_12()
     {
         var types = Doc.Value.JsonBlocks("## 12")
@@ -240,6 +252,8 @@ public sealed partial class V1ContractConformanceTests
 
             return tables;
         }
+
+        public IEnumerable<string> Lines(string headingPrefix) => SectionLines(headingPrefix);
 
         public List<string> JsonBlocks(string headingPrefix)
         {

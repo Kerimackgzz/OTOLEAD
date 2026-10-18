@@ -16,8 +16,8 @@
             }
             else
             {
-                <span class="detail-score__empty">Skor yok</span>
-                <span class="badge-cat cat-unknown">Puanlanamadı</span>
+                <span class="detail-score__empty">@(Model.Analysed ? "Skor yok" : "Analiz yok")</span>
+                <span class="badge-cat cat-unknown">@(Model.Analysed ? "Puanlanamadı" : "Analiz edilmedi")</span>
             }
         </div>
     </div>
@@ -29,10 +29,23 @@
         @if (!string.IsNullOrEmpty(Model.CompanySizeBand)) { <span class="tag">@Model.CompanySizeBand</span> }
     </div>
 
-    <div class="confidence-row">
-        <span>Güven düzeyi: <strong>@Model.ConfidenceLevel</strong> <span class="text-muted-ink tabular">(@Model.Confidence/100)</span></span>
-        <div class="meter" aria-hidden="true"><span style="width:@(Model.Confidence)%"></span></div>
-    </div>
+    @if (!Model.Analysed)
+    {
+        <div class="notice notice-info mt-3" role="status">
+            <partial name="_Icon" model="@("info")" />
+            <div>
+                <span class="notice__title">Henüz analiz edilmedi</span>
+                Bu aday için analiz sonucu yok; skor, metrik ve kanıt gösterilemiyor. Skor sıfır değildir, hesaplanmamıştır.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="confidence-row">
+            <span>Güven düzeyi: <strong>@Model.ConfidenceLevel</strong> <span class="text-muted-ink tabular">(@Model.Confidence/100)</span></span>
+            <div class="meter" aria-hidden="true"><span style="width:@(Model.Confidence)%"></span></div>
+        </div>
+    }
 
     @if (Model.ReviewRequired)
     {
@@ -48,6 +61,23 @@
             <h3 id="d-signals">Herkese açık sinyaller</h3>
             @foreach (var signal in Model.PublicSignals) { <blockquote class="quote">“@signal”</blockquote> }
             <p class="form-hint">Toplanma: @Model.CollectedText</p>
+        </section>
+    }
+
+    @if (!Model.Analysed)
+    {
+        <dl class="kv mt-3">
+            <dt>Aday kaynağı</dt>
+            <dd>@if (Model.SourceUrl is not null) { <a href="@Model.SourceUrl" rel="noopener noreferrer" target="_blank">@Model.SourceType</a> } else { <text>@Model.SourceType · bağlantı yok</text> }</dd>
+        </dl>
+    }
+    else
+    {
+    @if (!string.IsNullOrWhiteSpace(Model.Summary))
+    {
+        <section class="detail-section" aria-labelledby="d-summary">
+            <h3 id="d-summary">Analiz özeti</h3>
+            <p class="mb-0">@Model.Summary</p>
         </section>
     }
 
@@ -149,4 +179,5 @@
             <dd>@if (Model.SourceUrl is not null) { <a href="@Model.SourceUrl" rel="noopener noreferrer" target="_blank">@Model.SourceType</a> } else { <text>@Model.SourceType · bağlantı yok</text> }</dd>
         </dl>
     </details>
+    }
 </div>

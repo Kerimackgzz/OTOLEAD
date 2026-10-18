@@ -194,9 +194,9 @@ public sealed class LeadStatePagesTests
         await using var rig = await StartAsync();
         rig.Source.LeadDetailTransform = detail => detail with
         {
-            Analysis = detail.Analysis with
+            Analysis = detail.Analysis! with
             {
-                Metrics = [detail.Analysis.Metrics[0] with { EvidenceIds = ["ev-yok"] }, .. detail.Analysis.Metrics.Skip(1)]
+                Metrics = [detail.Analysis!.Metrics[0] with { EvidenceIds = ["ev-yok"] }, .. detail.Analysis!.Metrics.Skip(1)]
             }
         };
 
@@ -218,12 +218,12 @@ public sealed class LeadStatePagesTests
         rig.Source.LeadDetailTransform = detail => detail with
         {
             Candidate = detail.Candidate with { SourceUrl = "https://user:password@example.org/profile" },
-            Analysis = detail.Analysis with
+            Analysis = detail.Analysis! with
             {
                 Evidence =
                 [
-                    detail.Analysis.Evidence[0] with { SourceUrl = "https://token@example.org/evidence" },
-                    detail.Analysis.Evidence[1] with { SourceUrl = "https://example.org/kanit?a=1&b=2" }
+                    detail.Analysis!.Evidence[0] with { SourceUrl = "https://token@example.org/evidence" },
+                    detail.Analysis!.Evidence[1] with { SourceUrl = "https://example.org/kanit?a=1&b=2" }
                 ]
             }
         };
@@ -263,6 +263,34 @@ public sealed class LeadStatePagesTests
         Assert.Equal(9, doc.QuerySelectorAll("#lead-detail .breakdown li").Length);
         Assert.Empty(doc.QuerySelectorAll("#lead-detail .breakdown .meter"));        // ham puanı olmayan ölçüt çubuksuz
         PageAudit.AssertAll(doc, Leads);
+    }
+
+    [Fact]
+    public async Task A_lead_without_analysis_shows_the_not_analysed_state_and_never_a_zero()
+    {
+        var demo = TestSupport.NewDemoSourceWith(root => TestSupport.MakeUnanalysed(root, 12));
+        await using var rig = await StartAsync(demo);
+
+        var doc = await rig.Client.GetDocumentAsync($"{Leads}?selected={DemoIds.Lead(12)}");
+        var row = doc.QuerySelector($"tr[data-lead-id='{DemoIds.Lead(12)}']")!;
+        var cell = row.QuerySelector(".score-cell")!;
+
+        Assert.Contains("Analiz yok", cell.TextContent, StringComparison.Ordinal);
+        Assert.Null(cell.QuerySelector(".meter"));
+        Assert.DoesNotContain("0", Regex.Replace(cell.QuerySelector(".score-num")!.TextContent, @"\s", string.Empty), StringComparison.Ordinal);
+        Assert.Contains("Analiz edilmedi", row.QuerySelector(".col-type")!.TextContent, StringComparison.Ordinal);
+
+        var panel = Flat(doc.QuerySelector("#lead-detail")!.TextContent);
+        Assert.Contains("Henüz analiz edilmedi", panel, StringComparison.Ordinal);
+        Assert.Contains("Skor sıfır değildir, hesaplanmamıştır", panel, StringComparison.Ordinal);
+        Assert.Empty(doc.QuerySelectorAll("#lead-detail .breakdown li"));
+        Assert.Empty(doc.QuerySelectorAll("#lead-detail li[id^=evidence-]"));
+        Assert.DoesNotContain("Güven düzeyi", panel, StringComparison.Ordinal);
+        PageAudit.AssertAll(doc, Leads);
+
+        var fragment = await rig.Client.GetAsync($"{Leads}/{DemoIds.Lead(12)}/detail");
+        Assert.Equal(HttpStatusCode.OK, fragment.StatusCode);
+        Assert.Contains("Henüz analiz edilmedi", await VisibleTextAsync(await fragment.Content.ReadAsStringAsync()), StringComparison.Ordinal);
     }
 
     [Fact]

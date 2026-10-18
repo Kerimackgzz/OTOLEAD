@@ -147,6 +147,8 @@ public sealed class LeadPagesTests : IClassFixture<LeadHostFixture>
         Assert.Contains("Eksik bilgiler", text, StringComparison.Ordinal);
         Assert.Contains("Gelir / bütçe aralığı", text, StringComparison.Ordinal);
         Assert.Contains("Güven düzeyi: Yüksek", text, StringComparison.Ordinal);
+        Assert.Contains("Analiz özeti", text, StringComparison.Ordinal);
+        Assert.Contains("Yakın tarihli seyahat planı olan", text, StringComparison.Ordinal);
         Assert.Contains("Toplam skor Backend tarafından hesaplanır", text, StringComparison.Ordinal);
         var scoreOwner = panel.QuerySelectorAll("dt").Single(term => term.TextContent.Trim() == "Skor sahibi");
         Assert.Equal("Backend", scoreOwner.NextElementSibling!.TextContent.Trim());

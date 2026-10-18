@@ -15,9 +15,9 @@ public static class LeadMapper
             candidate.DisplayName,
             $"{ViewText.SourceType(candidate.SourceType, candidate.IsMock)} · {ViewText.Date(candidate.CollectedAt)}",
             candidate.SourceType,
-            item.Score.TotalScore,
-            LeadCategoryExtensions.ParseCategory(item.Score.Category),
-            item.Score.Confidence,
+            item.Score?.TotalScore,
+            LeadCategoryExtensions.ParseCategory(item.Score?.Category),
+            item.Score?.Confidence ?? 0,
             item.PrimarySignal ?? "—",
             item.AnalysisSummary ?? string.Empty,
             ViewText.Intent(item.IntentLevel),
@@ -25,13 +25,42 @@ public static class LeadMapper
             item.PrefilterDecision == "NeedsReview",
             item.ReviewReason,
             candidate.IsMock,
-            item.LeadId == selectedId);
+            item.LeadId == selectedId,
+            item.Score is not null);
     }
 
     public static LeadDetailViewModel ToDetail(LeadDetailDto detail)
     {
         var candidate = detail.Candidate;
         var analysis = detail.Analysis;
+        var score = detail.Score;
+
+        // v1 §11.1: analizi olmayan adayda analysis ve score birlikte null'dır. Yalnızca biri null ise yanıt tutarsızdır.
+        if ((analysis is null) != (score is null))
+            throw new InvalidDataException("Lead analysis and score must both be present or both be null.");
+
+        if (analysis is null || score is null)
+            return new LeadDetailViewModel
+            {
+                Id = candidate.Id,
+                CampaignId = detail.CampaignId,
+                DisplayName = candidate.DisplayName,
+                CompanyName = candidate.CompanyName,
+                JobTitle = candidate.JobTitle,
+                Location = candidate.Location,
+                Industry = candidate.Industry,
+                CompanySizeBand = candidate.CompanySizeBand,
+                SourceType = ViewText.SourceType(candidate.SourceType, candidate.IsMock),
+                SourceUrl = ViewText.SafeUrl(candidate.SourceUrl),
+                CollectedText = ViewText.Date(candidate.CollectedAt),
+                PublicSignals = candidate.PublicSignals,
+                Analysed = false,
+                PrefilterDecision = detail.Prefilter.Decision,
+                ReviewRequired = detail.Prefilter.Decision == "NeedsReview",
+                ReviewReason = detail.Prefilter.ReviewReason,
+                CandidateIsMock = candidate.IsMock
+            };
+
         var evidenceIds = analysis.Evidence.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         if (evidenceIds.Count != analysis.Evidence.Count
             || analysis.Metrics.SelectMany(item => item.EvidenceIds)
@@ -55,18 +84,20 @@ public static class LeadMapper
             SourceUrl = ViewText.SafeUrl(candidate.SourceUrl),
             CollectedText = ViewText.Date(candidate.CollectedAt),
             PublicSignals = candidate.PublicSignals,
-            Score = detail.Score.TotalScore,
-            Category = LeadCategoryExtensions.ParseCategory(detail.Score.Category),
-            Confidence = detail.Score.Confidence,
-            ConfidenceLevel = ViewText.ConfidenceLevel(detail.Score.Confidence),
-            Breakdown = detail.Score.Breakdown.Select(item => new BreakdownRowViewModel(
+            Analysed = true,
+            Summary = analysis.Summary,
+            Score = score.TotalScore,
+            Category = LeadCategoryExtensions.ParseCategory(score.Category),
+            Confidence = score.Confidence,
+            ConfidenceLevel = ViewText.ConfidenceLevel(score.Confidence),
+            Breakdown = score.Breakdown.Select(item => new BreakdownRowViewModel(
                 item.Criterion, ViewText.Criterion(item.Criterion), item.RawScore, item.Weight, item.WeightedScore)).ToList(),
             Metrics = analysis.Metrics.Select(item => new MetricRowViewModel(
                 item.Criterion, ViewText.Criterion(item.Criterion), item.Value, item.Summary, item.EvidenceIds)).ToList(),
             WhyFit = analysis.WhyFit,
             WhyNotHigher = analysis.WhyNotHigher,
             MissingData = analysis.MissingData,
-            WeightVersion = detail.Score.WeightVersion,
+            WeightVersion = score.WeightVersion,
             NeedSignals = analysis.NeedSignals.Select(item => new NeedSignalViewModel(item.Summary, item.EvidenceIds)).ToList(),
             Evidence = analysis.Evidence.Select(item => new EvidenceRowViewModel(
                 item.Id, ViewText.SourceType(item.SourceType, analysis.IsMock), item.Summary,
