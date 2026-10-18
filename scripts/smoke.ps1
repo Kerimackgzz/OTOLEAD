@@ -1,0 +1,175 @@
+<#
+.SYNOPSIS
+  Sprint 1 smoke test (Issue #15): drives a RUNNING LeadDiscovery host over real HTTP.
+
+.DESCRIPTION
+  register -> campaign + mock ICP proposal -> ICP approval -> research job (API, same cookie) ->
+  worker -> lead list + detail -> tenant isolation -> sign out.
+  Every check prints PASS/FAIL; any FAIL makes the exit code 1. The host is expected to use mock AI and the mock
+  source only (DEMO). This script never talks to a live LLM or platform.
+
+.EXAMPLE
+  pwsh -File scripts/smoke.ps1 -BaseUrl http://127.0.0.1:5080
+#>
+param(
+  [string]$BaseUrl = 'http://127.0.0.1:5080',
+  [int]$WorkerTimeoutSeconds = 90
+)
+
+$ErrorActionPreference = 'Stop'
+$script:failures = New-Object System.Collections.Generic.List[string]
+
+function Check([string]$name, [bool]$ok, [string]$detail = '') {
+  if ($ok) { Write-Output "PASS  $name" }
+  else { Write-Output "FAIL  $name $detail"; $script:failures.Add($name) }
+}
+
+function Send($session, [string]$method, [string]$path, $body = $null, [hashtable]$headers = @{}) {
+  $p = @{
+    Uri = "$BaseUrl$path"; Method = $method; WebSession = $session; MaximumRedirection = 0
+    SkipHttpErrorCheck = $true; Headers = $headers
+  }
+  if ($null -ne $body) { $p.Body = $body }
+  Invoke-WebRequest @p
+}
+
+function Token($session, [string]$path) {
+  $r = Send $session 'GET' $path
+  $m = [regex]::Match($r.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"')
+  if (-not $m.Success) { throw "No antiforgery token on $path (HTTP $($r.StatusCode))" }
+  [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value)
+}
+
+function Form($session, [string]$path, [hashtable]$fields) {
+  $fields['__RequestVerificationToken'] = Token $session $path
+  Send $session 'POST' $path $fields
+}
+
+function NewSession { $s = $null; Invoke-WebRequest -Uri "$BaseUrl/health" -SessionVariable s -SkipHttpErrorCheck | Out-Null; $s }
+
+function Location($r) { if ($r.Headers.Location) { [string]($r.Headers.Location | Select-Object -First 1) } else { '' } }
+
+$password = 'Str0ng!Passw0rd'
+
+# 1. Host and anonymous behaviour
+$health = Send (NewSession) 'GET' '/health'
+Check 'health endpoint is 200' ($health.StatusCode -eq 200) "HTTP $($health.StatusCode)"
+
+$anon = NewSession
+$root = Send $anon 'GET' '/'
+Check 'anonymous / redirects to sign-in' ($root.StatusCode -eq 302 -and (Location $root) -match '/account/login') "HTTP $($root.StatusCode) $(Location $root)"
+$api = Send $anon 'GET' '/api/v1/campaigns'
+Check 'anonymous API call is 401 without redirect' ($api.StatusCode -eq 401 -and -not (Location $api)) "HTTP $($api.StatusCode)"
+$loginPage = Send $anon 'GET' '/account/login'
+Check 'login page renders' ($loginPage.StatusCode -eq 200) "HTTP $($loginPage.StatusCode)"
+$css = [regex]::Match($loginPage.Content, 'href="([^"]+\.css[^"]*)"')
+if ($css.Success) {
+  $asset = Send $anon 'GET' ([System.Net.WebUtility]::HtmlDecode($css.Groups[1].Value))
+  Check 'static assets load before sign-in' ($asset.StatusCode -eq 200) "HTTP $($asset.StatusCode)"
+}
+
+# 2. Register (Identity cookie)
+$alice = NewSession
+$email = "smoke-$([guid]::NewGuid().ToString('N'))@example.test"
+$reg = Form $alice '/account/register' @{ Email = $email; Password = $password; ConfirmPassword = $password }
+Check 'register succeeds and redirects' ($reg.StatusCode -eq 302) "HTTP $($reg.StatusCode)"
+$landing = Send $alice 'GET' '/'
+Check 'signed-in / goes to /campaigns' ($landing.StatusCode -eq 302 -and (Location $landing) -eq '/campaigns') "HTTP $($landing.StatusCode) $(Location $landing)"
+$list = Send $alice 'GET' '/campaigns'
+Check '/campaigns renders with DEMO marker' ($list.StatusCode -eq 200 -and $list.Content -match 'DEMO') "HTTP $($list.StatusCode)"
+
+# 3. Campaign + mock ICP
+$created = Form $alice '/campaigns/new' @{
+  Name = 'Smoke virtual cards'; Description = 'Travel-friendly virtual cards without foreign fees'
+  SalesModel = 'B2C'; Country = 'GB'; TargetIndustries = 'Fintech'; UseIcpProposal = 'true'
+}
+Check 'campaign created and redirected to ICP review' ($created.StatusCode -eq 302) "HTTP $($created.StatusCode)"
+$cm = [regex]::Match((Location $created), '/campaigns/([0-9a-f-]{36})/icp')
+Check 'campaign id present in redirect' $cm.Success (Location $created)
+if (-not $cm.Success) { Write-Output "ABORT cannot continue without a campaign id"; exit 1 }
+$campaignId = $cm.Groups[1].Value
+
+$review = Send $alice 'GET' "/campaigns/$campaignId/icp"
+Check 'ICP review page renders with mock/DEMO badge' ($review.StatusCode -eq 200 -and $review.Content -match 'badge-demo') "HTTP $($review.StatusCode)"
+$proposalId = [System.Net.WebUtility]::HtmlDecode([regex]::Match($review.Content, 'name="ProposalId" value="([^"]+)"').Groups[1].Value)
+$pver = [System.Net.WebUtility]::HtmlDecode([regex]::Match($review.Content, 'name="ProposalVersion" value="([^"]+)"').Groups[1].Value)
+Check 'mock ICP proposal present' ($proposalId -ne '' -and $pver -ne '')
+
+$approved = Form $alice "/campaigns/$campaignId/icp" @{
+  ProposalId = $proposalId; ProposalVersion = $pver; Segments = 'Everyday card users'; Countries = 'GB'
+  Industries = ''; SubIndustries = ''; CompanySizes = ''; JobTitles = ''; Interests = 'travel'
+  PositiveKeywords = 'virtual card'; NegativeKeywords = ''; NeedSignals = 'foreign transaction fees'; PlatformSuggestions = 'Mock'
+}
+Check 'ICP approval succeeds' ($approved.StatusCode -eq 302) "HTTP $($approved.StatusCode)"
+
+$before = Send $alice 'GET' "/campaigns/$campaignId/leads"
+Check 'lead page is empty-but-OK before research' ($before.StatusCode -eq 200) "HTTP $($before.StatusCode)"
+
+# 4. Research job through the API with the same cookie
+$csrfResp = Send $alice 'GET' '/api/v1/security/csrf-token'
+$csrf = ($csrfResp.Content | ConvertFrom-Json).requestToken
+Check 'CSRF token endpoint answers' ($csrfResp.StatusCode -eq 200 -and $csrf) "HTTP $($csrfResp.StatusCode)"
+$noCsrf = Send $alice 'POST' "/api/v1/campaigns/$campaignId/research-jobs" '{"sources":["Mock"]}' @{ 'Content-Type' = 'application/json' }
+Check 'API POST without CSRF token is 400' ($noCsrf.StatusCode -eq 400) "HTTP $($noCsrf.StatusCode)"
+$job = Send $alice 'POST' "/api/v1/campaigns/$campaignId/research-jobs" '{"sources":["Mock"]}' @{ 'Content-Type' = 'application/json'; 'X-CSRF-TOKEN' = $csrf }
+Check 'research job accepted (202)' ($job.StatusCode -eq 202) "HTTP $($job.StatusCode) $($job.Content)"
+$jobId = if ($job.StatusCode -eq 202) { ($job.Content | ConvertFrom-Json).id } else { '' }
+
+# 5. The real BackgroundService worker picks the job up
+$status = ''
+$deadline = (Get-Date).AddSeconds($WorkerTimeoutSeconds)
+while ($jobId -and (Get-Date) -lt $deadline) {
+  $s = Send $alice 'GET' "/api/v1/campaigns/$campaignId/research-jobs/$jobId"
+  $status = ($s.Content | ConvertFrom-Json).status
+  if ($status -in @('Completed', 'Failed', 'Blocked', 'Cancelled')) { break }
+  Start-Sleep -Seconds 2
+}
+Check 'research job reaches Completed' ($status -eq 'Completed') "status=$status"
+
+# 6. Leads: list, detail, mock labelling, no internal fields
+$leads = Send $alice 'GET' "/campaigns/$campaignId/leads"
+Check 'lead page shows mock candidates' ($leads.StatusCode -eq 200 -and $leads.Content -match 'demo_') "HTTP $($leads.StatusCode)"
+Check 'lead page is labelled DEMO / mock' ($leads.Content -match 'badge-demo' -and $leads.Content -match 'DEMO')
+Check 'no internal source key leaks into HTML' ($leads.Content -notmatch 'sourceKey|Mock:demo-c-')
+$du = [regex]::Match($leads.Content, 'data-detail-url="([^"]+)"')
+Check 'lead detail link present' $du.Success
+if ($du.Success) {
+  $detailUrl = [System.Net.WebUtility]::HtmlDecode($du.Groups[1].Value)
+  $detail = Send $alice 'GET' $detailUrl $null @{ 'X-Requested-With' = 'fetch' }
+  Check 'lead detail fragment is 200' ($detail.StatusCode -eq 200 -and $detail.Content.Length -gt 0) "HTTP $($detail.StatusCode)"
+}
+$apiLeads = Send $alice 'GET' "/api/v1/campaigns/$campaignId/leads"
+$page = $apiLeads.Content | ConvertFrom-Json
+Check 'API lead list uses items/page/pageSize/totalCount envelope' (
+  $apiLeads.StatusCode -eq 200 -and $page.PSObject.Properties.Name -contains 'items' -and $page.PSObject.Properties.Name -contains 'totalCount' -and
+  $page.PSObject.Properties.Name -notcontains 'totalItems' -and $page.PSObject.Properties.Name -notcontains 'totalPages')
+Check 'API leads exist and carry mock source' ($page.totalCount -gt 0 -and $page.items[0].candidate.isMock -eq $true -and $page.items[0].candidate.sourceType -eq 'Mock')
+Check 'API list leaks no internal ids' ($apiLeads.Content -notmatch 'sourceKey|sourceExternalId')
+Check 'API score comes from the backend (non-null for analysed leads)' ($null -ne $page.items[0].score)
+
+# 7. Tenant isolation
+$bob = NewSession
+$bemail = "smoke-$([guid]::NewGuid().ToString('N'))@example.test"
+$breg = Form $bob '/account/register' @{ Email = $bemail; Password = $password; ConfirmPassword = $password }
+Check 'second user registers' ($breg.StatusCode -eq 302) "HTTP $($breg.StatusCode)"
+foreach ($path in @("/campaigns/$campaignId/icp", "/campaigns/$campaignId/leads", "/campaigns/$campaignId/edit", "/api/v1/campaigns/$campaignId", "/api/v1/campaigns/$campaignId/leads")) {
+  $r = Send $bob 'GET' $path
+  Check "other user gets 404 for $path" ($r.StatusCode -eq 404 -and $r.Content -notmatch 'Smoke virtual cards|demo_') "HTTP $($r.StatusCode)"
+}
+
+# 8. Sign out
+$lt = Token $alice '/campaigns'
+$out = Send $alice 'POST' '/account/logout' @{ __RequestVerificationToken = $lt }
+Check 'logout succeeds' ($out.StatusCode -eq 302) "HTTP $($out.StatusCode)"
+$after = Send $alice 'GET' "/campaigns/$campaignId/leads"
+Check 'after logout pages redirect to sign-in' ($after.StatusCode -eq 302 -and (Location $after) -match '/account/login') "HTTP $($after.StatusCode)"
+$afterApi = Send $alice 'GET' '/api/v1/campaigns'
+Check 'after logout API is 401' ($afterApi.StatusCode -eq 401) "HTTP $($afterApi.StatusCode)"
+
+if ($script:failures.Count -gt 0) {
+  Write-Output ''
+  Write-Output "SMOKE FAILED: $($script:failures.Count) check(s): $($script:failures -join '; ')"
+  exit 1
+}
+Write-Output ''
+Write-Output 'SMOKE PASSED (mock/DEMO data only; no live LLM or platform was contacted).'

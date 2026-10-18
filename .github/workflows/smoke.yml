@@ -1,0 +1,94 @@
+name: Smoke
+
+# Sprint 1 smoke test (Issue #15). Manual only: it boots the real web host against PostgreSQL and drives it over HTTP.
+# Mock AI and the mock candidate source only; no live LLM or platform is ever contacted.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: leaddiscovery_smoke
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d leaddiscovery_smoke"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=leaddiscovery_smoke;Username=postgres;Password=postgres
+      ASPNETCORE_URLS: http://127.0.0.1:5080
+      ASPNETCORE_ENVIRONMENT: Production
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build web host
+        run: dotnet build LeadDiscovery.Web/LeadDiscovery.Web.csproj --configuration Release
+
+      - name: Apply migrations
+        run: |
+          dotnet tool install --global dotnet-ef --version "10.0.*"
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          dotnet ef database update \
+            --project LeadDiscovery.Infrastructure \
+            --startup-project LeadDiscovery.Web \
+            --configuration Release \
+            --no-build
+
+      - name: Start host
+        run: |
+          nohup dotnet LeadDiscovery.Web/bin/Release/net10.0/LeadDiscovery.Web.dll > host.log 2>&1 &
+          echo $! > host.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5080/health > /dev/null; then echo "host is up"; exit 0; fi
+            sleep 1
+          done
+          echo "host did not start"; cat host.log; exit 1
+
+      - name: Run smoke
+        shell: pwsh
+        run: ./scripts/smoke.ps1 -BaseUrl http://127.0.0.1:5080 | Tee-Object -FilePath smoke-result.txt
+
+      - name: Publish result
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Smoke result"
+            echo '```'
+            cat smoke-result.txt 2>/dev/null || echo "smoke did not produce output"
+            echo '```'
+            echo "## Host log (tail)"
+            echo '```'
+            tail -n 60 host.log 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop host
+        if: always()
+        run: kill "$(cat host.pid)" 2>/dev/null || true
