@@ -4,7 +4,7 @@
 - Tarih: 2026-10-13
 - Issue: #10 FRONT-03 (Lead sonuç ekranını API v1'e uyarlama)
 - Branch / PR: `feat/frontend-leads` — PR #25
-- Son okunan main commit: `0e3303b` (#31 BACK-02, #34 AI-03, #43/#44 durum güncellemeleri ve #45 handoff protokolü dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
+- Son okunan main commit: `d8d4aea` (INTEG-01 #51–#54 ve ADR-020 dahil). `docs/api-contracts/v1.md`, ortak promptlar ve durum/karar/blokaj raporları yeniden okundu.
 
 ## Teslimat durumu
 
@@ -104,14 +104,14 @@ Paylaşılan hiçbir sözleşme **değiştirilmedi**. `docs/api-contracts/v1.md`
 
 ## Çalıştırılan testler ve sonuçları
 
-Güncel `main` (`0e3303b`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `0e3303b`):
+Güncel `main` (`d8d4aea`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `d8d4aea`):
 
 | Komut | Sonuç |
 |---|---|
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **822/822 geçti** (461 Frontend + 361 Backend/AI) |
+| `dotnet test -c Release --no-build` | **996/996 geçti** (469 Frontend + 527 Backend/AI) |
 | `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
