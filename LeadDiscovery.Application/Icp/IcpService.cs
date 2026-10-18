@@ -159,7 +159,7 @@ public sealed class IcpService(
             suggestion = await suggestions.SuggestAsync(
                 new IcpSuggestionRequest
                 {
-                    Product = ToBrief(campaign.Product),
+                    Product = ProductBriefMapper.ToBrief(campaign.Product),
                     AdditionalContext = string.IsNullOrWhiteSpace(additionalContext) ? null : additionalContext.Trim()
                 },
                 cancellationToken);
@@ -208,23 +208,6 @@ public sealed class IcpService(
         proposal.PromptVersion = suggestion.Provenance.PromptVersion;
         proposal.IsMock = suggestion.Provenance.IsMock;
     }
-
-    private static ProductBrief ToBrief(Domain.Products.Product product) => new()
-    {
-        Name = product.Name,
-        SalesModel = product.SalesModel == Domain.Products.SalesModel.B2C
-            ? Abstractions.AI.Icp.SalesModel.B2C
-            : Abstractions.AI.Icp.SalesModel.B2B,
-        Description = product.Description,
-        SolvedProblem = product.SolvedProblem,
-        Country = product.Country,
-        Region = product.Region,
-        MinPrice = product.MinPrice,
-        MaxPrice = product.MaxPrice,
-        Currency = product.Currency,
-        TargetIndustries = product.TargetIndustries,
-        Notes = product.Notes
-    };
 
     private static string Truncate(string value, int length) => value.Length <= length ? value : value[..length];
 

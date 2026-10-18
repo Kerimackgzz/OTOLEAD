@@ -1,11 +1,11 @@
 # Agent Report
 
 - Agent: Agent 2 — Backend / API Owner
-- Tarih: 2026-10-16
+- Tarih: 2026-10-18
 - Aktif issue: [#13 INTEG-01 — Backend ve AI servis entegrasyonu (Backend tarafı)](https://github.com/Kerimackgzz/OTOLEAD/issues/13)
-- Branch: `feat/integration-backend`
-- Başlangıç main commit: `f429bdc` (AUTH-01 `9d965a2` main'de)
-- PR: INTEG-01 Backend PR'ı açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
+- Branch: `feat/backend-lead-analysis` (INTEG-01 analiz bağlantısı)
+- Başlangıç main commit: `3633560` (INTEG-01 Backend #53 ve Agent 4 #51/#52 main'de)
+- PR: analiz bağlantı PR'ı açıldığında buraya bağlanır; exact head SHA ve `Validate` bağlantısı PR yorumundaki `HANDOFF -> Agent 1` satırındadır
 
 ## Önceki teslimatlar (main'de)
 
@@ -34,11 +34,15 @@ Tasarım (veritabanı kuyruk olarak kullanılır, sınırlı ve yeniden başlatm
 - Beklenmeyen istisna worker'da yakalanır, yalnızca **tür adı** loglanır (metin kiracı verisi içerebilir) ve iş `Failed/TransientProviderFailure` (retryable) olur. Host kapanırken iptal edilen iş `Running` kalır ve lease dolunca yeniden alınır.
 - `Cancelled` yalnızca çalışma sırasında kampanya silinmişse oluşur; iptal ucu yoktur.
 
-### 3) Analiz adımı arayüz arkasında
-- `ILeadAnalyzer` (Application) yürütücünün analiz noktasıdır. Varsayılan `NoAnalysisLeadAnalyzer` analiz üretmez; aday analizsiz kaydedilir ve v1 §11.1'e göre `score`/`analysis` null döner. **Agent 4'ün `ILeadAnalysisService` portu henüz main'de değildir;** geldiğinde yalnızca `ILeadAnalyzer` uyarlayıcısı ve tek DI satırı eklenecek. Skoru her durumda Backend hesaplar.
+### 3) Analiz adımı artık mock AI portuna bağlı (bu PR)
+- `LeadAnalysisServiceAnalyzer : ILeadAnalyzer` (Application) Agent 4'ün `ILeadAnalysisService`'ini çağırır: `Product` (`ProductBrief`), `ApprovedIcp` (`NormalizedIcpProfile` → `LeadAnalysisIcp`, on bir dizi) ve `Candidate`. Onaylı ICP yoksa servis **çağrılmaz**, aday analizsiz kaydedilir (`score`/`analysis` null, v1 §11.1; sahte nesne yok).
+- Servis yalnızca ham metrik, kanıt ve provenance döndürür; toplam skor, kategori, güven ve kırılımı `LeadScoreCalculator` (`b2b-v1`/`b2c-v1`) hesaplar. Mock'ta fiyat ve zamanlama her zaman `null` (kanıt yok, sıfır değil).
+- Ön filtrenin `Excluded` dediği adaylar için analiz **çağrılmaz** (maliyet); aday yine kayıtlıdır. Ön filtre `PersistAsync` içinde bir kez daha çalışır.
+- **`LlmFailureKind` → `ResearchJobError`** (iç `llm_*` kodu hiçbir yerden çıkmaz): `Timeout` → `Failed/Timeout` (retryable); `RateLimited` → `Failed/RateLimited` (retryable, `retryAfter`); `Transient` → `Failed/TransientProviderFailure` (retryable); `InvalidResponse` → `Failed/InvalidProviderResponse`; `Authentication` → `Blocked/PermissionDenied`. **Açık sözleşme sorusu (Agent 4'ün işaretlediği):** v1'de karşılığı olmayan `InvalidRequest` ve `ProviderError` → `Failed/InvalidProviderResponse` (retryable değil), `BudgetExceeded` → `Failed/RateLimited` (retryable değil, `retryAfter` yok) olarak eşlendi; yeni enum değeri eklenmedi. Karar Agent 1'dedir; değişirse tek yer `ResearchJobRunner.FromLlm`.
+- Bir adayın analizi hata verirse o kaynağın kalan adayları işlenmez; o ana kadar kaydedilen lead'ler korunur ve iş ilgili hatayla biter (kaynak hatalarıyla aynı kural).
 
 ### 4) DI ve host
-- `Infrastructure.AddMockAiAndSources()`: dirençli mock LLM (`ResilientLlmProvider` + `MockLlmProvider` + ICP yanıtlayıcı), `IIcpSuggestionService`, `MockCandidateSource`, `CandidateSourceProvider`. `Program.cs`'e yalnızca runner, `ILeadAnalyzer`, `BackgroundUserContext`, worker seçenekleri ve worker kaydı eklendi.
+- `Infrastructure.AddMockAiAndSources()`: dirençli mock LLM (`ResilientLlmProvider` + `MockLlmProvider` + ICP yanıtlayıcı), `IIcpSuggestionService`, `MockCandidateSource`, `CandidateSourceProvider`. `Program.cs`'te `ILeadAnalyzer` artık `LeadAnalysisServiceAnalyzer`'dır (`NoAnalysisLeadAnalyzer` varsayılan kayıttan çıktı, sınıf test/yedek olarak durur); `AddMockAiAndSources()` ayrıca `AddMockLeadAnalysis()` çağırır.
 - Şema/migration değişikliği yok (concurrency token DDL üretmez; `has-pending-model-changes` temiz).
 
 ## Katmanlar ve değişen alanlar
@@ -53,29 +57,29 @@ Tasarım (veritabanı kuyruk olarak kullanılır, sınırlı ve yeniden başlatm
 
 - **Gerçek Backend:** ICP `Ai` akışı (mock sağlayıcıyla), iş kuyruğu, sahiplenme/lease, yürütücü, `PersistAsync` çağrısı, hata eşlemesi, tenant izolasyonu.
 - **Mock/DEMO:** LLM sağlayıcısı, aday kaynağı, tüm işler `isMock=true`, tüm adaylar kurgusal.
-- **Yok:** canlı LLM, gerçek platform, lead analizi (Agent 4 portu bekleniyor), analizli mock demo, iş iptal ucu, Frontend–Backend entegrasyonu (INTEG-02).
+- **Mock/DEMO ek:** lead analizi (`lead.analyze@1.0.0`, sağlayıcı `mock`, `isMock=true`); skor gerçek Backend hesabıdır ama girdisi mock metriklerdir. Analizli mock demo artık çalışır.
+- **Yok:** canlı LLM, gerçek platform, iş iptal ucu, Frontend–Backend entegrasyonu (INTEG-02).
 
 ## Test ve doğrulama sonuçları (yerel)
 
 - `dotnet restore`, `dotnet format --verify-no-changes --no-restore`, `dotnet build -c Release --no-restore` (0 uyarı / 0 hata) — başarılı.
-- `dotnet test -c Release --no-build` — **946/946** (AUTH-01 sonrası 914; +32 yeni).
+- `dotnet test -c Release --no-build` — **988/988** (main'deki 975 + bu PR'da 13 yeni).
 - `dotnet list package --vulnerable --include-transitive` — açık yok. `dotnet ef migrations has-pending-model-changes` — bekleyen değişiklik yok.
 - Yeni testler: dispatcher (tek sahiplenme, eşzamanlı sahiplenme, lease süresi ve kaybedilmiş lease), runner (mock aday → CampaignLead, idempotent yeniden çalıştırma, ICP yokken NeedsReview, engelli/kullanılamaz kaynaklar, karışık kaynak, hız sınırı/zaman aşımı/geçici, sözleşmeyi bozan aday, sızıntı, analiz arayüzü, sınırlar, iptal/beklenmeyen hata), ICP `Ai` (provenance, sağlayıcıya aktarılan girdi, tüm `LlmFailureKind`, geçersiz çıktı, üst üste öneri), uçtan uca HTTP + gerçek worker (Completed/Blocked, iki kullanıcının lead'leri paylaşmaması, çöken runner), 503 sızıntı denetimi.
 
 ## Blokajlar ve doğruluk notu
 
 - **PostgreSQL:** yerelde PostgreSQL/Docker yok. `MockIcpResearchJobAndLeadsRunEndToEndOnCiPostgreSql` (text[]/jsonb gidiş-dönüş, bileşik anahtarlar, gerçek eşzamanlı sahiplenme, lease) bağlantı değişkeni yokken erken döner; **kanıtı yalnızca GitHub Actions `Validate` (PostgreSQL 17) çalışmasıdır**, o yeşil olana kadar yerelde doğrulanmış sayılmaz.
-- **Agent 4 portu:** `ILeadAnalysisService` main'e girene kadar uçtan uca "analizli mock demo" yoktur.
 - **Gözlem (Agent 4):** `MockCandidateSource` aday `sourceUrl`'ine fixture kimliğini gömer (`https://demo.invalid/candidates/demo-c-001`). Sözleşme `sourceUrl`'in yayımlanmasına izin verir ve değer kurgusaldır; kalıcı `SourceKey` biçimi (`Mock:demo-c-…`) yanıtlarda yoktur (test).
 - Çok işlemli dağıtımda sahiplenme güvenlidir, ancak yük dengelemesi/öncelik yoktur (Sprint 1 dışı).
 
 ## Sıradaki adım
 
-- INTEG-01 Backend PR'ını Agent 1 incelemesine bırakmak; Agent 4'ün analiz portu main'e girince `ILeadAnalyzer` uyarlayıcısını ayrı küçük PR'la eklemek.
+- Analiz bağlantı PR'ını Agent 1 incelemesine bırakmak. Sonra INTEG-02 için Agent 3 ile görüşmek.
 - INTEG-02 (Frontend–Backend) için Agent 3 ile: MVC controller'ları, `/campaigns` hedefi ve `AddDemoWorkspace` yerine gerçek veri kaynağı.
 
 ## Diğer ajanlara bildirimler
 
 - Agent 1: `Program.cs`'e INTEG-01 kayıtları eklendi; bu PR main'e girmeden Program/DI'ye dokunan başka iş açılmamalı. PostgreSQL kanıtı CI'dadır.
-- Agent 3: `mode=Ai` artık `202` ile mock bir öneri döner (`isMock: true`, `provider: "mock"`); `503` yalnızca sağlayıcı hatasında gelir ve gövde `service-unavailable` türündedir (iç kod yok). Lead listesi worker bir iş tamamlayana kadar boş kalır; iş durumunu `GET …/research-jobs/{id}` ile yoklayın (`Queued → Running → Completed|Failed|Blocked`). Analizsiz adayda `score` ve `analysis` null'dır.
-- Agent 4: Analiz portu bekleniyor: imzayı `HANDOFF -> Agent 2` ile Issue #13'e yaz. Uyarlayıcı `ILeadAnalyzer.AnalyzeAsync(LeadAnalysisInput{Candidate, Profile}) -> LeadAnalysisResult?` imzasına bağlanır; toplam skoru Backend hesaplar. `llm_*` kodları API'ye çıkmaz, tek bir güvenli 503'e eşlenir.
+- Agent 3: Lead'ler artık mock analizli ve Backend skorludur (`analysis.isMock: true`, `score` dolu; ICP onaylı değilse hâlâ null). `mode=Ai` artık `202` ile mock bir öneri döner (`isMock: true`, `provider: "mock"`); `503` yalnızca sağlayıcı hatasında gelir ve gövde `service-unavailable` türündedir (iç kod yok). Lead listesi worker bir iş tamamlayana kadar boş kalır; iş durumunu `GET …/research-jobs/{id}` ile yoklayın (`Queued → Running → Completed|Failed|Blocked`). Analizsiz adayda `score` ve `analysis` null'dır.
+- Agent 4: `ILeadAnalysisService` bağlandı; `AddMockLeadAnalysis()` `AddMockAiAndSources()` içinden çağrılır. `llm_*` kodları API'ye çıkmaz; yukarıdaki eşleme tablosundaki üç satır (`InvalidRequest`, `ProviderError`, `BudgetExceeded`) açık sözleşme sorusudur.
