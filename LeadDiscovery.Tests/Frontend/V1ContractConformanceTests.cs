@@ -163,6 +163,20 @@ public sealed partial class V1ContractConformanceTests
     }
 
     [Fact]
+    public void Research_job_dtos_and_examples_match_section_7()
+    {
+        var tables = Doc.Value.Tables("### 7.2");
+        Assert.Equal(Sorted(tables[0].Select(r => r.First)), Names(typeof(ResearchJobDto)));
+        Assert.Equal(Sorted(tables[1].Select(r => r.First)), Names(typeof(ResearchJobErrorDto)));
+
+        var blocks = Doc.Value.JsonBlocks("## 7");
+        Assert.Equal(Names(typeof(ResearchStartRequestDto)), Keys(blocks[0]));
+        foreach (var example in blocks.Skip(1))
+            Assert.Equal(Names(typeof(ResearchJobDto)), Keys(example));
+        Assert.Equal(Names(typeof(ResearchJobErrorDto)), Keys(blocks[^1], "error"));
+    }
+
+    [Fact]
     public void Current_icp_is_the_flat_object_of_section_6_3()
     {
         var text = string.Join('\n', Doc.Value.Lines("### 6.3"));

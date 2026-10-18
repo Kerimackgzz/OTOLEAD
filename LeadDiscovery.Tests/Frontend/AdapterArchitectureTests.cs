@@ -82,7 +82,7 @@ public sealed partial class AdapterArchitectureTests
     {
         var withIsMock = Dtos().Where(t => t.GetProperty("IsMock") is not null).Select(t => t.Name).Order(StringComparer.Ordinal).ToArray();
 
-        Assert.Equal(new[] { "ApprovedIcpDto", "CandidateDto", "CurrentIcpDto", "IcpProposalDto", "LeadAnalysisDto" }, withIsMock);
+        Assert.Equal(new[] { "ApprovedIcpDto", "CandidateDto", "CurrentIcpDto", "IcpProposalDto", "LeadAnalysisDto", "ResearchJobDto" }, withIsMock);
     }
 
     [Theory]

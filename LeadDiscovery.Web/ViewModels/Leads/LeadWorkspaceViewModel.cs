@@ -104,6 +104,10 @@ public sealed class LeadWorkspaceViewModel
     public IReadOnlyList<FacetOption> LocationOptions { get; init; } = [];
     public LeadDetailViewModel? Selected { get; init; }
     public string? SelectedError { get; init; }
+    /// <summary>Onaylı ICP varsa araştırma başlatılabilir (v1 §7); düğme yalnızca o zaman gösterilir.</summary>
+    public bool CanStartResearch { get; init; }
+    /// <summary>Az önce başlatılan işin durumu (varsa).</summary>
+    public ResearchStatusViewModel? Research { get; init; }
     /// <summary>Filtrelenmemiş kampanya kümesindeki aday sayısı (facet toplamı).</summary>
     public int UnfilteredCount { get; init; }
     public string? ErrorMessage { get; init; }

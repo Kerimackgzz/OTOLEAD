@@ -1,5 +1,6 @@
 using LeadDiscovery.Web.ViewModels.Campaigns;
 using LeadDiscovery.Web.ViewModels.Icp;
+using LeadDiscovery.Web.ViewModels.Leads;
 
 namespace LeadDiscovery.Web.ViewModels.Adapters;
 
@@ -208,6 +209,51 @@ public sealed class WorkspacePresenter
             return review is null
                 ? null
                 : new IcpApprovalResult(IcpApprovalOutcome.Invalid, Review: review, Errors: ContractErrors.ToFormErrors(problem, IcpLabels));
+        }
+    }
+
+    // ---- Araştırma (v1 §7) ----
+
+    /// <summary>
+    /// Onaylı ICP'nin kaynak önerileriyle (boşsa yalnızca <c>Mock</c>; canlı kaynak bağlanana dek tek geçerli kaynak) araştırma işini
+    /// başlatır. Kampanya yoksa/başkasınınsa null (404 sayfası). ICP onaylı değilse Backend'e GİDİLMEZ. Kullanıcıya yalnızca sabit
+    /// Türkçe metin döner; sunucunun İngilizce metni gösterilmez.
+    /// </summary>
+    public async Task<ResearchStartResult?> StartResearchAsync(string campaignId, CancellationToken ct = default)
+    {
+        var campaign = await OrNull(() => _data.GetCampaignAsync(campaignId, ct));
+        if (campaign is null) return null;
+
+        var icp = await OrNull(() => _data.GetCurrentIcpAsync(campaignId, ct));
+        if (icp is null || !icp.IsApproved)
+            return new ResearchStartResult(ResearchStartOutcome.Invalid, Message: ResearchMessages.IcpNotApproved);
+
+        var sources = icp.Profile.PlatformSuggestions
+            .Where(source => ContractEnums.SourceType.Contains(source, StringComparer.Ordinal))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        if (sources.Count == 0) sources.Add("Mock");
+
+        try
+        {
+            var job = await _data.StartResearchAsync(campaignId, new ResearchStartRequestDto(sources), ct);
+            return new ResearchStartResult(ResearchStartOutcome.Started, job.Id, ResearchMessages.Started);
+        }
+        catch (ContractProblemException problem) when (problem.Kind == ProblemKind.NotFound)
+        {
+            return null;
+        }
+        catch (ContractProblemException problem) when (problem.Kind == ProblemKind.Validation)
+        {
+            return new ResearchStartResult(ResearchStartOutcome.Invalid, Message: ResearchMessages.Invalid, Reference: problem.TraceId);
+        }
+        catch (ContractProblemException problem) when (problem.Kind == ProblemKind.IcpVersionConflict)
+        {
+            return new ResearchStartResult(ResearchStartOutcome.Conflict, Message: ResearchMessages.Conflict, Reference: problem.TraceId);
+        }
+        catch (DataSourceUnavailableException)
+        {
+            return new ResearchStartResult(ResearchStartOutcome.Unavailable, Message: ResearchMessages.Unavailable);
         }
     }
 

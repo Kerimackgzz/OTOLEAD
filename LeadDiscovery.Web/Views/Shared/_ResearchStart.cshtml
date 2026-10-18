@@ -1,0 +1,7 @@
+@* Araştırmayı başlat düğmesi (v1 §7). Model: kampanya kimliği. POST + anti-forgery; eylem Agent 2'nin ince controller'ındadır:
+   POST /campaigns/{id}/research. Düğme yalnızca onaylı ICP varken gösterilir (çağıran karar verir). *@
+@model string
+<form method="post" action="@Url.Content("~/campaigns/" + Uri.EscapeDataString(Model) + "/research")" asp-antiforgery="true" class="research-start" data-busy-form>
+    <button type="submit" class="btn btn-secondary btn-sm" data-busy-text="Başlatılıyor…">Araştırmayı başlat</button>
+    <span class="form-hint research-start__hint">Onaylı ICP kriterlerine göre aday araştırması çalıştırır.</span>
+</form>

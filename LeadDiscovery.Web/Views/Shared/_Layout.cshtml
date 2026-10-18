@@ -101,6 +101,13 @@
                 <div>@success</div>
             </div>
         }
+        @if (TempData["Error"] is string failure)
+        {
+            <div class="notice notice-danger mb-4" role="alert">
+                <partial name="_Icon" model="@("alert-circle")" />
+                <div>@failure</div>
+            </div>
+        }
         @RenderBody()
     </main>
 

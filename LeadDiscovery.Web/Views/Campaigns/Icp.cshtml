@@ -18,6 +18,12 @@
     <a class="btn btn-secondary" asp-controller="Campaigns" asp-action="Edit" asp-route-id="@Model.Header.Id">Ürün bilgisini düzenle</a>
 </div>
 
+@if (Model.IsApproved)
+{
+    @* Onay formunun DIŞINDA: iç içe form geçersizdir. *@
+    <div class="mb-4"><partial name="_ResearchStart" model="Model.Header.Id" /></div>
+}
+
 <form asp-controller="Campaigns" asp-action="ApproveIcp" asp-route-id="@Model.Header.Id" method="post" data-busy-form>
     @* Opak kimlik ve sürüm belirteci: arayüz bunları değiştirmez, ayrıştırmaz; aynen geri gönderir (v1 §6.2). *@
     <input type="hidden" name="ProposalId" value="@Model.ProposalId" />

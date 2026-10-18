@@ -371,6 +371,10 @@ public class WorkspacePresenterTests
         public Task<IcpProposalDto> GetIcpProposalAsync(string campaignId, string proposalId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<ApprovedIcpDto> ApproveIcpAsync(string campaignId, ApproveIcpRequestDto request, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<ResearchJobDto> StartResearchAsync(string campaignId, ResearchStartRequestDto request, CancellationToken ct = default) => throw new NotSupportedException();
+
+        public Task<ResearchJobDto> GetResearchJobAsync(string campaignId, string jobId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<LeadDetailDto> GetLeadAsync(string campaignId, string leadId, CancellationToken ct = default) => throw new NotSupportedException();
     }
 }

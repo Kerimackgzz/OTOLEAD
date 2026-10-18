@@ -71,10 +71,14 @@ public sealed class LeadWorkspacePresenter
                 ? LeadListState.Ready
                 : campaignHasLeads && query.HasActiveFilters ? LeadListState.NoMatches : LeadListState.NoData;
 
+            var research = await ResearchStatusAsync(campaignId, query.Job, ct);
+
             return new LeadWorkspaceViewModel
             {
                 Header = header,
                 Query = query,
+                CanStartResearch = campaign.IcpStatus == "Approved",
+                Research = research,
                 State = state,
                 Rows = rows,
                 TotalCount = page.TotalCount,
@@ -121,6 +125,25 @@ public sealed class LeadWorkspacePresenter
         catch (InvalidDataException ex)
         {
             throw new DataSourceUnavailableException("Aday ayrıntısı tutarsız.", ex);
+        }
+    }
+
+    /// <summary>Verilen iş kimliğinin durumu. İş yoksa/okunamıyorsa null: sayfa işi bildirmeden çalışmaya devam eder.</summary>
+    private async Task<ResearchStatusViewModel?> ResearchStatusAsync(string campaignId, string? jobId, CancellationToken ct)
+    {
+        if (jobId is null) return null;
+        try
+        {
+            var job = await _data.GetResearchJobAsync(campaignId, jobId, ct);
+            return ResearchMessages.ToStatus(job);
+        }
+        catch (ContractProblemException problem) when (problem.Kind == ProblemKind.NotFound)
+        {
+            return null;
+        }
+        catch (DataSourceUnavailableException)
+        {
+            return null;
         }
     }
 
