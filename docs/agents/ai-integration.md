@@ -1,10 +1,10 @@
 # Agent Report
 
 - Agent: Agent 4 — AI & Integration
-- Tarih: 2026-10-16
+- Tarih: 2026-10-18
 - Issue: [#13 INTEG-01 — Backend ve AI servis entegrasyonu](https://github.com/Kerimackgzz/OTOLEAD/issues/13) (Agent 4 tarafı); önceki işler: [#12 AI-03](https://github.com/Kerimackgzz/OTOLEAD/issues/12), [#11 AI-02](https://github.com/Kerimackgzz/OTOLEAD/issues/11), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6) — üçü de `main`'de
-- Branch / PR: PR 1 [#51](https://github.com/Kerimackgzz/OTOLEAD/pull/51) `feat/integration-ai` — analiz portu (`ILeadAnalysisService`); PR 2 `feat/integration-ai-analyze` (#51'e yığılı) — `lead.analyze@1.0.0` promptu + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis`. Program.cs/DI Agent 2'dedir.
-- Son okunan main commit: `f429bdc` (#50). `docs/api-contracts/v1.md` `main`'de.
+- Branch / PR: PR 1 [#51](https://github.com/Kerimackgzz/OTOLEAD/pull/51) (analiz portu `ILeadAnalysisService`) **`main`'de** (`afa03c0`); PR 2 [#52](https://github.com/Kerimackgzz/OTOLEAD/pull/52) `feat/integration-ai-analyze` (`main` üzerine alındı) — `lead.analyze@1.0.0` promptu + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis`. Program.cs/DI Agent 2'dedir.
+- Son okunan main commit: `afa03c0` (#51). `docs/api-contracts/v1.md` `main`'de.
 
 ## Tamamlanan işler
 
@@ -15,7 +15,7 @@
 | Analiz çıktı sözleşmesi (#3 nihai karar) | **`main`'de** (#32) | 9 kriter, `0..100\|null`, kanıt referans bütünlüğü, Backend'e ait alanların yokluğu. **Yalnızca sözleşme.** Analizi yapan port bu PR'da (`ILeadAnalysisService`), prompt + servis sıradaki PR'da |
 | AI-03 `ICandidateSource` + `MockCandidateSource` | **`main`'de** (#34) | Platformdan bağımsız kaynak sözleşmesi; açıkça DEMO, kurgusal `MockCandidateSource`; kaynak yoksa boş sonuç değil tipli `SourceUnavailableException`; imleç/iptal/mock provenance testli. **Gerçek platform adaptörü yok** |
 | Mecra önerisi (`IChannelRecommender`) | **Taşınmadı** | Sprint 1 kapsamında değil ve Issue'su yok; repo dışı taslak olduğu gibi kaldı, tamamlanmış sayılmaz |
-| INTEG-01 AI tarafı (#13) | **Başladı — `main`'de DEĞİL** | Agent 1 görevi verdi (BACK-02/03 ve AUTH `main`'de). PR 1 (#51): `ILeadAnalysisService` portu. PR 2: `lead.analyze@1.0.0` + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis` (hazır, incelemede). Backend bağlantısı (Program/DI, ResearchJob yürütücüsü) Agent 2'dedir; tamamlanmış sayılmaz |
+| INTEG-01 AI tarafı (#13) | **Başladı — `main`'de DEĞİL** | Agent 1 görevi verdi (BACK-02/03 ve AUTH `main`'de). PR 1 (#51, `main`'de): `ILeadAnalysisService` portu. PR 2 (#52): `lead.analyze@1.0.0` + `LeadAnalysisService` + deterministik mock + `AddMockLeadAnalysis` (hazır, incelemede). Backend bağlantısı (Program/DI, ResearchJob yürütücüsü) Agent 2'dedir; tamamlanmış sayılmaz |
 
 Repo dışındaki eski yerel çalışmadan yalnızca kaynak/test/fixture dosyaları, yalnızca ilgili PR kapsamındakiler taşınır; `bin/` ve `obj/` taşınmaz. Taşınan kod #3'teki Agent 1 nihai kararına ve merge edilmiş `v1.md`'ye göre yeniden yazıldı; birebir kopya değildir (örn. kaynak türleri `linkedin` yerine `LinkedIn`, kanıt kimlikleri tamsayı yerine string, `informationConfidence` ve `fieldRationales` kaldırıldı).
 
@@ -137,7 +137,7 @@ Yerelde (Windows, .NET SDK 10.0.301), bu branch'te:
 - `dotnet restore LeadDiscovery.sln` — başarılı.
 - `dotnet format LeadDiscovery.sln --verify-no-changes --no-restore` — başarılı.
 - `dotnet build LeadDiscovery.sln -c Release --no-restore` — 0 uyarı / 0 hata.
-- `dotnet test LeadDiscovery.sln -c Release --no-build` — **943/943 başarılı** (PR 2 dalı): güncel `main` (`f429bdc`) 914 + port PR'ı 7 (`LeadAnalysisPortTests`) + PR 2 için 22 yeni test (`LeadAnalysisServiceTests`: prompt sürümü/kurallar/veri minimizasyonu/enjeksiyon kaçışı; mock etiketi ve provenance; kanıtlı ham metrik ve null; bilgisiz aday = hepsi null, kanıt yok; negatif anahtar kelime; kanıtın yalnızca aday girdisinden gelmesi; determinizm; tüm mock havuzu geçerli ve dayanaklı; skor alanı yok; dangling referans onarımı; icat edilmiş URL/kaynak türü reddi; skor alanı döndüren model reddi; ham içerik sızmaması; tipli sağlayıcı hatası; bütçe; iptal; gerçek sağlayıcı provenance'ının korunması; `AddMockLeadAnalysis` DI).
+- `dotnet test LeadDiscovery.sln -c Release --no-build` — **943/943 başarılı** (PR 2 dalı): güncel `main` (`afa03c0`) 921 (port PR'ı 7 test dahil) + PR 2 için 22 yeni test (`LeadAnalysisServiceTests`: prompt sürümü/kurallar/veri minimizasyonu/enjeksiyon kaçışı; mock etiketi ve provenance; kanıtlı ham metrik ve null; bilgisiz aday = hepsi null, kanıt yok; negatif anahtar kelime; kanıtın yalnızca aday girdisinden gelmesi; determinizm; tüm mock havuzu geçerli ve dayanaklı; skor alanı yok; dangling referans onarımı; icat edilmiş URL/kaynak türü reddi; skor alanı döndüren model reddi; ham içerik sızmaması; tipli sağlayıcı hatası; bütçe; iptal; gerçek sağlayıcı provenance'ının korunması; `AddMockLeadAnalysis` DI).
 - `dotnet list LeadDiscovery.sln package --vulnerable --include-transitive` — bilinen güvenlik açığı bulunan paket yok.
 
 GitHub Actions `Validate`: push sonrası son head için PR üzerinde izlenecek; yeşil olmadan merge edilmez.
