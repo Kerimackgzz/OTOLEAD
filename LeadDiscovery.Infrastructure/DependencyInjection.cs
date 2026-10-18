@@ -75,6 +75,7 @@ public static class DependencyInjection
                 new MockLlmProvider(provider.GetRequiredService<TimeProvider>()).UseIcpResponder(),
                 logger: provider.GetService<ILogger<ResilientLlmProvider>>()));
         services.AddSingleton<IIcpSuggestionService, IcpSuggestionService>();
+        services.AddMockLeadAnalysis();
         services.AddSingleton(provider => new MockCandidateSource(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<ICandidateSourceProvider, CandidateSourceProvider>();
         return services;

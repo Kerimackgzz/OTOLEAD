@@ -1,4 +1,5 @@
 using LeadDiscovery.Application.Abstractions.AI.Analysis;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Icp;
 
@@ -57,7 +58,7 @@ public interface ICandidateSourceProvider
     ICandidateSource Resolve(SourceType sourceType);
 }
 
-public sealed record LeadAnalysisInput(SourceCandidate Candidate, NormalizedIcpProfile? Profile);
+public sealed record LeadAnalysisInput(SourceCandidate Candidate, NormalizedIcpProfile? Profile, ProductBrief Product);
 
 /// <summary>
 /// Seam for the lead-analysis step. Returning <c>null</c> stores the candidate without analysis and score

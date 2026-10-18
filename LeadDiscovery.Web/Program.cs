@@ -27,8 +27,8 @@ builder.Services.AddScoped<IResearchJobService, ResearchJobService>();
 builder.Services.AddScoped<ILeadService, LeadService>();
 builder.Services.AddScoped<BackgroundUserContext>();
 builder.Services.AddScoped<IResearchJobRunner, ResearchJobRunner>();
-// Until a lead-analysis service is connected (INTEG-01 AI side) candidates are stored unanalysed (v1 11.1).
-builder.Services.AddSingleton<ILeadAnalyzer, NoAnalysisLeadAnalyzer>();
+// Analysis goes through the AI port (mock today); candidates without an approved ICP stay unanalysed (v1 11.1).
+builder.Services.AddScoped<ILeadAnalyzer, LeadAnalysisServiceAnalyzer>();
 builder.Services.Configure<ResearchJobWorkerOptions>(builder.Configuration.GetSection("ResearchJobs:Worker"));
 builder.Services.AddSingleton<ResearchJobWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ResearchJobWorker>());

@@ -49,7 +49,8 @@ public sealed class ResearchJobWorkerTests
         {
             Assert.True(item.GetProperty("candidate").GetProperty("isMock").GetBoolean());
             Assert.Equal("Mock", item.GetProperty("candidate").GetProperty("sourceType").GetString());
-            Assert.Equal(JsonValueKind.Null, item.GetProperty("score").ValueKind);
+            // Analysis ran through the mock AI port; the score object always comes from the backend.
+            Assert.Equal(JsonValueKind.Object, item.GetProperty("score").ValueKind);
         });
         var raw = page.GetRawText();
         Assert.DoesNotContain("sourceKey", raw, StringComparison.OrdinalIgnoreCase);
@@ -61,8 +62,23 @@ public sealed class ResearchJobWorkerTests
         using var detail = await client.GetAsync($"/api/v1/campaigns/{campaignId}/leads/{leadId}");
         var detailBody = await detail.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
-        Assert.Equal(JsonValueKind.Null, detailBody.GetProperty("analysis").ValueKind);
-        Assert.Equal(JsonValueKind.Null, detailBody.GetProperty("score").ValueKind);
+        var analysis = detailBody.GetProperty("analysis");
+        Assert.True(analysis.GetProperty("isMock").GetBoolean());
+        Assert.Equal("mock", analysis.GetProperty("provider").GetString());
+        Assert.StartsWith("lead.analyze", analysis.GetProperty("promptVersion").GetString(), StringComparison.Ordinal);
+        var metrics = analysis.GetProperty("metrics").EnumerateArray().ToArray();
+        Assert.Equal(9, metrics.Length);
+        // The mock never invents price or timing evidence: null means "no evidence", never zero.
+        Assert.All(
+            metrics.Where(metric => metric.GetProperty("criterion").GetString() is "price_fit" or "purchase_timing"),
+            metric => Assert.Equal(JsonValueKind.Null, metric.GetProperty("value").ValueKind));
+        var score = detailBody.GetProperty("score");
+        Assert.Equal("b2c-v1", score.GetProperty("weightVersion").GetString());
+        Assert.Equal(5, score.GetProperty("breakdown").GetArrayLength());
+        Assert.InRange(score.GetProperty("confidence").GetInt32(), 0, 100);
+        Assert.Contains(
+            page.GetProperty("items").EnumerateArray(),
+            item => item.GetProperty("score").GetProperty("totalScore").ValueKind == JsonValueKind.Number);
 
         using var summary = await client.GetAsync($"/api/v1/campaigns/{campaignId}");
         var campaign = await summary.Content.ReadFromJsonAsync<JsonElement>();

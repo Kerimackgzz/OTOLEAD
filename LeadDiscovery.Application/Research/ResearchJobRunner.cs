@@ -1,3 +1,5 @@
+using LeadDiscovery.Application.Abstractions.AI;
+using LeadDiscovery.Application.Abstractions.AI.Icp;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Abstractions.Authentication;
 using LeadDiscovery.Application.Campaigns;
@@ -33,6 +35,7 @@ public sealed class ResearchJobRunner(
         var approval = (await icpRepository.GetCurrentAsync(currentUser.UserId, execution.CampaignId, cancellationToken))?.Approval;
         var profile = approval is null ? null : IcpService.Profile(approval);
         var query = BuildQuery(approval);
+        var product = ProductBriefMapper.ToBrief(campaign.Product);
 
         var leadCount = 0;
         SourceFailure? firstFailure = null;
@@ -46,13 +49,19 @@ public sealed class ResearchJobRunner(
                     sourceType,
                     execution.CampaignId,
                     query,
+                    approval,
                     profile,
+                    product,
                     MaxLeadsPerJob - leadCount,
                     cancellationToken);
             }
             catch (SourceUnavailableException exception)
             {
                 firstFailure ??= FromSource(exception);
+            }
+            catch (LlmProviderException exception)
+            {
+                firstFailure ??= FromLlm(exception);
             }
             catch (InvalidSourceCursorException)
             {
@@ -85,7 +94,9 @@ public sealed class ResearchJobRunner(
         SourceType sourceType,
         Guid campaignId,
         CandidateSearchQuery baseQuery,
+        IcpApproval? approval,
         NormalizedIcpProfile? profile,
+        ProductBrief product,
         int remaining,
         CancellationToken cancellationToken)
     {
@@ -109,7 +120,12 @@ public sealed class ResearchJobRunner(
 
             foreach (var candidate in result.Candidates.Take(remaining - stored))
             {
-                var analysis = await analyzer.AnalyzeAsync(new LeadAnalysisInput(candidate, profile), cancellationToken);
+                // The prefilter runs again inside PersistAsync; here it only avoids paying for analysis of candidates
+                // the approved ICP already excludes.
+                var excluded = LeadPrefilter.Evaluate(approval, candidate).Decision == PrefilterDecision.Excluded;
+                var analysis = excluded
+                    ? null
+                    : await analyzer.AnalyzeAsync(new LeadAnalysisInput(candidate, profile, product), cancellationToken);
                 await leadService.PersistAsync(new LeadIngestionRequest(campaignId, candidate, analysis), cancellationToken);
                 stored++;
             }
@@ -132,6 +148,24 @@ public sealed class ResearchJobRunner(
             JobTitles = approval.JobTitles,
             Industries = approval.Industries
         };
+
+    // LlmFailureKind -> v1 ResearchJobError. Timeout, rate limit, transient failure, invalid response and
+    // authentication follow the agreed table. InvalidRequest and ProviderError have no v1 code of their own and are
+    // reported as InvalidProviderResponse; BudgetExceeded as a non-retryable RateLimited. Open contract question
+    // (noted in the PR); the internal llm_* codes never leave this method.
+    private SourceFailure FromLlm(LlmProviderException exception)
+    {
+        DateTimeOffset? retryAfter = exception.RetryAfter is { } wait ? timeProvider.GetUtcNow() + wait : null;
+        return exception.Kind switch
+        {
+            LlmFailureKind.Timeout => new(ResearchJobStatus.Failed, ResearchJobErrorCode.Timeout, true, retryAfter),
+            LlmFailureKind.RateLimited => new(ResearchJobStatus.Failed, ResearchJobErrorCode.RateLimited, true, retryAfter),
+            LlmFailureKind.Transient => new(ResearchJobStatus.Failed, ResearchJobErrorCode.TransientProviderFailure, true, retryAfter),
+            LlmFailureKind.Authentication => new(ResearchJobStatus.Blocked, ResearchJobErrorCode.PermissionDenied, false, null),
+            LlmFailureKind.BudgetExceeded => new(ResearchJobStatus.Failed, ResearchJobErrorCode.RateLimited, false, null),
+            _ => new(ResearchJobStatus.Failed, ResearchJobErrorCode.InvalidProviderResponse, false, null)
+        };
+    }
 
     private SourceFailure FromSource(SourceUnavailableException exception)
     {
