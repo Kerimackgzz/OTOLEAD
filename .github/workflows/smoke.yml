@@ -37,6 +37,7 @@ jobs:
       ConnectionStrings__DefaultConnection: Host=localhost;Port=5432;Database=leaddiscovery_smoke;Username=postgres;Password=postgres
       ASPNETCORE_URLS: http://127.0.0.1:5080
       ASPNETCORE_ENVIRONMENT: Production
+      Database__MigrateOnStartup: 'true'
 
     steps:
       - name: Checkout
@@ -49,16 +50,6 @@ jobs:
 
       - name: Build web host
         run: dotnet build LeadDiscovery.Web/LeadDiscovery.Web.csproj --configuration Release
-
-      - name: Apply migrations
-        run: |
-          dotnet tool install --global dotnet-ef --version "10.0.*"
-          export PATH="$PATH:$HOME/.dotnet/tools"
-          dotnet ef database update \
-            --project LeadDiscovery.Infrastructure \
-            --startup-project LeadDiscovery.Web \
-            --configuration Release \
-            --no-build
 
       - name: Start host
         run: |
