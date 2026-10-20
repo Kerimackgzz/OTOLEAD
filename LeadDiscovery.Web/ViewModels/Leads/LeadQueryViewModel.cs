@@ -22,6 +22,9 @@ public sealed class LeadQueryViewModel
     public int Page { get; set; } = 1;
     public string? Selected { get; set; }
 
+    /// <summary>Az önce başlatılan araştırma işinin kimliği (yönlendirme sonrası durum bildirimi için); filtre değildir.</summary>
+    public string? Job { get; set; }
+
     /// <summary>Yalnızca DEMO: yükleniyor ve hata durumlarını sınamak için.</summary>
     public string? DemoState { get; set; }
 
@@ -44,6 +47,7 @@ public sealed class LeadQueryViewModel
         Q = string.IsNullOrWhiteSpace(text) ? null : text[..Math.Min(text.Length, 200)];
         Sort = ViewText.SortKeys.Contains(Sort ?? string.Empty, StringComparer.Ordinal) ? Sort : "score_desc";
         Page = Math.Max(1, Page);
+        Job = Guid.TryParse(Job, out var job) ? job.ToString() : null;
         return this;
     }
 

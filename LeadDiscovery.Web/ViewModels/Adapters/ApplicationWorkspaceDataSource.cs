@@ -5,6 +5,7 @@ using LeadDiscovery.Application.Common.Exceptions;
 using LeadDiscovery.Application.Icp;
 using LeadDiscovery.Application.Leads;
 using LeadDiscovery.Application.Products;
+using LeadDiscovery.Application.Research;
 
 namespace LeadDiscovery.Web.ViewModels.Adapters;
 
@@ -27,6 +28,7 @@ public sealed class ApplicationWorkspaceDataSource : IWorkspaceDataSource
     private readonly ICampaignService _campaigns;
     private readonly IIcpService _icp;
     private readonly ILeadService _leads;
+    private readonly IResearchJobService _research;
     private readonly JsonSerializerOptions _json;
     private readonly bool _isDemo;
 
@@ -35,6 +37,7 @@ public sealed class ApplicationWorkspaceDataSource : IWorkspaceDataSource
         ICampaignService campaigns,
         IIcpService icp,
         ILeadService leads,
+        IResearchJobService research,
         JsonSerializerOptions json,
         bool isDemo)
     {
@@ -42,6 +45,7 @@ public sealed class ApplicationWorkspaceDataSource : IWorkspaceDataSource
         _campaigns = campaigns;
         _icp = icp;
         _leads = leads;
+        _research = research;
         _json = json;
         _isDemo = isDemo;
     }
@@ -81,6 +85,12 @@ public sealed class ApplicationWorkspaceDataSource : IWorkspaceDataSource
 
     public Task<ApprovedIcpDto> ApproveIcpAsync(string campaignId, ApproveIcpRequestDto request, CancellationToken ct = default) =>
         Call(async () => Convert<ApprovedIcpDto>(await _icp.ApproveAsync(Id(campaignId), Convert<IcpApproveRequest>(request), ct)));
+
+    public Task<ResearchJobDto> StartResearchAsync(string campaignId, ResearchStartRequestDto request, CancellationToken ct = default) =>
+        Call(async () => Convert<ResearchJobDto>(await _research.StartAsync(Id(campaignId), Convert<ResearchJobStartRequest>(request), ct)));
+
+    public Task<ResearchJobDto> GetResearchJobAsync(string campaignId, string jobId, CancellationToken ct = default) =>
+        Call(async () => Convert<ResearchJobDto>(await _research.GetAsync(Id(campaignId), Id(jobId), ct)));
 
     public Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default) =>
         Call(async () => Convert<LeadPageDto>(await _leads.ListAsync(Id(campaignId), ToFilter(query), ct)));

@@ -219,6 +219,26 @@ public sealed record LeadScoreDto(
 
 public sealed record PrefilterDto(string Decision, string? ReviewReason);
 
+// ---- ResearchJob (v1 §7) ----
+
+/// <summary>POST .../research-jobs gövdesi: en az bir geçerli SourceType.</summary>
+public sealed record ResearchStartRequestDto(IReadOnlyList<string> Sources);
+
+/// <summary>`Message` güvenli genel metindir; arayüz yine de ham metni göstermez, `Code`'dan Türkçe metin üretir.</summary>
+public sealed record ResearchJobErrorDto(string Code, bool Retryable, DateTimeOffset? RetryAfter, string Message);
+
+public sealed record ResearchJobDto(
+    string Id,
+    string CampaignId,
+    IReadOnlyList<string> Sources,
+    string Status,                  // ResearchJobStatus
+    int? Progress,                  // 0..100; sağlayıcı ilerleme bildiremezse null
+    ResearchJobErrorDto? Error,
+    bool IsMock,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? StartedAt,
+    DateTimeOffset? FinishedAt);
+
 // ---- Lead listesi ve detayı (v1 §10, §11) ----
 
 public sealed record LeadScoreSummaryDto(int? TotalScore, string? Category, int Confidence);

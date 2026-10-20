@@ -8,6 +8,7 @@ using LeadDiscovery.Application.Common.Exceptions;
 using LeadDiscovery.Application.Icp;
 using LeadDiscovery.Application.Leads;
 using LeadDiscovery.Application.Products;
+using LeadDiscovery.Application.Research;
 using LeadDiscovery.Domain.Campaigns;
 using LeadDiscovery.Domain.Products;
 using LeadDiscovery.Web.ViewModels.Adapters;
@@ -73,7 +74,7 @@ public sealed class ApplicationWorkspaceDataSourceTests
                  new ScoreBreakdownResponse(AnalysisCriterion.DecisionAuthority, null, 0m, null)], "b2b-v1")
             : null);
 
-    private sealed class Fakes : IProductService, ICampaignService, IIcpService, ILeadService
+    private sealed class Fakes : IProductService, ICampaignService, IIcpService, ILeadService, IResearchJobService
     {
         public Exception? Fault { get; set; }
         public ProductWriteRequest? LastProduct { get; private set; }
@@ -144,12 +145,26 @@ public sealed class ApplicationWorkspaceDataSourceTests
 
         public Task<CampaignLeadDetailResponse> GetAsync(Guid campaignId, Guid leadId, CancellationToken cancellationToken) => Run(Detail(Analysed));
 
+        public ResearchJobStartRequest? LastResearch { get; private set; }
+
+        public Task<ResearchJobResponse> StartAsync(Guid campaignId, ResearchJobStartRequest request, CancellationToken cancellationToken)
+        {
+            LastResearch = request;
+            return Run(Job(ResearchJobStatus.Queued));
+        }
+
+        Task<ResearchJobResponse> IResearchJobService.GetAsync(Guid campaignId, Guid jobId, CancellationToken cancellationToken) =>
+            Run(Job(ResearchJobStatus.Blocked, new ResearchJobErrorResponse(ResearchJobErrorCode.SourceUnavailable, false, null, "The requested source is not configured.")));
+
+        private static ResearchJobResponse Job(ResearchJobStatus status, ResearchJobErrorResponse? error = null) =>
+            new(Guid.Parse("b0b00000-0000-4000-8000-0000000000aa"), CampaignId, [SourceType.Mock], status, status == ResearchJobStatus.Queued ? 0 : null, error, true, Now, null, null);
+
         public Task<CampaignLeadDetailResponse> PersistAsync(LeadIngestionRequest request, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }
 
     private static ApplicationWorkspaceDataSource Source(Fakes fakes, bool isDemo = true) =>
-        new(fakes, fakes, fakes, fakes, AppJson(), isDemo);
+        new(fakes, fakes, fakes, fakes, fakes, AppJson(), isDemo);
 
     [Fact]
     public async Task Campaigns_products_and_icp_convert_to_v1_dtos_with_string_ids_and_enums()
@@ -217,6 +232,21 @@ public sealed class ApplicationWorkspaceDataSourceTests
         Assert.Null(page.Items[0].AnalysisSummary);
         Assert.Null(detail.Analysis);
         Assert.Null(detail.Score);
+    }
+
+    [Fact]
+    public async Task Research_jobs_start_with_string_sources_and_convert_status_and_error_codes()
+    {
+        var fakes = new Fakes();
+        var source = Source(fakes);
+
+        var started = await source.StartResearchAsync(CampaignId.ToString(), new ResearchStartRequestDto(["Mock"]));
+        var blocked = await source.GetResearchJobAsync(CampaignId.ToString(), started.Id);
+
+        Assert.Equal(new[] { SourceType.Mock }, fakes.LastResearch!.Sources);
+        Assert.Equal(("Queued", 0, true), (started.Status, started.Progress, started.IsMock));
+        Assert.Equal(("Blocked", "SourceUnavailable", false), (blocked.Status, blocked.Error!.Code, blocked.Error.Retryable));
+        Assert.Null(blocked.Progress);
     }
 
     [Fact]
@@ -307,6 +337,7 @@ public sealed class ApplicationWorkspaceDataSourceTests
         services.AddSingleton<ICampaignService>(fakes);
         services.AddSingleton<IIcpService>(fakes);
         services.AddSingleton<ILeadService>(fakes);
+        services.AddSingleton<IResearchJobService>(fakes);
         services.AddFrontendShell();
         services.Configure<JsonOptions>(options =>
         {

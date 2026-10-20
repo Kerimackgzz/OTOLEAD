@@ -283,7 +283,7 @@ public sealed class CampaignPagesTests : IClassFixture<CampaignHostFixture>
 
         Assert.Contains("ICP onaylandı · revizyon 2", doc.QuerySelector(".notice-ok")!.TextContent);
         Assert.Contains("Öneriye göre 1 kriter eklendi, 0 kriter kaldırıldı", doc.QuerySelector(".notice-ok")!.TextContent);
-        Assert.Contains("Değişiklikleri onayla", doc.QuerySelector("button[type=submit]")!.TextContent);
+        Assert.Contains("Değişiklikleri onayla", doc.QuerySelector("button.btn-primary[type=submit]")!.TextContent);
         Assert.Contains("reklam", doc.QuerySelector("#NegativeKeywords")!.TextContent);
         Assert.Contains("mock-icp-v1", doc.QuerySelector(".icp-aside")!.TextContent);
         Assert.NotNull(doc.QuerySelector("a[href$='/campaigns']"));

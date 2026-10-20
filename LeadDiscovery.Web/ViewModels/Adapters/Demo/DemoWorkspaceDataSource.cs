@@ -25,6 +25,7 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
     private readonly Dictionary<string, ProductDto> _products;
     private readonly Dictionary<string, IcpState> _icp;
     private readonly Dictionary<string, List<LeadRecord>> _leads;
+    private readonly Dictionary<string, DemoJob> _jobs = new(StringComparer.Ordinal);
     // Fixture belirteçleri (pv_demo0001, iv_demo0001) ve kimlikleri 100'ün altındadır; üretilenler onlarla çakışmaz.
     private int _sequence = 100;
 
@@ -217,6 +218,47 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
 
     // ---- Lead ----
 
+    public Task<ResearchJobDto> StartResearchAsync(string campaignId, ResearchStartRequestDto request, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            RequireCampaign(campaignId);
+            var sources = (request.Sources ?? []).Distinct(StringComparer.Ordinal).ToList();
+            var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            if (sources.Count == 0) errors["sources"] = ["sources must contain at least one source."];
+            else if (sources.Any(s => !ContractEnums.SourceType.Contains(s, StringComparer.Ordinal))) errors["sources"] = ["sources contains an invalid source."];
+            if (errors.Count > 0) throw new ContractProblemException(ProblemKind.Validation, errors, NewTraceId());
+
+            var id = $"b0b00000-0000-4000-8000-{_sequence++:D12}";
+            var job = new ResearchJobDto(id, campaignId, sources, "Queued", 0, null, true, _time.GetUtcNow(), null, null);
+            _jobs[id] = new DemoJob(job, 0);
+            return Task.FromResult(job);
+        }
+    }
+
+    /// <summary>
+    /// DEMO ilerlemesi: her okuma işi bir adım ilerletir (Queued → Running → Completed). DEMO aday kümesi sabittir; iş yeni aday EKLEMEZ.
+    /// </summary>
+    public Task<ResearchJobDto> GetResearchJobAsync(string campaignId, string jobId, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            RequireCampaign(campaignId);
+            if (!_jobs.TryGetValue(jobId ?? string.Empty, out var state) || state.Job.CampaignId != campaignId) throw NotFound();
+
+            var polls = state.Polls + 1;
+            var now = _time.GetUtcNow();
+            var current = state.Job;
+            var next = polls switch
+            {
+                1 => current with { Status = "Running", Progress = 50, StartedAt = now },
+                _ => current with { Status = "Completed", Progress = 100, StartedAt = current.StartedAt ?? now, FinishedAt = now }
+            };
+            _jobs[jobId!] = new DemoJob(next, polls);
+            return Task.FromResult(next);
+        }
+    }
+
     public async Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default)
     {
         // Yükleniyor / hata durumlarını sınamak için: ?demoState=slow | error (gerçek API'de yok sayılır).
@@ -355,6 +397,8 @@ public sealed class DemoWorkspaceDataSource : IWorkspaceDataSource
         List<IcpProposalDto> IcpProposals,
         List<ApprovedIcpDto> ApprovedIcps,
         List<LeadGroup> Leads);
+
+    private sealed record DemoJob(ResearchJobDto Job, int Polls);
 
     private sealed record ProductEntry(string CampaignId, ProductDto Product);
 

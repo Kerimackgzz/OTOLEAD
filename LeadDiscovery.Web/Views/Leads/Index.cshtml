@@ -172,6 +172,16 @@
             }
         </div>
 
+        @if (Model.Research is { } research)
+        {
+            <partial name="_ResearchStatus" model="research" />
+        }
+
+        @if (Model.CanStartResearch && !(Model.Research?.IsActive ?? false))
+        {
+            <partial name="_ResearchStart" model="Model.Header.Id" />
+        }
+
         @switch (Model.State)
         {
             case LeadListState.Ready:
@@ -291,7 +301,7 @@
                 <div class="panel">
                     <partial name="_StateMessage" model="@(new StateMessageViewModel(
                         "Bu kampanyada henüz aday yok",
-                        "Aday havuzu, kaynak seçimi ve araştırma adımlarından sonra oluşur. Bu adımlar bu sürümde henüz yok; şimdilik ICP kriterlerini hazırlayıp onaylayabilirsiniz.",
+                        "Aday havuzu, ICP kriterlerini onayladıktan sonra araştırma çalıştırılınca oluşur. ICP onaylıysa yukarıdaki düğmeyle araştırmayı başlatabilirsiniz.",
                         StateKind.Empty, "ICP kriterlerine git", Url.Action("Icp", "Campaigns", new { id = Model.Header.Id }), null, 3))" />
                 </div>
                 break;

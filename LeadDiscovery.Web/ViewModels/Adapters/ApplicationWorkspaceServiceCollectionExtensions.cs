@@ -20,6 +20,7 @@ public static class ApplicationWorkspaceServiceCollectionExtensions
             sp.GetRequiredService<Application.Campaigns.ICampaignService>(),
             sp.GetRequiredService<Application.Icp.IIcpService>(),
             sp.GetRequiredService<Application.Leads.ILeadService>(),
+            sp.GetRequiredService<Application.Research.IResearchJobService>(),
             sp.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions,
             keepDemoMarkers));
         services.AddScoped<IDemoMode>(sp => new DataSourceDemoMode(sp.GetRequiredService<IWorkspaceDataSource>()));

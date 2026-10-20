@@ -1,6 +1,7 @@
 using LeadDiscovery.Web.ViewModels.Adapters;
 using LeadDiscovery.Web.ViewModels.Campaigns;
 using LeadDiscovery.Web.ViewModels.Icp;
+using LeadDiscovery.Web.ViewModels.Leads;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -114,6 +115,26 @@ public sealed class CampaignsController : Controller
                 TempData["Success"] = $"ICP onaylandı (revizyon {result.Revision}).";
                 return RedirectToAction(nameof(Icp), new { id });
         }
+    }
+
+    /// <summary>
+    /// Araştırmayı başlatır (v1 §7.1). Başarıda iş kimliğiyle lead sayfasına yönlendirir (durum orada gösterilir); hata durumunda
+    /// güvenli Türkçe metin <c>TempData["Error"]</c> ile aynı sayfaya taşınır (sunucu metni asla gösterilmez).
+    /// </summary>
+    [HttpPost("{id}/research"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> StartResearch(string id, CancellationToken ct)
+    {
+        var result = await _presenter.StartResearchAsync(id, ct);
+        if (result is null) return NotFoundPage();
+
+        if (result.Succeeded)
+        {
+            TempData["Success"] = result.Message;
+            return RedirectToAction("Index", "Leads", new { campaignId = id, job = result.JobId });
+        }
+
+        TempData["Error"] = result.Reference is null ? result.Message : $"{result.Message} Başvuru kodu: {result.Reference}";
+        return RedirectToAction("Index", "Leads", new { campaignId = id });
     }
 
     private ViewResult InvalidForm(ProductFormViewModel form, IReadOnlyList<FormError> errors)

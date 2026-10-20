@@ -1,0 +1,33 @@
+@* Araştırma işi durumu (v1 §7.2). Model: ResearchStatusViewModel. Hata metni sunucudan değil, hata kodundan türetilir. *@
+@using LeadDiscovery.Web.ViewModels.Leads
+@model ResearchStatusViewModel
+<div class="notice @(Model.StatusKey is "Failed" or "Blocked" ? "notice-danger" : "notice-info") research-status"
+     role="@(Model.StatusKey is "Failed" or "Blocked" ? "alert" : "status")"
+     data-research-status
+     data-research-active="@(Model.IsActive ? "true" : "false")">
+    <partial name="_Icon" model="@(Model.StatusKey is "Failed" or "Blocked" ? "alert-circle" : "info")" />
+    <div>
+        <span class="notice__title">Araştırma: @Model.StatusLabel</span>
+        Kaynaklar: @Model.SourcesText
+        @if (Model.Progress is { } progress && Model.IsActive)
+        {
+            <text> · %@progress</text>
+        }
+        @if (Model.IsMock)
+        {
+            <text> · </text><partial name="_DemoBadge" />
+        }
+        @if (Model.IsActive)
+        {
+            <p class="form-hint mb-0">Sayfa kısa aralıklarla yenilenir; yenilenmezse <a href="">sayfayı yenileyin</a>.</p>
+        }
+        else if (Model.StatusKey == "Completed")
+        {
+            <p class="form-hint mb-0">Araştırma bitti. Bulunan adaylar aşağıdaki listededir; aday bulunamadıysa liste boş kalır.</p>
+        }
+        @if (Model.ErrorText is not null)
+        {
+            <p class="mb-0">@Model.ErrorText@(Model.Retryable ? " Daha sonra yeniden deneyebilirsiniz." : null)</p>
+        }
+    </div>
+</div>

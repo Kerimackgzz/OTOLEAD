@@ -38,6 +38,12 @@ public interface IWorkspaceDataSource
 
     Task<ApprovedIcpDto> ApproveIcpAsync(string campaignId, ApproveIcpRequestDto request, CancellationToken ct = default);
 
+    /// <summary>Araştırma işini başlatır (v1 §7.1): iş <c>Queued</c> başlar, bir işçi birkaç saniye içinde alır. Kaynaklar boş/geçersizse 400.</summary>
+    Task<ResearchJobDto> StartResearchAsync(string campaignId, ResearchStartRequestDto request, CancellationToken ct = default);
+
+    /// <summary>İş durumu (v1 §7.2). Eksik veya başka kiracının iş/kampanyası 404.</summary>
+    Task<ResearchJobDto> GetResearchJobAsync(string campaignId, string jobId, CancellationToken ct = default);
+
     Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default);
 
     Task<LeadDetailDto> GetLeadAsync(string campaignId, string leadId, CancellationToken ct = default);

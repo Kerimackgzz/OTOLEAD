@@ -97,6 +97,28 @@ internal sealed class TestWorkspaceSource : IWorkspaceDataSource
         return await _inner.ApproveIcpAsync(campaignId, request, ct);
     }
 
+    /// <summary>Araştırma işi durumunu sunum öncesi değiştirir (Blocked/Failed senaryoları için).</summary>
+    public Func<ResearchJobDto, ResearchJobDto>? JobTransform { get; set; }
+
+    public ResearchStartRequestDto? LastResearchStart { get; private set; }
+
+    public int StartResearchCalls { get; private set; }
+
+    public async Task<ResearchJobDto> StartResearchAsync(string campaignId, ResearchStartRequestDto request, CancellationToken ct = default)
+    {
+        StartResearchCalls++;
+        LastResearchStart = request;
+        Fault(nameof(StartResearchAsync));
+        return await _inner.StartResearchAsync(campaignId, request, ct);
+    }
+
+    public async Task<ResearchJobDto> GetResearchJobAsync(string campaignId, string jobId, CancellationToken ct = default)
+    {
+        Fault(nameof(GetResearchJobAsync));
+        var job = await _inner.GetResearchJobAsync(campaignId, jobId, ct);
+        return JobTransform?.Invoke(job) ?? job;
+    }
+
     public async Task<LeadPageDto> GetLeadsAsync(string campaignId, LeadQuery query, CancellationToken ct = default)
     {
         Fault(nameof(GetLeadsAsync));
