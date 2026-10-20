@@ -111,17 +111,11 @@ internal static partial class PagesFlow
             Assert.Equal(HttpStatusCode.OK, before.StatusCode);
         }
 
-        // Start a research job with the same session (the API accepts the Identity cookie) and let the worker run it.
-        using (var token = await alice.GetAsync("/api/v1/security/csrf-token"))
+        // The approved ICP page offers the research button; its POST queues a job and lands on the lead page.
+        using (var started = await PostAsync(alice, $"/campaigns/{campaignId}/research", new(), $"/campaigns/{campaignId}/icp"))
         {
-            var csrf = (await token.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("requestToken").GetString()!;
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/campaigns/{campaignId}/research-jobs")
-            {
-                Content = JsonContent.Create(new { sources = MockSource })
-            };
-            request.Headers.Add("X-CSRF-TOKEN", csrf);
-            using var started = await alice.SendAsync(request);
-            Assert.Equal(HttpStatusCode.Accepted, started.StatusCode);
+            Assert.Equal(HttpStatusCode.Redirect, started.StatusCode);
+            Assert.StartsWith($"/campaigns/{campaignId}/leads?job=", started.Headers.Location?.OriginalString, StringComparison.Ordinal);
         }
 
         Assert.True(await worker.RunOnceAsync(CancellationToken.None));
@@ -231,7 +225,7 @@ internal static partial class PagesFlow
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
-    private static async Task<string> ReadTokenAsync(HttpClient client, string path)
+    internal static async Task<string> ReadTokenAsync(HttpClient client, string path)
     {
         using var page = await client.GetAsync(path);
         var match = TokenPattern().Match(await page.Content.ReadAsStringAsync());
@@ -239,13 +233,14 @@ internal static partial class PagesFlow
         return WebUtility.HtmlDecode(match.Groups[1].Value);
     }
 
-    private static async Task<HttpResponseMessage> PostAsync(
+    internal static async Task<HttpResponseMessage> PostAsync(
         HttpClient client,
         string path,
-        Dictionary<string, string> fields)
+        Dictionary<string, string> fields,
+        string? tokenPage = null)
     {
         // Every form page carries its own antiforgery token.
-        fields["__RequestVerificationToken"] = await ReadTokenAsync(client, path);
+        fields["__RequestVerificationToken"] = await ReadTokenAsync(client, tokenPage ?? path);
         return await client.PostAsync(path, new FormUrlEncodedContent(fields));
     }
 }
