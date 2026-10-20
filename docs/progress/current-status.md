@@ -1,13 +1,13 @@
 # Project Status
 
 - Son güncelleme: 2026-10-20
-- Son okunan main commit: `5cac65d`
+- Son okunan main commit: `98d49e6`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice **tamamlandı** (DEMO/mock); ayrıntı: [`release-sprint1.md`](release-sprint1.md)
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
 | Orchestrator | #15 INTEG-03 smoke ve sürüm raporu | Tüm Sprint 1 özellik PR'ları birleşti; smoke 36/36 geçti; sürüm raporu yayımlandı | [#64 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/64) | Sürüm raporu PR'ı sonrası Issue #15 kapanışı |
-| Backend | Test kararlılığı | AUTH, ICP/ResearchJob/lead, worker, başlangıç migration'ı ve araştırma POST eylemi main'de | [#49](https://github.com/Kerimackgzz/OTOLEAD/pull/49), [#53](https://github.com/Kerimackgzz/OTOLEAD/pull/53), [#54](https://github.com/Kerimackgzz/OTOLEAD/pull/54), [#58](https://github.com/Kerimackgzz/OTOLEAD/pull/58), [#61](https://github.com/Kerimackgzz/OTOLEAD/pull/61), [#63](https://github.com/Kerimackgzz/OTOLEAD/pull/63) merged | Aralıklı PostgreSQL test yarışı düzeltmesi ([Issue #14](https://github.com/Kerimackgzz/OTOLEAD/issues/14#issuecomment-6288586747)) |
+| Backend | — | AUTH, ICP/ResearchJob/lead, worker, başlangıç migration'ı ve araştırma POST eylemi main'de | [#49](https://github.com/Kerimackgzz/OTOLEAD/pull/49), [#53](https://github.com/Kerimackgzz/OTOLEAD/pull/53), [#54](https://github.com/Kerimackgzz/OTOLEAD/pull/54), [#58](https://github.com/Kerimackgzz/OTOLEAD/pull/58), [#61](https://github.com/Kerimackgzz/OTOLEAD/pull/61), [#63](https://github.com/Kerimackgzz/OTOLEAD/pull/63), [#65](https://github.com/Kerimackgzz/OTOLEAD/pull/65) merged | Yok (aralıklı test yarışı #65 ile çözüldü) |
 | Frontend | — | Gerçek Application veri kaynağı, lead sayfaları ve "Araştırmayı başlat" main'de | [#56](https://github.com/Kerimackgzz/OTOLEAD/pull/56), [#57](https://github.com/Kerimackgzz/OTOLEAD/pull/57), [#62](https://github.com/Kerimackgzz/OTOLEAD/pull/62) merged | Yeni görev yok |
 | AI & Integration | — | Lead analiz portu + `lead.analyze` mock servisi main'de; mock LLM/şema/aday kaynağı | [#51](https://github.com/Kerimackgzz/OTOLEAD/pull/51), [#52](https://github.com/Kerimackgzz/OTOLEAD/pull/52) merged | Canlı sağlayıcı kararı (proje sahibi) |
 

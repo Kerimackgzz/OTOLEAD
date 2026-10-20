@@ -4,7 +4,6 @@
 
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
-| Aralıklı PostgreSQL test yarışı (`42P07 relation "Products" already exists`, [koşu 39405835574](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574)) | Testlerin tek koleksiyonda veya benzersiz veritabanıyla koşması; art arda 3 yeşil Validate | Agent 2 | Başarısız işi yeniden koşturmak (aynı head'de yeşil) | Yok |
 | Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service ve smoke workflow'u | Birim/mimari testler |
 | Silinmemiş yerel dallar ve stash | `feat/ai-mock-source` (Agent 4), `feat/backend-product-campaign` + `stash@{0}` (Agent 2), `backup/frontend-leads-old` (Agent 3): gerek yoksa silinsin | İlgili ajanlar | Dokunulmaz | Yok |
@@ -17,7 +16,8 @@
 - Frontend/AI mock kodu, gerçek Backend/AI entegrasyonu olarak raporlanmaz.
 
 ## Çözülen
-- Sprint 1 smoke (Issue #15) tamamlandı: main `5cac65d` üzerinde 36/36 ([39406824212](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406824212)); INTEG-02 (#56–#58, #61–#63) ve araştırma başlatma main'e girdi. Ayrıntı: `release-sprint1.md`.
+
+- Aralıklı PostgreSQL test yarışı (`42P07`, [koşu 39405835574](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574)) PR #65 `c67904c` ile çözüldü: her PostgreSQL testi kendi tek kullanımlık veritabanında koşar; merge sonrası main CI [39408343189](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39408343189) başarılı.- Sprint 1 smoke (Issue #15) tamamlandı: main `5cac65d` üzerinde 36/36 ([39406824212](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406824212)); INTEG-02 (#56–#58, #61–#63) ve araştırma başlatma main'e girdi. Ayrıntı: `release-sprint1.md`.
 
 - GitHub CLI doğrulandı; private repo Issue/PR/Actions erişimi çalışıyor.
 - Cookie tabanlı Identity ve `/api/v1` için redirectsiz 401/403 kararı kod/sözleşmede kesinleşti.

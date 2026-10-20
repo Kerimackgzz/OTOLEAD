@@ -4,13 +4,13 @@
 - Tarih: 2026-10-20
 - Issue: [#15 INTEG-03](https://github.com/Kerimackgzz/OTOLEAD/issues/15) (ayrıca #3, #5, #6, #13, #14)
 - Branch / PR: `coord/release-sprint1-20261020` / sürüm raporu PR'ı
-- Son okunan main commit: `5cac65d`
+- Son okunan main commit: `98d49e6`
 
 ## Tamamlanan işler
 
 - Sprint 1 kapatıldı: INTEG-02 (#56 hazırlık, #57 adaptör, #58 sayfalar, #61 başlangıç migration'ı, #62 "Araştırmayı başlat" arayüzü, #63 POST eylemi) exact son head'lerde yeşil Validate ve güncel main kontrolüyle merge edildi; her merge sonrası main CI doğrulandı. #63 ilk head'i #62 squash'ından önceki commitleri taşıdığı için merge edilmedi, Agent 2 main üzerine aldıktan sonra (`ff14494`) merge edildi.
 - Smoke (Issue #15): `scripts/smoke.ps1` + elle tetiklenen `smoke.yml` (gerçek Kestrel + PostgreSQL 17); main `5cac65d` üzerinde 36/36 geçti, arayüz düğmesiyle akış da geçti. Sürüm raporu: `docs/progress/release-sprint1.md`.
-- CI'da aralıklı kırık bulundu (PostgreSQL testleri aynı veritabanını paralel migrate ediyor); aynı head'de yeniden koşu yeşil. Düzeltme Agent 2'ye atandı, açık blokaj olarak kayıtlı.
+- CI'da aralıklı kırık bulundu (PostgreSQL testleri aynı veritabanını paralel migrate ediyor, `42P07`); aynı head'de yeniden koşu yeşil. Agent 2 kök nedeni #65 ile giderdi (her test kendi tek kullanımlık veritabanında); main CI yeşil.
 - Yerel dal temizliği: yalnız GitHub'da merge edilmiş aynı PR'ın adı ve uç SHA'sıyla birebir eşleşen 36 yerel dal silindi (SHA yedeği alındı); doğrulanamayan 3 dal ve bir stash sahiplerine bırakıldı. Ana klasör `main`'e alındı.
 - Her şey DEMO/mock; canlı LLM veya platform çağrısı yapılmadı.
 

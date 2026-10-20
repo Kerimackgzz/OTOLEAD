@@ -3,7 +3,7 @@
 - Tarih: 2026-10-20
 - Hazırlayan: Agent 1 — Orchestrator
 - Issue: [#15 INTEG-03 Sprint 1 smoke test ve sürüm raporu](https://github.com/Kerimackgzz/OTOLEAD/issues/15)
-- Rapor anındaki main: `5cac65d`
+- Rapor anındaki main: `98d49e6`
 
 ## Sonuç
 
@@ -51,7 +51,7 @@ Smoke'un kapsamadığı: tarayıcıda görsel/erişilebilirlik kontrolü, yük v
 
 | Konu | Sahip | Durum |
 |---|---|---|
-| Aralıklı CI kırığı: PostgreSQL testleri aynı veritabanını paralel migrate ediyor (`42P07 relation "Products" already exists`), [koşu 39405835574](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574); aynı head'de yeniden koşu yeşil | Agent 2 | Düzeltme istendi ([Issue #14](https://github.com/Kerimackgzz/OTOLEAD/issues/14#issuecomment-6288586747)) |
+| Aralıklı CI kırığı (`42P07 relation "Products" already exists`, [koşu 39405835574](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574)): PostgreSQL testleri aynı veritabanını paralel migrate ediyordu | Agent 2 | **Çözüldü** (#65: her test kendi tek kullanımlık veritabanında). Kök neden kaldırıldı; "art arda 3 yeşil" ölçütü tek PR koşusuyla değil, merge sonrası main CI ve sonraki PR koşularıyla gözlenecek |
 | Lead listesi kampanya adaylarını bellekte filtreler/sıralar | Agent 2 | Bilinen sınır, MVP için kabul; ölçek sprint sonrası |
 | LLM hata kodu eşlemesi v1'in kapalı listesine en yakın kodlarla yapıldı (ADR-020) | Agent 1 + Agent 2 | Canlı sağlayıcıya geçişte sözleşme değişikliği olarak ele alınacak |
 | Canlı LLM/platform | Proje sahibi + Agent 4 | Karar ve anahtar bekleniyor |
@@ -111,3 +111,4 @@ Her PR yalnızca exact son head'inde yeşil `Validate` sonrası squash merge edi
 | [#62](https://github.com/Kerimackgzz/OTOLEAD/pull/62) | [INTEG-02] Araştırmayı başlat: düğme, iş durumu ve süreç içi araştırma çağrıları | `5afe7ca` | `b2f11fc` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39397315710) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39400600861) |
 | [#63](https://github.com/Kerimackgzz/OTOLEAD/pull/63) | [INTEG-02] Backend: POST campaigns/{id}/research eylemi (#62 üzerine) | `ff14494` | `39ca6db` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39403852735) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405433460) |
 | [#64](https://github.com/Kerimackgzz/OTOLEAD/pull/64) | [INTEG-03] smoke: migration Database__MigrateOnStartup ile | `f891749` | `5cac65d` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406532433) |
+| [#65](https://github.com/Kerimackgzz/OTOLEAD/pull/65) | [TEST] PostgreSQL testlerini benzersiz veritabanlarına yalıt (aralıklı 42P07) | `c67904c` | `98d49e6` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39407961158) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39408343189) |
