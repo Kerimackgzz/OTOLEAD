@@ -37,6 +37,12 @@ Agent 3'ün #57 isteği ve Issue #14 görevi uygulandı. Views/ViewModels'e **do
 - **Uçtan uca test** (`PagesFlow`): gerçek Identity çerezi, gerçek sayfalar, süreç içi adaptör, gerçek worker. Akış: anonim `/` → giriş; kayıt; `/` → `/campaigns`; kampanya + ürün formu (mock ICP önerisi); ICP onayı; araştırma işi (API, aynı oturum) → worker; lead sayfası mock adayları, DEMO bandı ve `badge-demo` rozetleriyle gösterir, `SourceKey` yok; detay parçası 200; başka kullanıcı (ICP, lead, düzenle, yabancı ve rastgele kimlik) **404** ve veri yok; çıkış sonrası sayfa yönlenir, `fetch` ve API **401**. Aynı akış bellek içi depoda her zaman, PostgreSQL'de CI'da koşar.
 - Şema/migration değişikliği yok.
 
+## Araştırma başlatma eylemi (INTEG-02 dilimi, #62 üzerine)
+
+- `CampaignsController.StartResearch`: `POST /campaigns/{id}/research`, `[ValidateAntiForgeryToken]`. İnce: `WorkspacePresenter.StartResearchAsync(id)` çağırır; `null` (eksik veya başkasının kampanyası) → tek 404 sayfası; başarıda `TempData["Success"]` ile `LeadsController.Index`'e (`job=<id>`) yönlendirir; hatada `TempData["Error"]` (güvenli Türkçe metin, varsa başvuru kodu) ile aynı sayfaya yönlendirir. Agent 3'ün sapması: 409/503 durum kodu taşınmaz (PRG).
+- Frontend (`StartResearchAsync`, düğme, durum) PR #62'dedir; bu eylem onun üzerine yığılıdır ve o main'e girmeden tek başına derlenmez. Düğme yalnızca onaylı ICP varken görünür; ICP onaylı değilse Backend'e gidilmez ve iş oluşmaz.
+- Testler (`ResearchStartActionTests`): antiforgery'siz 400 ve iş yok; anonim POST oturum ister, iş yok; başkasının/bilinmeyen kampanya 404, iş yok; ICP onaysız → iş yok, güvenli mesaj; başarıda tam bir `Queued` iş (sahip, kampanya, `Mock` kaynak, `isMock`), yönlendirme `job=<id>`, worker tamamlar, lead sayfası mock adayları gösterir. `PagesFlow` artık işi **arayüz düğmesiyle** başlatır (API ile değil).
+
 ## Bulgular (Agent 1 / Agent 3'e)
 
 1. **Arayüzde araştırma başlatma yolu yok.** Sayfalar bir `ResearchJob` başlatmaz; lead sayfası ancak iş API ile başlatılırsa dolar. Uçtan uca testte iş API'den başlatılıyor. Kullanıcı için "Araştırmayı başlat" düğmesi (Views, Agent 3) ve ona bağlı ince bir POST eylemi gerekir; eylemi ben eklerim, düğmeyi Agent 3.

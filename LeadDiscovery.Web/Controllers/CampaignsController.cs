@@ -126,6 +126,29 @@ public sealed class CampaignsController(WorkspacePresenter presenter) : Controll
         }
     }
 
+    /// <summary>
+    /// Starts a research job for the approved ICP. Post/redirect/get: success and failure both redirect to the lead
+    /// page, carrying a fixed Turkish message in TempData (the server's text is never shown). A missing or foreign
+    /// campaign is the shared 404 page.
+    /// </summary>
+    [HttpPost("{id}/research")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> StartResearch(string id, CancellationToken cancellationToken)
+    {
+        var result = await presenter.StartResearchAsync(id, cancellationToken);
+        if (result is null)
+            return NotFoundPage();
+
+        if (result.Succeeded)
+        {
+            TempData["Success"] = result.Message;
+            return RedirectToAction("Index", "Leads", new { campaignId = id, job = result.JobId });
+        }
+
+        TempData["Error"] = result.Reference is null ? result.Message : $"{result.Message} Başvuru kodu: {result.Reference}";
+        return RedirectToAction("Index", "Leads", new { campaignId = id });
+    }
+
     private ViewResult InvalidForm(ProductFormViewModel form, IReadOnlyList<FormError> errors)
     {
         foreach (var error in errors)
