@@ -117,14 +117,14 @@ Paylaşılan hiçbir sözleşme **değiştirilmedi**. `docs/api-contracts/v1.md`
 
 ## Çalıştırılan testler ve sonuçları
 
-Güncel `main` (`2c0f6ac`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `2c0f6ac`):
+Güncel `main` (`8684a5f`) + bu branch, `git archive HEAD` ile çıkarılan temiz ağaçta (Backend ve AI testleri dahil; main `8684a5f`):
 
 | Komut | Sonuç |
 |---|---|
 | `dotnet restore` | başarılı |
 | `dotnet format --verify-no-changes --no-restore` | geçti |
 | `dotnet build -c Release --no-restore` | 0 uyarı / 0 hata |
-| `dotnet test -c Release --no-build` | **1048/1048 geçti** (517 Frontend + 531 Backend/AI) |
+| `dotnet test -c Release --no-build` | **1051/1051 geçti** (517 Frontend + 534 Backend/AI) |
 | `dotnet list package --vulnerable --include-transitive` | bilinen açık yok |
 | `git diff --check origin/main...HEAD` | temiz |
 
