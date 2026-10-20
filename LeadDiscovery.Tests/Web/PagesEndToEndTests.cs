@@ -1,4 +1,5 @@
 using System.Net;
+using LeadDiscovery.Tests.Infrastructure;
 using LeadDiscovery.Web.Workers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -62,24 +63,16 @@ public sealed class PagesEndToEndTests
     }
 }
 
-[CollectionDefinition(Name)]
-public sealed class PostgreSqlJobsGroup
-{
-    /// <summary>The research queue is shared database state: only one PostgreSQL test may own queued jobs at a time.</summary>
-    public const string Name = "PostgreSqlJobs";
-}
-
-[Collection(PostgreSqlJobsGroup.Name)]
 public sealed class PagesEndToEndPostgreSqlTests
 {
     [Fact]
     public async Task RegisterCreateApproveResearchAndBrowseLeadsOnCiPostgreSql()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        if (database is null)
             return;
 
-        await using var factory = new PostgreSqlPagesFactory();
+        await using var factory = new PostgreSqlPagesFactory(database.ConnectionString);
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetRequiredService<LeadDiscovery.Infrastructure.Persistence.AppDbContext>()
@@ -89,12 +82,13 @@ public sealed class PagesEndToEndPostgreSqlTests
         await PagesFlow.RunAsync(factory.NewClient, factory.Services.GetRequiredService<ResearchJobWorker>());
     }
 
-    /// <summary>The production host on the configured PostgreSQL connection; the worker is driven by the test.</summary>
-    private sealed class PostgreSqlPagesFactory : WebApplicationFactory<Program>
+    /// <summary>The production host on the test's own PostgreSQL database; the worker is driven by the test.</summary>
+    private sealed class PostgreSqlPagesFactory(string connectionString) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
             builder.UseSetting("ResearchJobs:Worker:Enabled", "false");
         }
 

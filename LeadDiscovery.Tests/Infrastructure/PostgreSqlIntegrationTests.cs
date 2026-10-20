@@ -15,20 +15,19 @@ namespace LeadDiscovery.Tests.Infrastructure;
 /// <summary>
 /// INTEG-01 flows against real PostgreSQL (text[] arrays, jsonb, composite tenant keys, optimistic job claims).
 /// Like the other PostgreSQL tests this returns early without <c>ConnectionStrings__DefaultConnection</c>; the CI
-/// <c>Validate</c> run provides the service. It is one test on purpose: the job queue is shared database state, so
-/// only one test may have <c>Queued</c> jobs at a time.
+/// <c>Validate</c> run provides the service. The test runs in its own throw-away database
+/// (<see cref="PostgreSqlTestDatabase"/>), so its job queue and migrations cannot interfere with other tests.
 /// </summary>
-[Collection(LeadDiscovery.Tests.Web.PostgreSqlJobsGroup.Name)]
 public sealed class PostgreSqlIntegrationTests
 {
     [Fact]
     public async Task MockIcpResearchJobAndLeadsRunEndToEndOnCiPostgreSql()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        if (database is null)
             return;
 
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(database.ConnectionString).Options;
         await using (var migrator = new AppDbContext(options))
             await migrator.Database.MigrateAsync(CancellationToken.None);
 

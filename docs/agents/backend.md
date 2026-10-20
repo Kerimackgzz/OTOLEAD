@@ -15,6 +15,12 @@
 - **Test:** (a) ayar varsayılanları, (b) başarısız başlangıçta sızıntı yok ve host kalkmaz, (c) CI'da boş bir PostgreSQL veritabanı oluşturulur, ayar `true` iken ilk başlangıç ve ilk istek çalışır, bekleyen migration kalmaz, ikinci başlangıç de çalışır (idempotent), veritabanı silinir. (c) yerelde PostgreSQL olmadığından yalnızca CI'da koşar.
 - `HostSmokeTests` varsayılan (Development) ortamda çalıştığından veritabansız ayağa kalkmayı sınadığı için ayarı açıkça `false` yapar.
 
+## Test yalıtımı: aralıklı PostgreSQL kırığı (Issue #14)
+
+- **Belirti:** CI'da `PostgreSqlIntegrationTests...` aralıklı olarak `Npgsql.PostgresException 42P07: relation "Products" already exists` ile kırıldı (koşu 39405835574); aynı kod bir önceki koşuda geçmişti.
+- **Neden:** `PostgreSqlMigrationTests`, `PostgreSqlIntegrationTests`, `DatabaseMigrationTests` ve `PagesEndToEndPostgreSqlTests` farklı xUnit koleksiyonlarında **paralel** koşup aynı veritabanını (`ConnectionStrings__DefaultConnection`) aynı anda migrate ediyordu. Önceki `PostgreSqlJobsGroup` koleksiyonu yalnızca iki sınıfı kendi aralarında seri yapıyor, diğerlerini kapsamıyordu.
+- **Çözüm (yalnızca test kodu):** `PostgreSqlTestDatabase` her teste benzersiz, atılabilir bir veritabanı (`leaddiscovery_test_<guid>`) açar ve sonunda siler (`DROP DATABASE ... WITH (FORCE)`, yalnızca o veritabanının havuzu temizlenir). Tüm PostgreSQL testleri bunu kullanır; ortak veritabanını migrate eden test kalmadı, bu yüzden `PostgreSqlJobsGroup` koleksiyonu kaldırıldı ve testler paralel koşabilir. Bağlantı dizesi yokken `CreateAsync` `null` döner (yerelde atlanır). Üretim kodu değişmedi.
+
 ## Önceki teslimatlar (main'de)
 
 - BACK-02 [#31](https://github.com/Kerimackgzz/OTOLEAD/pull/31): Product/Campaign CRUD, tenant izolasyonu, ISO doğrulaması, RFC 7807, antiforgery.
@@ -99,7 +105,7 @@ Tasarım (veritabanı kuyruk olarak kullanılır, sınırlı ve yeniden başlatm
 ## Test ve doğrulama sonuçları (yerel)
 
 - `dotnet restore`, `dotnet format --verify-no-changes --no-restore`, `dotnet build -c Release --no-restore` (0 uyarı / 0 hata) — başarılı.
-- `dotnet test -c Release --no-build` — **1015/1015** (INTEG-02 PR'ında; main'de 1011 → bu PR'ın 4 yeni testi dahil 1015). Bu PR'ın testleri: `PagesFlow` uçtan uca (bellek içi + PostgreSQL), bilinmeyen sayfa/API hata biçimi, sayfa controller bağımlılıkları; PostgreSQL işleri `PostgreSqlJobsGroup` koleksiyonunda seri çalışır (paylaşılan iş kuyruğu).
+- `dotnet test -c Release --no-build` — **1015/1015** (INTEG-02 PR'ında; main'de 1011 → bu PR'ın 4 yeni testi dahil 1015). Bu PR'ın testleri: `PagesFlow` uçtan uca (bellek içi + PostgreSQL), bilinmeyen sayfa/API hata biçimi, sayfa controller bağımlılıkları; PostgreSQL testleri her biri kendi veritabanında koşar (aşağıdaki test yalıtımı notuna bakın).
 - `dotnet list package --vulnerable --include-transitive` — açık yok. `dotnet ef migrations has-pending-model-changes` — bekleyen değişiklik yok.
 - Yeni testler: dispatcher (tek sahiplenme, eşzamanlı sahiplenme, lease süresi ve kaybedilmiş lease), runner (mock aday → CampaignLead, idempotent yeniden çalıştırma, ICP yokken NeedsReview, engelli/kullanılamaz kaynaklar, karışık kaynak, hız sınırı/zaman aşımı/geçici, sözleşmeyi bozan aday, sızıntı, analiz arayüzü, sınırlar, iptal/beklenmeyen hata), ICP `Ai` (provenance, sağlayıcıya aktarılan girdi, tüm `LlmFailureKind`, geçersiz çıktı, üst üste öneri), uçtan uca HTTP + gerçek worker (Completed/Blocked, iki kullanıcının lead'leri paylaşmaması, çöken runner), 503 sızıntı denetimi.
 
