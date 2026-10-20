@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace LeadDiscovery.Tests.Infrastructure;
 
@@ -46,44 +45,24 @@ public sealed class DatabaseMigrationTests
     [Fact]
     public async Task AnEmptyDatabaseIsMigratedByTheFirstStartupOnCiPostgreSql()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        if (database is null)
             return;
 
-        var databaseName = $"leaddiscovery_startup_{Guid.NewGuid():N}";
-        var admin = new NpgsqlConnectionStringBuilder(connectionString);
-        var target = new NpgsqlConnectionStringBuilder(connectionString) { Database = databaseName };
-        await Execute(admin, $"CREATE DATABASE \"{databaseName}\"");
-        try
+        // The first host start applies every migration to the empty database; the first request already works.
+        for (var start = 0; start < 2; start++)
         {
-            // The first host start applies every migration to the empty database; the first request already works.
-            for (var start = 0; start < 2; start++)
-            {
-                await using var factory = new MigratingFactory(target.ConnectionString, new CapturingLogs());
-                using var client = factory.CreateClient();
-                using var response = await client.GetAsync("/account/login");
-                Assert.True(response.IsSuccessStatusCode, $"Start {start + 1} returned {(int)response.StatusCode}.");
+            await using var factory = new MigratingFactory(database.ConnectionString, new CapturingLogs());
+            using var client = factory.CreateClient();
+            using var response = await client.GetAsync("/account/login");
+            Assert.True(response.IsSuccessStatusCode, $"Start {start + 1} returned {(int)response.StatusCode}.");
 
-                await using var scope = factory.Services.CreateAsyncScope();
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                Assert.Empty(await db.Database.GetPendingMigrationsAsync());
-                Assert.NotEmpty(await db.Database.GetAppliedMigrationsAsync());
-                Assert.Equal(0, await db.Users.CountAsync());
-            }
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            Assert.NotEmpty(await db.Database.GetAppliedMigrationsAsync());
+            Assert.Equal(0, await db.Users.CountAsync());
         }
-        finally
-        {
-            NpgsqlConnection.ClearAllPools();
-            await Execute(admin, $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE)");
-        }
-    }
-
-    private static async Task Execute(NpgsqlConnectionStringBuilder connection, string sql)
-    {
-        await using var admin = new NpgsqlConnection(connection.ConnectionString);
-        await admin.OpenAsync();
-        await using var command = new NpgsqlCommand(sql, admin);
-        await command.ExecuteNonQueryAsync();
     }
 
     private static string FindRoot()

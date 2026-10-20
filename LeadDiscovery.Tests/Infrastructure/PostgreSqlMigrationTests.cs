@@ -14,12 +14,12 @@ public sealed class PostgreSqlMigrationTests
     [Fact]
     public async Task ProductCampaignMigrationAppliesToCiPostgreSql()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        if (database is null)
             return;
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString)
+            .UseNpgsql(database.ConnectionString)
             .Options;
         await using var dbContext = new AppDbContext(options);
 
@@ -68,11 +68,11 @@ public sealed class PostgreSqlMigrationTests
     [Fact]
     public async Task LeadScoringMigrationEnforcesTenantAndIntegrityConstraintsOnCiPostgreSql()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        await using var database = await PostgreSqlTestDatabase.CreateAsync();
+        if (database is null)
             return;
 
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(database.ConnectionString).Options;
         await using (var migrator = new AppDbContext(options))
         {
             await migrator.Database.MigrateAsync(CancellationToken.None);
