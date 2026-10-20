@@ -127,16 +127,25 @@ Check 'ICP approval succeeds' ($approved.StatusCode -eq 302) "HTTP $($approved.S
 $before = Send $alice 'GET' "/campaigns/$campaignId/leads"
 Check 'lead page is empty-but-OK before research' ($before.StatusCode -eq 200) "HTTP $($before.StatusCode)"
 
-# 4. Research job through the API with the same cookie
+# 4. Research job: the page offers the button (approved ICP), the POST action starts the job
+$icpPage = Send $alice 'GET' "/campaigns/$campaignId/leads"
+Check 'lead page offers the start-research form once the ICP is approved' ($icpPage.Content -match "action=""/campaigns/$campaignId/research""")
+$noToken = Send $alice 'POST' "/campaigns/$campaignId/research" @{}
+Check 'research POST without antiforgery token is rejected (400)' ($noToken.StatusCode -eq 400) "HTTP $($noToken.StatusCode)"
+$startToken = Token $alice "/campaigns/$campaignId/leads"
+$start = Send $alice 'POST' "/campaigns/$campaignId/research" @{ __RequestVerificationToken = $startToken }
+Check 'research start via the page redirects to the lead page with a job id' ($start.StatusCode -eq 302 -and (Location $start) -match "/campaigns/$campaignId/leads\?.*job=") "HTTP $($start.StatusCode) $(Location $start)"
+$jm = [regex]::Match((Location $start), 'job=([0-9a-fA-F-]{36})')
+$jobId = if ($jm.Success) { $jm.Groups[1].Value } else { '' }
+$statusPage = Send $alice 'GET' (Location $start)
+Check 'lead page shows the research status' ($statusPage.StatusCode -eq 200 -and $statusPage.Content -match 'data-research-status') "HTTP $($statusPage.StatusCode)"
+
+# API contract: the same cookie works, CSRF is enforced on the API too
 $csrfResp = Send $alice 'GET' '/api/v1/security/csrf-token'
 $csrf = ($csrfResp.Content | ConvertFrom-Json).requestToken
 Check 'CSRF token endpoint answers' ($csrfResp.StatusCode -eq 200 -and $csrf) "HTTP $($csrfResp.StatusCode)"
 $noCsrf = Send $alice 'POST' "/api/v1/campaigns/$campaignId/research-jobs" '{"sources":["Mock"]}' @{ 'Content-Type' = 'application/json' }
 Check 'API POST without CSRF token is 400' ($noCsrf.StatusCode -eq 400) "HTTP $($noCsrf.StatusCode)"
-$job = Send $alice 'POST' "/api/v1/campaigns/$campaignId/research-jobs" '{"sources":["Mock"]}' @{ 'Content-Type' = 'application/json'; 'X-CSRF-TOKEN' = $csrf }
-Check 'research job accepted (202)' ($job.StatusCode -eq 202) "HTTP $($job.StatusCode) $($job.Content)"
-$jobId = if ($job.StatusCode -eq 202) { ($job.Content | ConvertFrom-Json).id } else { '' }
-
 # 5. The real BackgroundService worker picks the job up
 $status = ''
 $deadline = (Get-Date).AddSeconds($WorkerTimeoutSeconds)
