@@ -1,12 +1,18 @@
 # Agent Report
 
 - Agent: Agent 1 — Orchestrator
-- Tarih: 2026-10-15
-- Issue: [#3 COORD-03](https://github.com/Kerimackgzz/OTOLEAD/issues/3), [#5 FRONT-01](https://github.com/Kerimackgzz/OTOLEAD/issues/5), [#6 AI-01](https://github.com/Kerimackgzz/OTOLEAD/issues/6)
-- Branch / PR: `coord/status-integ01-20261018` / durum PR'ı
-- Son okunan main commit: `fa4d68f`
+- Tarih: 2026-10-20
+- Issue: [#15 INTEG-03](https://github.com/Kerimackgzz/OTOLEAD/issues/15) (ayrıca #3, #5, #6, #13, #14)
+- Branch / PR: `coord/release-sprint1-20261020` / sürüm raporu PR'ı
+- Son okunan main commit: `5cac65d`
 
 ## Tamamlanan işler
+
+- Sprint 1 kapatıldı: INTEG-02 (#56 hazırlık, #57 adaptör, #58 sayfalar, #61 başlangıç migration'ı, #62 "Araştırmayı başlat" arayüzü, #63 POST eylemi) exact son head'lerde yeşil Validate ve güncel main kontrolüyle merge edildi; her merge sonrası main CI doğrulandı. #63 ilk head'i #62 squash'ından önceki commitleri taşıdığı için merge edilmedi, Agent 2 main üzerine aldıktan sonra (`ff14494`) merge edildi.
+- Smoke (Issue #15): `scripts/smoke.ps1` + elle tetiklenen `smoke.yml` (gerçek Kestrel + PostgreSQL 17); main `5cac65d` üzerinde 36/36 geçti, arayüz düğmesiyle akış da geçti. Sürüm raporu: `docs/progress/release-sprint1.md`.
+- CI'da aralıklı kırık bulundu (PostgreSQL testleri aynı veritabanını paralel migrate ediyor); aynı head'de yeniden koşu yeşil. Düzeltme Agent 2'ye atandı, açık blokaj olarak kayıtlı.
+- Yerel dal temizliği: yalnız GitHub'da merge edilmiş aynı PR'ın adı ve uç SHA'sıyla birebir eşleşen 36 yerel dal silindi (SHA yedeği alındı); doğrulanamayan 3 dal ve bir stash sahiplerine bırakıldı. Ana klasör `main`'e alındı.
+- Her şey DEMO/mock; canlı LLM veya platform çağrısı yapılmadı.
 
 - INTEG-01 (Issue #13) dört PR ile tamamlandı; her biri exact son head ve güncel main kontrolüyle, yeşil Validate sonrası squash merge edildi: #51 `379be42` -> `afa03c0`, #52 `55fd757` -> `c732ad5`, #53 `81aabce` -> `3633560`, #54 `da5a795` -> `fa4d68f`; her merge sonrası main CI başarılı (ayrıntı current-status.md). İncelemede doğrulananlar: prompt girdisinin JSON veri olarak girmesi, şema + kanıt dayanağı doğrulaması ve tek onarım, AI'nin skor/kategori/güven üretmemesi, kaynak kimliklerinin prompt'a girmemesi, `[ÖRNEK/MOCK]` etiketi, worker'ın iş sahibi kimliğini yalnız kendi scope'unda kullanması, `Mock` dışı kaynakların `Blocked` olması, sabit güvenli hata metinleri, onaylı ICP yokken analizsiz (`null`) kayıt ve PostgreSQL entegrasyon testi. LLM hata eşlemesi ADR-020 ile karara bağlandı. Tümü DEMO/mock; INTEG-02 ve smoke başlamadı.
 

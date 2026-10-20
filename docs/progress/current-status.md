@@ -1,15 +1,15 @@
 # Project Status
 
-- Son güncelleme: 2026-10-15
-- Son okunan main commit: `fa4d68f`
-- MVP kilometre taşı: Sprint 1 — Mock Vertical Slice geliştirme aşaması
+- Son güncelleme: 2026-10-20
+- Son okunan main commit: `5cac65d`
+- MVP kilometre taşı: Sprint 1 — Mock Vertical Slice **tamamlandı** (DEMO/mock); ayrıntı: [`release-sprint1.md`](release-sprint1.md)
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
 |---|---|---|---|---|
-| Orchestrator | #13 INTEG-01 ve #21 AUTH-01 koordinasyonu | INTEG-01 (#51–#54) birleşti; INTEG-02 ve smoke bekleniyor | [#54 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/54), [#53 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/53) | INTEG-02 PR'ı (Agent 3) |
-| Backend | [#21 AUTH-01](https://github.com/Kerimackgzz/OTOLEAD/issues/21) Backend, sonra INTEG-01 | Product/Campaign CRUD ve ICP/ResearchJob/lead servisleri main'de | [#31 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/31), [#46 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/46), [#49 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/49), [#53 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/53), [#54 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/54) | INTEG-01 Backend tamam; INTEG-02 için gerekirse Backend desteği |
-| Frontend | #21 AUTH-01 | FRONT-02 ve FRONT-03 DEMO ekranları main'de | [#24 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/24), [#25 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/25) | Auth Backend main'de; gerçek veri için INTEG-02 (v1 uyarlaması ADR-019) |
-| AI & Integration | #13 INTEG-01 (Agent 4 tarafı) | Mock LLM, ICP/analiz şeması ve mock aday kaynağı main'de; BACK-03 bağımlılığı çözüldü | [#28 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/28), [#32 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/32), [#34 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/34), [#51 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/51), [#52 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/52) | INTEG-01 AI tarafı tamam; yeni görev yok (INTEG-02 sonrası smoke desteği) |
+| Orchestrator | #15 INTEG-03 smoke ve sürüm raporu | Tüm Sprint 1 özellik PR'ları birleşti; smoke 36/36 geçti; sürüm raporu yayımlandı | [#64 merged](https://github.com/Kerimackgzz/OTOLEAD/pull/64) | Sürüm raporu PR'ı sonrası Issue #15 kapanışı |
+| Backend | Test kararlılığı | AUTH, ICP/ResearchJob/lead, worker, başlangıç migration'ı ve araştırma POST eylemi main'de | [#49](https://github.com/Kerimackgzz/OTOLEAD/pull/49), [#53](https://github.com/Kerimackgzz/OTOLEAD/pull/53), [#54](https://github.com/Kerimackgzz/OTOLEAD/pull/54), [#58](https://github.com/Kerimackgzz/OTOLEAD/pull/58), [#61](https://github.com/Kerimackgzz/OTOLEAD/pull/61), [#63](https://github.com/Kerimackgzz/OTOLEAD/pull/63) merged | Aralıklı PostgreSQL test yarışı düzeltmesi ([Issue #14](https://github.com/Kerimackgzz/OTOLEAD/issues/14#issuecomment-6288586747)) |
+| Frontend | — | Gerçek Application veri kaynağı, lead sayfaları ve "Araştırmayı başlat" main'de | [#56](https://github.com/Kerimackgzz/OTOLEAD/pull/56), [#57](https://github.com/Kerimackgzz/OTOLEAD/pull/57), [#62](https://github.com/Kerimackgzz/OTOLEAD/pull/62) merged | Yeni görev yok |
+| AI & Integration | — | Lead analiz portu + `lead.analyze` mock servisi main'de; mock LLM/şema/aday kaynağı | [#51](https://github.com/Kerimackgzz/OTOLEAD/pull/51), [#52](https://github.com/Kerimackgzz/OTOLEAD/pull/52) merged | Canlı sağlayıcı kararı (proje sahibi) |
 
 ## Birleştirilmiş işler
 
@@ -33,18 +33,23 @@
 - #29 sonrası main CI: [37739194935](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739194935) başarılı.
 - #30 ortak rapor güncellemesi merge edildi; sonrası main CI [37739563753](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/37739563753) başarılı.
 
-## İnceleme bekleyen PR'ler
+## Son birleşen PR'ler
 
 - [#49 AUTH-01 Backend](https://github.com/Kerimackgzz/OTOLEAD/pull/49): cookie Identity giriş/kayıt/çıkış (`AccountController`, `IAccountService`), 5 denemede 5 dk kilitlenme, yalnız yerel `returnUrl`, POST+antiforgery, log'a e-posta/parola yazılmaması, redirectsiz `/api/v1` 401/403. Son-head `fbd7906` Validate [38715844072](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38715844072) (914/914); merge commit `9d965a2`; main CI [38716931383](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38716931383), başarılı. Giriş sonrası varsayılan `/campaigns` sayfası henüz yoktur (404).
 - [#51 INTEG-01 AI 1/2](https://github.com/Kerimackgzz/OTOLEAD/pull/51): `ILeadAnalysisService` portu (yalnız ham metrik + provenance; skor/kategori/güven yok). Son-head `379be42` Validate [38922822460](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38922822460); merge `afa03c0`; main CI [38924007657](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/38924007657), başarılı.
 - [#52 INTEG-01 AI 2/2](https://github.com/Kerimackgzz/OTOLEAD/pull/52): `lead.analyze` prompt v1, `LeadAnalysisService` (şema + kanıt dayanağı doğrulaması, tek onarım denemesi), deterministik `[ÖRNEK/MOCK]` çıktı ve `AddMockLeadAnalysis`. Son-head `55fd757` Validate [39116772943](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39116772943); merge `c732ad5`; main CI [39117727030](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39117727030), başarılı.
 - [#53 INTEG-01 Backend](https://github.com/Kerimackgzz/OTOLEAD/pull/53): ICP `mode=Ai` mock önerisi, ResearchJob worker/dispatcher/runner (iş sahibi adına, `Mock` dışı kaynaklar `Blocked`), mock aday kaynağı kaydı, PostgreSQL entegrasyon testi. Son-head `81aabce` Validate [39118207112](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39118207112); merge `3633560`; main CI [39118676527](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39118676527), başarılı.
 - [#54 INTEG-01 Backend analiz bağlantısı](https://github.com/Kerimackgzz/OTOLEAD/pull/54): `ILeadAnalysisService` uyarlayıcısı, `LlmFailureKind` -> `ResearchJobError` eşlemesi (ADR-020), dışlanan adaya analiz çağrılmaması, `AddMockLeadAnalysis()`; skor Backend'de hesaplanır. Son-head `da5a795` Validate [39119898484](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39119898484) (988/988); merge `fa4d68f`; main CI [39120271973](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39120271973), başarılı. LLM, aday kaynağı ve analiz mock'tur; canlı LLM/platform yoktur.
+- [#56 INTEG-02 hazırlık](https://github.com/Kerimackgzz/OTOLEAD/pull/56): ADR-019 uyarlamaları (düz `GET /icp`, analizsiz aday, `analysis.summary`). Son-head `6fc454c` Validate [39121191734](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39121191734); merge `2c0f6ac`; main CI [39122651177](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39122651177), başarılı.
+- [#57 INTEG-02 adaptör](https://github.com/Kerimackgzz/OTOLEAD/pull/57): süreç içi `ApplicationWorkspaceDataSource` (ADR-011). Son-head `26f331e` Validate [39123890607](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39123890607); merge `901b3a6`; main CI [39124640345](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39124640345), başarılı.
+- [#58 INTEG-02 sayfalar](https://github.com/Kerimackgzz/OTOLEAD/pull/58): MVC controller'ları, `/` -> `/campaigns`, hata sayfaları, PostgreSQL uçtan uca akış testi. Son-head `cdf60c1` Validate [39127076500](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39127076500); merge `924d204`; main CI [39128427871](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39128427871), başarılı.
+- [#59](https://github.com/Kerimackgzz/OTOLEAD/pull/59)/[#60](https://github.com/Kerimackgzz/OTOLEAD/pull/60)/[#64](https://github.com/Kerimackgzz/OTOLEAD/pull/64): smoke workflow ve HTTP smoke betiği; #61 `Database:MigrateOnStartup`; #62 "Araştırmayı başlat"; #63 araştırma POST eylemi. Tüm exact head ve main CI bağlantıları: [`release-sprint1.md`](release-sprint1.md).
+- Smoke: main `5cac65d` üzerinde 36/36 geçti ([39406824212](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406824212)); arayüz düğmesiyle akış da geçti ([39407095361](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39407095361)).
 - Açık kritik zincir PR'ı yoktur. Dependabot #35–#39 kritik özellik zincirinin dışındadır.
 
 ## Sözleşme durumu
 
-- ADR-019: `GET /icp` tek düz nesnedir; analizi olmayan adayda liste `score` ve detay `analysis`/`score` `null`dır; `analysis.summary` sözleşmededir (v1.md §6.3, §11.1). Frontend INTEG-02'de uyarlanır.
+- ADR-019: `GET /icp` tek düz nesnedir; analizi olmayan adayda liste `score` ve detay `analysis`/`score` `null`dır; `analysis.summary` sözleşmededir (v1.md §6.3, §11.1). Frontend uyarlaması #56 ile yapıldı. ADR-020: LLM hata eşlemesi v1'in kapalı kod listesine en yakın kodlarla yapıldı.
 
 - API v1 artık `main` üzerindeki `docs/api-contracts/v1.md` dosyasıdır; `08_ILK_API_SOZLESMESI.md` değişmeyen tarihsel v0 taslağıdır.
 - ICP approve `proposalId` + opak string `proposalVersion` + on bir zorunlu dizili tam normalize `profile` kullanır; `userEdits` yoktur.
@@ -54,7 +59,6 @@
 
 ## Gerçek / DEMO ayrımı
 
-- Backend–AI (mock): ICP mock önerisi, ResearchJob yürütme, mock aday -> mock analiz -> Backend skor hesabı -> CampaignLead kaydı API'de uçtan uca çalışır (INTEG-01); hepsi DEMO/mock girdilidir.
-- Gerçek: .NET 10 çözümü, Identity/Npgsql temeli, API v1 dokümanı, CI, Razor tasarım sistemi ve tenant-safe Product/Campaign API/kalıcılık akışı, ICP/ResearchJob/lead API servisleri ve Backend skor hesabı (mock veri akışıyla), cookie Identity giriş/kayıt/çıkış (AUTH-01), ajan HANDOFF otomasyonu.
-- DEMO: main'deki #24 bellek içi ürün/kampanya/ICP akışı ile #28/#32/#34 mock AI temeli, şemaları ve aday kaynağı; #25 ile gelen lead liste/detay ekranı (bellek içi fixture, DEMO bandı ve mock rozetleriyle).
-- Henüz yok: gerçek Backend–Frontend entegrasyonu (INTEG-02), canlı LLM, gerçek platform kaynağı ve Sprint 1 uçtan uca smoke testi.
+- Gerçek (main'de çalışan): .NET 10 çözümü, Identity cookie auth (giriş/kayıt/çıkış), Npgsql + migration'lar, API v1, tenant-safe Product/Campaign/ICP/ResearchJob/lead servisleri, Backend skor hesabı, ResearchJob worker'ı, Razor arayüzü (kampanyalar, ICP, lead listesi/detayı, araştırma başlatma), CI, smoke workflow'u, HANDOFF otomasyonu.
+- DEMO/mock: LLM, ICP önerisi, lead analizi ve aday kaynağı (kurgusal `demo.invalid` fixture); arayüzde DEMO bandı ve mock rozetleri bu yüzden kalıcıdır. Skorun girdileri mock, hesaplaması gerçek Backend kodudur.
+- Henüz yok: canlı LLM, gerçek platform kaynakları, feedback/mesaj taslağı/benzer lead/CSV uçları, üretim dağıtımı ve ölçek testi.
