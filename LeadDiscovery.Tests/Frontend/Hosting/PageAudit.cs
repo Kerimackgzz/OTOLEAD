@@ -110,7 +110,9 @@ internal static class PageAudit
     {
         var banner = doc.QuerySelector("section.demo-banner[aria-label]");
         Assert.NotNull(banner);
-        Assert.Contains("DEMO VERİSİ", banner.TextContent, StringComparison.Ordinal);
+        // Bant neyin örnek olduğunu (yapay zekâ ve aday kaynağı) söyler; kalıcı kayıtları örnek diye göstermez.
+        Assert.Contains("aday kaynağı örnektir", banner.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("yeniden başlayana", banner.TextContent, StringComparison.Ordinal);
         Assert.Contains("DEMO", doc.QuerySelector("footer")!.TextContent, StringComparison.Ordinal);
     }
 }

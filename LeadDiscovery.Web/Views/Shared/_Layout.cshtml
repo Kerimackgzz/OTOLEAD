@@ -84,10 +84,9 @@
             <div class="demo-banner__inner">
                 <partial name="_Icon" model="@("flask")" />
                 <p class="mb-0">
-                    <strong>DEMO VERİSİ.</strong>
-                    Kampanya, aday, skor ve ICP verileri örnektir; gerçek bir kaynaktan aday bulunmamış,
-                    bu veriler backend ve yapay zekâ servislerine bağlanmamıştır. Kampanya ve ICP değişiklikleriniz
-                    yalnızca uygulama yeniden başlayana kadar saklanır.
+                    <strong>DEMO.</strong>
+                    Yapay zekâ (ICP önerisi ve aday analizi) ve aday kaynağı örnektir: gerçek bir platformda arama
+                    yapılmaz, adaylar kurgusaldır. Kampanya, ürün ve ICP onaylarınız kalıcı olarak kaydedilir.
                 </p>
             </div>
         </section>
@@ -112,7 +111,7 @@
     </main>
 
     <footer class="app-footer">
-        LeadDiscovery arayüzü · @(DemoMode.IsDemo ? "DEMO sürümü: veriler örnektir" : "Canlı veri")
+        LeadDiscovery arayüzü · @(DemoMode.IsDemo ? "DEMO sürümü: yapay zekâ ve aday kaynağı örnektir" : "Canlı veri")
     </footer>
 
     <script src="~/js/app.js" defer></script>

@@ -29,7 +29,18 @@
         @if (!string.IsNullOrEmpty(Model.CompanySizeBand)) { <span class="tag">@Model.CompanySizeBand</span> }
     </div>
 
-    @if (!Model.Analysed)
+    @if (!Model.Analysed && Model.PrefilterDecision == "Excluded")
+    {
+        @* Ön filtrede elenen aday analize hiç gönderilmez (ResearchJobRunner); "henüz" demek yanıltır. *@
+        <div class="notice notice-info mt-3" role="status">
+            <partial name="_Icon" model="@("info")" />
+            <div>
+                <span class="notice__title">Ön filtrede elendi</span>
+                Bu aday onaylı ICP'nize uymadığı için yapay zekâ analizine gönderilmedi; skor sıfır değildir, hesaplanmamıştır.
+            </div>
+        </div>
+    }
+    else if (!Model.Analysed)
     {
         <div class="notice notice-info mt-3" role="status">
             <partial name="_Icon" model="@("info")" />
