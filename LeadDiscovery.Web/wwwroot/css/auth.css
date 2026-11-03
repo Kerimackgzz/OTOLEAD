@@ -14,6 +14,41 @@
 
 .auth-card .form-actions .btn { width: 100%; }
 
+/* Parola alanı: göster/gizle düğmesi alanın içinde, sağda. */
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control { padding-right: 5rem; }
+
+.password-field__toggle {
+  position: absolute;
+  right: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Parola kuralları: sağlanan kural yeşil ve işaretli. */
+.password-rules {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.password-rules li { padding-left: 1.4em; position: relative; }
+
+.password-rules li::before {
+  content: "○";
+  left: 0;
+  position: absolute;
+}
+
+.password-rules li.is-met { color: var(--ok-fg); }
+
+.password-rules li.is-met::before { content: "✓"; }
+
 .auth-card__alt {
   color: var(--text-2);
   font-size: var(--text-sm);
