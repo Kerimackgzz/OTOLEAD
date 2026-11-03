@@ -1,12 +1,14 @@
 # Agent Report
 
 - Agent: Agent 1 — Orchestrator
-- Tarih: 2026-10-20
+- Tarih: 2026-11-03
 - Issue: [#15 INTEG-03](https://github.com/Kerimackgzz/OTOLEAD/issues/15) (ayrıca #3, #5, #6, #13, #14)
 - Branch / PR: `coord/release-sprint1-20261020` / sürüm raporu PR'ı
-- Son okunan main commit: `98d49e6`
+- Son okunan main commit: `d9e4d77`
 
 ## Tamamlanan işler
+
+- Sprint sonrası düzeltmeler (2026-11-03): #68 (Issue #67 kampanya formu 415), #69 (onaylı ICP yeniden onayı = yeni revizyon; v1.md §6.4 notu), #70, #71, #72 sırayla incelendi; her biri exact son head'de yeşil Validate ve güncel main kontrolüyle merge edildi. Main'e geride kalan PR'ların dalını yazarın yerine GitHub 'dalı güncelle' ile main'e aldım (yalnız main merge'ü, kod değişikliği yok) ve yeni head'de Validate bekledim. Her merge sonrası main CI doğrulandı; son: d9e4d77.
 
 - Sprint 1 kapatıldı: INTEG-02 (#56 hazırlık, #57 adaptör, #58 sayfalar, #61 başlangıç migration'ı, #62 "Araştırmayı başlat" arayüzü, #63 POST eylemi) exact son head'lerde yeşil Validate ve güncel main kontrolüyle merge edildi; her merge sonrası main CI doğrulandı. #63 ilk head'i #62 squash'ından önceki commitleri taşıdığı için merge edilmedi, Agent 2 main üzerine aldıktan sonra (`ff14494`) merge edildi.
 - Smoke (Issue #15): `scripts/smoke.ps1` + elle tetiklenen `smoke.yml` (gerçek Kestrel + PostgreSQL 17); main `5cac65d` üzerinde 36/36 geçti, arayüz düğmesiyle akış da geçti. Sürüm raporu: `docs/progress/release-sprint1.md`.
