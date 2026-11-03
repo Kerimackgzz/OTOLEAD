@@ -3,7 +3,7 @@
 - Tarih: 2026-10-20
 - Hazırlayan: Agent 1 — Orchestrator
 - Issue: [#15 INTEG-03 Sprint 1 smoke test ve sürüm raporu](https://github.com/Kerimackgzz/OTOLEAD/issues/15)
-- Rapor anındaki main: `98d49e6`
+- Rapor anındaki main: `98d49e6` (sprint kapanışı); sonraki düzeltmeler için aşağıdaki "Sprint sonrası düzeltmeler"e bakın
 
 ## Sonuç
 
@@ -57,6 +57,18 @@ Smoke'un kapsamadığı: tarayıcıda görsel/erişilebilirlik kontrolü, yük v
 | Canlı LLM/platform | Proje sahibi + Agent 4 | Karar ve anahtar bekleniyor |
 | Yerel PostgreSQL/Docker yok | Ortam | Testler ve smoke GitHub Actions'ta çalışıyor |
 | Silinmemiş yerel dallar (`feat/ai-mock-source`, `feat/backend-product-campaign`, `backup/frontend-leads-old`) ve bir stash | Agent 4, 2, 3 | Sahiplerinden onay bekleniyor |
+
+## Sprint sonrası düzeltmeler (2026-11-03, main `d9e4d77`)
+
+Sprint kapanışından sonra gerçek kullanımda bulunan hatalar ve proje sahibince onaylı iyileştirmeler; hepsi exact son head'de yeşil Validate ve güncel main kontrolüyle birleşti (aşağıdaki tabloda #68-#72):
+
+- #68 (Issue #67): kampanya formu, `Api.CampaignsController` ile ad çakışması yüzünden JSON uca gidiyordu (415); sayfa rotaları adlandırıldı.
+- #69: onaylı ICP'de düzenleme kaydedilmiyordu; artık aynı önerinin yeni bir revizyonu olarak kaydedilir (öneri, provenance ve `isMock` korunur, eski öneri geçersiz kalır, ikinci sekme 409 alır). Sözleşme notu: v1.md §6.4.
+- #70: parola göster/gizle ve canlı parola kuralları (JS yoksa gizli kalır).
+- #71: arayüz metinleri mevcut davranışla çelişmesin (mecra seçimi, ön filtrede elenen aday, kampanya adımları).
+- #72: araştırma sürerken ilerleme ekranı ve arka plan durum sorgusu; sahte yüzde gösterilmez.
+
+Bu düzeltmeler smoke kapsamında yeniden koşulmadı; #69 ve #68 için regresyon testleri ve PostgreSQL uçtan uca akış CI'da yeşil.
 
 ## Kararlar
 
@@ -112,3 +124,8 @@ Her PR yalnızca exact son head'inde yeşil `Validate` sonrası squash merge edi
 | [#63](https://github.com/Kerimackgzz/OTOLEAD/pull/63) | [INTEG-02] Backend: POST campaigns/{id}/research eylemi (#62 üzerine) | `ff14494` | `39ca6db` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39403852735) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405433460) |
 | [#64](https://github.com/Kerimackgzz/OTOLEAD/pull/64) | [INTEG-03] smoke: migration Database__MigrateOnStartup ile | `f891749` | `5cac65d` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39405835574) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406532433) |
 | [#65](https://github.com/Kerimackgzz/OTOLEAD/pull/65) | [TEST] PostgreSQL testlerini benzersiz veritabanlarına yalıt (aralıklı 42P07) | `c67904c` | `98d49e6` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39407961158) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39408343189) |
+| [#68](https://github.com/Kerimackgzz/OTOLEAD/pull/68) | [FIX] Kampanya oluştur/düzenle formu API'ye gidiyordu (415) | `c5d0396` | `0ffa908` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41604749059) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41610137916) |
+| [#69](https://github.com/Kerimackgzz/OTOLEAD/pull/69) | [FIX] Onaylı ICP'de 'Değişiklikleri onayla' hiçbir şeyi kaydetmiyordu | `b77b99a` | `897fa0e` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41610575309) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41611038594) |
+| [#70](https://github.com/Kerimackgzz/OTOLEAD/pull/70) | [AUTH] Parola göster/gizle düğmesi ve canlı parola kuralları | `55e6953` | `49fb8f7` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41611430297) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41611888913) |
+| [#71](https://github.com/Kerimackgzz/OTOLEAD/pull/71) | [UI] Bilgilendirme metinleri mevcut teknolojiyle çelişmesin | `68d0a93` | `1d6ea1f` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41612322501) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41612718467) |
+| [#72](https://github.com/Kerimackgzz/OTOLEAD/pull/72) | [UI] Araştırma sürerken 'Müşteriler aranıyor' yükleme ekranı | `cea88cf` | `d9e4d77` | [Validate](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41613183369) | [main CI](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/41613635868) |

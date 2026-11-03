@@ -1,7 +1,7 @@
 # Project Status
 
-- Son güncelleme: 2026-10-20
-- Son okunan main commit: `98d49e6`
+- Son güncelleme: 2026-11-03
+- Son okunan main commit: `d9e4d77`
 - MVP kilometre taşı: Sprint 1 — Mock Vertical Slice **tamamlandı** (DEMO/mock); ayrıntı: [`release-sprint1.md`](release-sprint1.md)
 
 | Ajan | Aktif Issue | Durum | PR | Blokaj |
@@ -46,6 +46,8 @@
 - [#59](https://github.com/Kerimackgzz/OTOLEAD/pull/59)/[#60](https://github.com/Kerimackgzz/OTOLEAD/pull/60)/[#64](https://github.com/Kerimackgzz/OTOLEAD/pull/64): smoke workflow ve HTTP smoke betiği; #61 `Database:MigrateOnStartup`; #62 "Araştırmayı başlat"; #63 araştırma POST eylemi. Tüm exact head ve main CI bağlantıları: [`release-sprint1.md`](release-sprint1.md).
 - Smoke: main `5cac65d` üzerinde 36/36 geçti ([39406824212](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39406824212)); arayüz düğmesiyle akış da geçti ([39407095361](https://github.com/Kerimackgzz/OTOLEAD/actions/runs/39407095361)).
 - Açık kritik zincir PR'ı yoktur. Dependabot #35–#39 kritik özellik zincirinin dışındadır.
+
+- Sprint sonrası (2026-11-03): [#68](https://github.com/Kerimackgzz/OTOLEAD/pull/68) kampanya formu 415 hatası (Issue #67), [#69](https://github.com/Kerimackgzz/OTOLEAD/pull/69) onaylı ICP düzenleme/yeniden onay, [#70](https://github.com/Kerimackgzz/OTOLEAD/pull/70) parola kullanılabilirliği, [#71](https://github.com/Kerimackgzz/OTOLEAD/pull/71) arayüz metinleri, [#72](https://github.com/Kerimackgzz/OTOLEAD/pull/72) araştırma ilerleme ekranı birleşti; exact head ve CI bağlantıları [elease-sprint1.md](release-sprint1.md) içinde.
 
 ## Sözleşme durumu
 
