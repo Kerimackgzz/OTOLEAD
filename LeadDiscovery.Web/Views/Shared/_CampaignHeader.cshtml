@@ -1,15 +1,17 @@
 @* Kampanya sayfalarının ortak başlığı ve adım çubuğu. Yalnızca gerçekten var olan adımlar bağlantıdır. *@
 @model CampaignHeaderViewModel
 @{
-    // Bağlantılar yalnızca rota gerçekten varsa üretilir; yoksa adım "yakında" metni olarak kalır (hedefsiz bağlantı olmaz).
+    // Bağlantılar yalnızca rota gerçekten varsa üretilir. Kendi sayfası olmayan adımlar metin olarak kalır ve nerede
+    // gerçekleştiklerini söyler: kaynaklar ICP sayfasında seçilir, araştırma ve ön filtre arka planda çalışır.
     var campaignsUrl = Url.Action("Index", "Campaigns");
-    var steps = new (CampaignStep Step, string Text, string? Href)[]
+    const string automatic = "Bu adım arka planda otomatik çalışır; sonucu Sonuçlar sayfasında görünür.";
+    var steps = new (CampaignStep Step, string Text, string? Href, string? Note, string? Title)[]
     {
-        (CampaignStep.ProductIcp, "Ürün ve ICP", Url.Action("Icp", "Campaigns", new { id = Model.Id })),
-        (CampaignStep.Sources, "Kaynaklar", null),
-        (CampaignStep.Research, "Araştırma", null),
-        (CampaignStep.Prefilter, "Ön filtre", null),
-        (CampaignStep.Results, "Sonuçlar", Url.Action("Index", "Leads", new { campaignId = Model.Id }))
+        (CampaignStep.ProductIcp, "Ürün ve ICP", Url.Action("Icp", "Campaigns", new { id = Model.Id }), null, null),
+        (CampaignStep.Sources, "Kaynaklar", null, "ICP'de seçilir", "Kaynaklar ICP sayfasındaki Önerilen mecralar bölümünden seçilir."),
+        (CampaignStep.Research, "Araştırma", null, "otomatik", automatic),
+        (CampaignStep.Prefilter, "Ön filtre", null, "otomatik", automatic),
+        (CampaignStep.Results, "Sonuçlar", Url.Action("Index", "Leads", new { campaignId = Model.Id }), null, null)
     };
 }
 @if (campaignsUrl is not null)
@@ -46,7 +48,7 @@
                 }
                 else
                 {
-                    <span title="Bu adım bu sürümde henüz yok">@s.Text <span class="steps__planned-note">(yakında)</span></span>
+                    <span title="@s.Title">@s.Text <span class="steps__planned-note">(@s.Note)</span></span>
                 }
             </li>
         }

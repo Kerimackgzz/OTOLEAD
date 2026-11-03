@@ -294,6 +294,26 @@ public sealed class LeadStatePagesTests
     }
 
     [Fact]
+    public async Task Lead_excluded_by_the_prefilter_says_it_was_not_sent_to_analysis_instead_of_not_yet()
+    {
+        var demo = TestSupport.NewDemoSourceWith(root =>
+        {
+            TestSupport.MakeUnanalysed(root, 12);
+            var detail = root["leads"]![0]!["items"]!.AsArray().Single(item => (string?)item!["leadId"] == DemoIds.Lead(12))!["detail"]!;
+            detail["prefilter"] = new System.Text.Json.Nodes.JsonObject { ["decision"] = "Excluded", ["reviewReason"] = null };
+        });
+        await using var rig = await StartAsync(demo);
+
+        var doc = await rig.Client.GetDocumentAsync($"{Leads}?selected={DemoIds.Lead(12)}");
+        var panel = Flat(doc.QuerySelector("#lead-detail")!.TextContent);
+
+        Assert.Contains("Ön filtrede elendi", panel, StringComparison.Ordinal);
+        Assert.Contains("yapay zekâ analizine gönderilmedi", panel, StringComparison.Ordinal);
+        Assert.Contains("Skor sıfır değildir, hesaplanmamıştır", panel, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Henüz analiz edilmedi", panel, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_score_filter_does_not_match_unscored_leads_but_the_unfiltered_total_still_counts_them()
     {
         var demo = TestSupport.NewDemoSourceWith(root => TestSupport.MakeUnscored(root, 12));

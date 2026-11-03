@@ -168,7 +168,7 @@ internal static partial class PagesFlow
             Assert.Equal(HttpStatusCode.OK, leads.StatusCode);
             Assert.Contains("demo_", html, StringComparison.Ordinal);
             Assert.Contains("badge-demo", html, StringComparison.Ordinal);
-            Assert.Contains("DEMO VERİSİ", html, StringComparison.Ordinal);
+            Assert.Contains("aday kaynağı örnektir", html, StringComparison.Ordinal);
             Assert.DoesNotContain("sourceKey", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Mock:demo-c-", html, StringComparison.Ordinal);
             detailUrl = WebUtility.HtmlDecode(DetailUrlPattern().Match(html).Groups[1].Value);
