@@ -1,33 +1,60 @@
 @* Araştırma işi durumu (v1 §7.2). Model: ResearchStatusViewModel. Hata metni sunucudan değil, hata kodundan türetilir. *@
 @using LeadDiscovery.Web.ViewModels.Leads
 @model ResearchStatusViewModel
-<div class="notice @(Model.StatusKey is "Failed" or "Blocked" ? "notice-danger" : "notice-info") research-status"
-     role="@(Model.StatusKey is "Failed" or "Blocked" ? "alert" : "status")"
-     data-research-status
-     data-research-active="@(Model.IsActive ? "true" : "false")">
-    <partial name="_Icon" model="@(Model.StatusKey is "Failed" or "Blocked" ? "alert-circle" : "info")" />
-    <div>
-        <span class="notice__title">Araştırma: @Model.StatusLabel</span>
-        Kaynaklar: @Model.SourcesText
-        @if (Model.Progress is { } progress && Model.IsActive)
-        {
-            <text> · %@progress</text>
-        }
-        @if (Model.IsMock)
-        {
-            <text> · </text><partial name="_DemoBadge" />
-        }
-        @if (Model.IsActive)
-        {
-            <p class="form-hint mb-0">Sayfa kısa aralıklarla yenilenir; yenilenmezse <a href="">sayfayı yenileyin</a>.</p>
-        }
-        else if (Model.StatusKey == "Completed")
-        {
-            <p class="form-hint mb-0">Araştırma bitti. Bulunan adaylar aşağıdaki listededir; aday bulunamadıysa liste boş kalır.</p>
-        }
-        @if (Model.ErrorText is not null)
-        {
-            <p class="mb-0">@Model.ErrorText@(Model.Retryable ? " Daha sonra yeniden deneyebilirsiniz." : null)</p>
-        }
+@if (Model.IsActive)
+{
+    @* Etkin iş: yükleme ekranı. İlerleme yüzdesi ara adımlarda güncellenmediği için sahte yüzde gösterilmez; akan çubuk,
+       araştırmanın adımları ve geçen süre gösterilir. Betik durumu arka planda sorgular, iş bitince sayfayı bir kez yeniler. *@
+    <div class="research-loader research-status" role="status" data-research-status data-research-active="true">
+        <div class="research-loader__radar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="research-loader__body">
+            <p class="research-loader__title">Müşteriler aranıyor<span class="research-loader__dots" aria-hidden="true"></span></p>
+            <p class="research-loader__step" data-research-step aria-live="off">Kaynaklarda adaylar aranıyor…</p>
+            <ol class="research-loader__steps" data-research-steps hidden>
+                <li>Kaynaklarda adaylar aranıyor…</li>
+                <li>Adaylar onaylı ICP'nize göre ön filtreden geçiriliyor…</li>
+                <li>Uygun adaylar analiz ediliyor…</li>
+                <li>Skorlar hesaplanıyor ve sonuçlar hazırlanıyor…</li>
+            </ol>
+            <div class="research-loader__bar" aria-hidden="true"><span></span></div>
+            <p class="research-loader__meta">
+                <span class="notice__title">Araştırma: @Model.StatusLabel</span>
+                · Kaynaklar: @Model.SourcesText
+                @if (Model.IsMock)
+                {
+                    <text> · </text><partial name="_DemoBadge" />
+                }
+                <span class="research-loader__elapsed" data-research-elapsed hidden></span>
+            </p>
+            <p class="form-hint mb-0">
+                Gerçek kaynaklar ve yapay zekâ ile bu işlem birkaç dakika sürebilir. Sayfadan ayrılabilirsiniz; araştırma arka planda sürer.
+                <span class="no-js-only">Durum otomatik güncellenmez; <a href="">sayfayı yenileyin</a>.</span>
+            </p>
+        </div>
     </div>
-</div>
+}
+else
+{
+    <div class="notice @(Model.StatusKey is "Failed" or "Blocked" ? "notice-danger" : "notice-info") research-status"
+         role="@(Model.StatusKey is "Failed" or "Blocked" ? "alert" : "status")"
+         data-research-status
+         data-research-active="false">
+        <partial name="_Icon" model="@(Model.StatusKey is "Failed" or "Blocked" ? "alert-circle" : "info")" />
+        <div>
+            <span class="notice__title">Araştırma: @Model.StatusLabel</span>
+            Kaynaklar: @Model.SourcesText
+            @if (Model.IsMock)
+            {
+                <text> · </text><partial name="_DemoBadge" />
+            }
+            @if (Model.StatusKey == "Completed")
+            {
+                <p class="form-hint mb-0">Araştırma bitti. Bulunan adaylar aşağıdaki listededir; aday bulunamadıysa liste boş kalır.</p>
+            }
+            @if (Model.ErrorText is not null)
+            {
+                <p class="mb-0">@Model.ErrorText@(Model.Retryable ? " Daha sonra yeniden deneyebilirsiniz." : null)</p>
+            }
+        </div>
+    </div>
+}

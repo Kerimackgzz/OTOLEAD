@@ -174,7 +174,10 @@
 
         @if (Model.Research is { } research)
         {
-            <partial name="_ResearchStatus" model="research" />
+            @* data-research-poll: yükleme ekranı işin durumunu bu v1 ucundan sorgular (v1 §7.2, aynı oturum çerezi). *@
+            <div data-research-poll="@Url.Content($"~/api/v1/campaigns/{Uri.EscapeDataString(Model.Header.Id)}/research-jobs/{Uri.EscapeDataString(research.JobId)}")">
+                <partial name="_ResearchStatus" model="research" />
+            </div>
         }
 
         @if (Model.CanStartResearch && !(Model.Research?.IsActive ?? false))
@@ -343,6 +346,7 @@
 
 @section Scripts {
     <script src="~/js/lead-workspace.js" defer></script>
+    <script src="~/js/research-loader.js" defer></script>
 }
 
 @section Head {
