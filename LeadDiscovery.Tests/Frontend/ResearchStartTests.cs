@@ -229,12 +229,24 @@ public sealed class ResearchStartTests
         Assert.Contains("Araştırma başlatıldı.", Flat(running.QuerySelector("main")!.TextContent), StringComparison.Ordinal);
         Assert.NotNull(status.QuerySelector(".badge-demo"));                                   // mock iş DEMO rozetiyle
         Assert.Null(running.QuerySelector("form.research-start"));                              // etkin iş varken yeniden başlatılmaz
+
+        // Yükleme ekranı: başlık, sırayla gösterilen adımlar, akan çubuk; sahte yüzde yok. Durum v1 ucundan sorgulanır.
+        Assert.Contains("research-loader", status.ClassName, StringComparison.Ordinal);
+        Assert.Contains("Müşteriler aranıyor", Flat(status.TextContent), StringComparison.Ordinal);
+        Assert.Equal(4, status.QuerySelectorAll("[data-research-steps] li").Length);
+        Assert.NotNull(status.QuerySelector(".research-loader__bar"));
+        Assert.DoesNotContain("%", Flat(status.TextContent), StringComparison.Ordinal);
+        var jobId = location[(location.IndexOf("?job=", StringComparison.Ordinal) + 5)..];
+        Assert.Equal(
+            $"/api/v1/campaigns/{DemoIds.FintechCampaign}/research-jobs/{jobId}",
+            status.Closest("[data-research-poll]")!.GetAttribute("data-research-poll"));
         PageAudit.AssertAll(running, location);
 
         var done = await rig.Client.GetDocumentAsync(location);
         var finished = done.QuerySelector("[data-research-status]")!;
         Assert.Contains("Araştırma: Tamamlandı", Flat(finished.TextContent), StringComparison.Ordinal);
         Assert.Equal("false", finished.GetAttribute("data-research-active"));
+        Assert.Null(done.QuerySelector(".research-loader"));
         Assert.NotNull(done.QuerySelector("form.research-start"));
     }
 
@@ -332,13 +344,19 @@ public sealed class ResearchStartTests
     }
 
     [Fact]
-    public void The_script_refreshes_an_active_job_a_bounded_number_of_times()
+    public void The_loader_polls_the_job_and_falls_back_to_a_bounded_number_of_refreshes()
     {
-        var script = File.ReadAllText(TestSupport.WebFile("wwwroot/js/lead-workspace.js"));
+        var script = File.ReadAllText(TestSupport.WebFile("wwwroot/js/research-loader.js"));
 
         Assert.Contains("data-research-active=true", script, StringComparison.Ordinal);
-        Assert.Contains("count < 30", script, StringComparison.Ordinal);
+        Assert.Contains("data-research-poll", script, StringComparison.Ordinal);
+        Assert.Contains("count >= 30", script, StringComparison.Ordinal);       // yedek yenileme sınırlı
+        Assert.Contains("maxPollMs", script, StringComparison.Ordinal);          // sorgu süresi sınırlı
         Assert.Contains("sessionStorage", script, StringComparison.Ordinal);
+        // Yanıt metni sayfaya yazılmaz: yalnızca durum ve zaman alanları okunur.
+        Assert.DoesNotContain("innerHTML", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("job.error", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("detail", script, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

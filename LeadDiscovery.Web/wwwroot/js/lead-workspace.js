@@ -11,20 +11,7 @@
     });
   });
 
-  // Etkin araştırma işi: durum değişene dek sayfayı kısa aralıkla yeniler (en çok 30 kez; JavaScript olmadan "sayfayı yenileyin" bağlantısı var).
-  var activeJob = document.querySelector("[data-research-status][data-research-active=true]");
-  if (activeJob) {
-    var key = "lead-research-refresh", count = 0;
-    try { count = Number(window.sessionStorage.getItem(key) || 0); } catch (e) { count = 0; }
-    if (count < 30) {
-      window.setTimeout(function () {
-        try { window.sessionStorage.setItem(key, String(count + 1)); } catch (e) { /* depolama yoksa sayaç tutulmaz */ }
-        window.location.reload();
-      }, 4000);
-    }
-  } else {
-    try { window.sessionStorage.removeItem("lead-research-refresh"); } catch (e) { /* yok sayılır */ }
-  }
+  // Etkin araştırma işinin yükleme ekranı ve durum takibi research-loader.js'tedir.
 
   var table = document.querySelector("[data-lead-table]");
   var container = document.getElementById("lead-detail");

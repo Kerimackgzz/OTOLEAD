@@ -166,3 +166,97 @@
 .detail-score__empty { color: var(--text-muted); display: block; font-size: var(--text-lg); font-weight: 700; line-height: 1; }
 .metric-list { display: grid; font-size: var(--text-sm); gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .evidence-refs a { margin-inline-start: var(--space-1); }
+
+/* ---- Araştırma yükleme ekranı (etkin iş) ----
+ * Sahte yüzde yok: akan çubuk, nabız halkaları, sırayla geçen adım metni. Renkler tokenlardan; hareket azaltma
+ * tercihinde base.css animasyonları durdurur, içerik yine okunur. */
+.research-loader {
+  align-items: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+}
+
+.research-loader__radar {
+  flex: none;
+  height: 3rem;
+  position: relative;
+  width: 3rem;
+}
+
+.research-loader__radar span {
+  animation: research-pulse 2.4s ease-out infinite;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+}
+
+.research-loader__radar span:nth-child(2) { animation-delay: 0.8s; }
+.research-loader__radar span:nth-child(3) { animation-delay: 1.6s; }
+
+@keyframes research-pulse {
+  0% { opacity: 0.9; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+.research-loader__body { flex: 1; min-width: 0; }
+
+.research-loader__title {
+  color: var(--accent-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+.research-loader__dots::after {
+  animation: research-dots 1.5s steps(4, end) infinite;
+  content: "…";
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 0;
+}
+
+@keyframes research-dots { to { width: 1.2em; } }
+
+.research-loader__step {
+  margin: var(--space-1) 0 var(--space-3);
+  min-height: 1.5em;
+  transition: opacity 0.3s ease;
+}
+
+.research-loader__step.is-fading { opacity: 0; }
+
+.research-loader__bar {
+  background: var(--surface);
+  border-radius: 999px;
+  height: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.research-loader__bar span {
+  animation: research-bar 1.8s ease-in-out infinite;
+  background: var(--accent);
+  border-radius: inherit;
+  inset: 0 auto 0 0;
+  position: absolute;
+  width: 35%;
+}
+
+@keyframes research-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.research-loader__meta {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  margin: var(--space-3) 0 var(--space-1);
+}
