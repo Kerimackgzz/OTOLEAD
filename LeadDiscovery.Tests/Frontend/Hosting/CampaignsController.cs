@@ -35,7 +35,7 @@ public sealed class CampaignsController : Controller
     [HttpGet("new")]
     public IActionResult New() => View("ProductForm", new ProductFormViewModel());
 
-    [HttpPost("new"), ValidateAntiForgeryToken]
+    [HttpPost("new", Name = "campaigns-create"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel form, CancellationToken ct)
     {
         if (!ModelState.IsValid) return View("ProductForm", form);
@@ -57,7 +57,7 @@ public sealed class CampaignsController : Controller
         return View("ProductForm", form);
     }
 
-    [HttpPost("{id}/edit"), ValidateAntiForgeryToken]
+    [HttpPost("{id}/edit", Name = "campaigns-update"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(string id, ProductFormViewModel form, CancellationToken ct)
     {
         form.CampaignId = id;
