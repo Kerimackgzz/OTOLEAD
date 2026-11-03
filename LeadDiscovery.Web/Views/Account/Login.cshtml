@@ -25,7 +25,10 @@
 
         <div class="field">
             <label asp-for="Password" class="form-label">Parola</label>
-            <input asp-for="Password" class="form-control" autocomplete="current-password" aria-describedby="Password-error" />
+            <div class="password-field">
+                <input asp-for="Password" class="form-control" autocomplete="current-password" aria-describedby="Password-error" />
+                <button type="button" class="btn btn-quiet btn-sm password-field__toggle" data-password-toggle="Password" aria-pressed="false" hidden>Göster</button>
+            </div>
             <span asp-validation-for="Password" id="Password-error" class="field-validation-error"></span>
         </div>
 

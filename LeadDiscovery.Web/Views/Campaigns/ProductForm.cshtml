@@ -39,7 +39,8 @@ else
 </div>
 
 <div class="form-layout">
-    <form asp-controller="Campaigns" asp-action="@(isEdit ? "Update" : "Create")" asp-route-id="@(isEdit ? Model.CampaignId : null)" method="post" data-busy-form>
+    @* Rota adıyla: API'de de "Campaigns" adlı controller ve Create/Update eylemleri var; asp-action JSON uca gidebiliyordu. *@
+    <form asp-route="@(isEdit ? "campaigns-update" : "campaigns-create")" asp-route-id="@(isEdit ? Model.CampaignId : null)" method="post" data-busy-form>
         <div asp-validation-summary="All" role="alert"><strong>Formda düzeltilmesi gereken alanlar var:</strong></div>
 
         <fieldset class="form-section">

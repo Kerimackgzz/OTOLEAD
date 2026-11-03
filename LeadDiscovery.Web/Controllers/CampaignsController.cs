@@ -15,6 +15,9 @@ namespace LeadDiscovery.Web.Controllers;
 [Route("campaigns")]
 public sealed class CampaignsController(WorkspacePresenter presenter) : Controller
 {
+    public const string CreateRouteName = "campaigns-create";
+    public const string UpdateRouteName = "campaigns-update";
+
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -34,7 +37,9 @@ public sealed class CampaignsController(WorkspacePresenter presenter) : Controll
     [HttpGet("new")]
     public IActionResult New() => View("ProductForm", new ProductFormViewModel());
 
-    [HttpPost("new")]
+    // Route names: Api.CampaignsController shares this controller name and has Create/Update actions too, so
+    // asp-controller/asp-action link generation may pick the JSON API endpoint. The form targets these names.
+    [HttpPost("new", Name = CreateRouteName)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductFormViewModel form, CancellationToken cancellationToken)
     {
@@ -60,7 +65,7 @@ public sealed class CampaignsController(WorkspacePresenter presenter) : Controll
         return View("ProductForm", form);
     }
 
-    [HttpPost("{id}/edit")]
+    [HttpPost("{id}/edit", Name = UpdateRouteName)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Update(string id, ProductFormViewModel form, CancellationToken cancellationToken)
     {
