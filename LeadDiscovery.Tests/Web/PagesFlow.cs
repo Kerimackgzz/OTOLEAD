@@ -99,10 +99,50 @@ internal static partial class PagesFlow
             ["PositiveKeywords"] = "virtual card",
             ["NegativeKeywords"] = "",
             ["NeedSignals"] = "foreign transaction fees",
-            ["PlatformSuggestions"] = "Mock"
+            ["PlatformSuggestions"] = "LinkedIn"
         }))
         {
             Assert.Equal(HttpStatusCode.Redirect, approved.StatusCode);
+        }
+
+        // Regression: editing the approved ICP from the page must be saved as a new revision (it returned 409 and
+        // showed the "updated while you were editing" notice). Unticking every platform makes research use Mock.
+        using (var review = await alice.GetAsync($"/campaigns/{campaignId}/icp"))
+        {
+            var html = await review.Content.ReadAsStringAsync();
+            proposalId = WebUtility.HtmlDecode(ProposalIdPattern().Match(html).Groups[1].Value);
+            proposalVersion = WebUtility.HtmlDecode(ProposalVersionPattern().Match(html).Groups[1].Value);
+        }
+
+        using (var edited = await PostAsync(alice, $"/campaigns/{campaignId}/icp", new()
+        {
+            ["ProposalId"] = proposalId,
+            ["ProposalVersion"] = proposalVersion,
+            ["Segments"] = "Everyday card users",
+            ["Countries"] = "GB",
+            ["Industries"] = "",
+            ["SubIndustries"] = "",
+            ["CompanySizes"] = "",
+            ["JobTitles"] = "",
+            ["Interests"] = "travel",
+            ["PositiveKeywords"] = "virtual card",
+            ["NegativeKeywords"] = "",
+            // No PlatformSuggestions field: a browser sends nothing for unticked checkboxes.
+            ["NeedSignals"] = "foreign transaction fees\nasks for a travel card"
+        }))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, edited.StatusCode);
+        }
+
+        using (var current = await alice.GetAsync($"/api/v1/campaigns/{campaignId}/icp"))
+        {
+            Assert.Equal(HttpStatusCode.OK, current.StatusCode);
+            using var json = JsonDocument.Parse(await current.Content.ReadAsStringAsync());
+            var root = json.RootElement;
+            Assert.Equal("Approved", root.GetProperty("status").GetString());
+            Assert.True(root.GetProperty("isMock").GetBoolean());
+            Assert.Equal(0, root.GetProperty("profile").GetProperty("platformSuggestions").GetArrayLength());
+            Assert.Equal(2, root.GetProperty("profile").GetProperty("needSignals").GetArrayLength());
         }
 
         // Before the research has run the lead page is empty, not an error.
@@ -128,7 +168,7 @@ internal static partial class PagesFlow
             Assert.Equal(HttpStatusCode.OK, leads.StatusCode);
             Assert.Contains("demo_", html, StringComparison.Ordinal);
             Assert.Contains("badge-demo", html, StringComparison.Ordinal);
-            Assert.Contains("DEMO VERİSİ", html, StringComparison.Ordinal);
+            Assert.Contains("aday kaynağı örnektir", html, StringComparison.Ordinal);
             Assert.DoesNotContain("sourceKey", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Mock:demo-c-", html, StringComparison.Ordinal);
             detailUrl = WebUtility.HtmlDecode(DetailUrlPattern().Match(html).Groups[1].Value);

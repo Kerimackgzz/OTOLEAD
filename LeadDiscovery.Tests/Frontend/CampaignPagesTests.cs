@@ -258,10 +258,14 @@ public sealed class CampaignPagesTests : IClassFixture<CampaignHostFixture>
         Assert.False(platforms["Reddit"]);
         Assert.False(platforms.ContainsKey("Mock"));
 
-        // Sonuç adımı henüz yok: bağlantı değil, "yakında" metni.
+        // Kendi sayfası olmayan adımlar bağlantı değildir ve nerede gerçekleştiklerini söyler ("yakında" denmez: çalışıyorlar).
         var steps = doc.QuerySelectorAll("ol.steps li").Select(li => li.TextContent).ToList();
         Assert.Equal(5, steps.Count);
-        Assert.All(steps.Where(s => s.Contains("Kaynaklar") || s.Contains("Araştırma") || s.Contains("Ön filtre")), s => Assert.Contains("yakında", s));
+        Assert.DoesNotContain(steps, s => s.Contains("yakında", StringComparison.Ordinal));
+        Assert.Contains(steps, s => s.Contains("Kaynaklar", StringComparison.Ordinal) && s.Contains("(ICP'de seçilir)", StringComparison.Ordinal));
+        Assert.Contains(steps, s => s.Contains("Araştırma", StringComparison.Ordinal) && s.Contains("(otomatik)", StringComparison.Ordinal));
+        Assert.Contains(steps, s => s.Contains("Ön filtre", StringComparison.Ordinal) && s.Contains("(otomatik)", StringComparison.Ordinal));
+        Assert.Empty(doc.QuerySelectorAll("ol.steps li:not(:first-child):not(:last-child) a"));
         Assert.Equal("step", doc.QuerySelector("ol.steps li.is-current a")!.GetAttribute("aria-current"));
     }
 

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using LeadDiscovery.Tests.Infrastructure;
 using LeadDiscovery.Web.Workers;
 using Microsoft.AspNetCore.Hosting;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LeadDiscovery.Tests.Web;
 
-public sealed class PagesEndToEndTests
+public sealed partial class PagesEndToEndTests
 {
     [Fact]
     public async Task RegisterCreateApproveResearchAndBrowseLeadsOnTheInMemoryStore()
@@ -43,6 +44,44 @@ public sealed class PagesEndToEndTests
         Assert.Equal(HttpStatusCode.Unauthorized, api.StatusCode);
         Assert.Equal("application/problem+json", api.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task CampaignFormsPostToThePageRoutesNotToTheJsonApi()
+    {
+        // Regression: Api.CampaignsController shares the controller name and has Create/Update actions, so
+        // asp-controller/asp-action rendered action="/api/v1/campaigns" and the browser got 415.
+        await using var factory = new AuthWebApplicationFactory();
+        using var member = factory.NewClient();
+        await PagesFlow.RegisterAsync(member);
+
+        Assert.Equal("/campaigns/new", await FormActionAsync(member, "/campaigns/new"));
+
+        using var created = await PagesFlow.PostAsync(member, await FormActionAsync(member, "/campaigns/new"), new()
+        {
+            ["Name"] = "Form route",
+            ["Description"] = "Regression check for the campaign form target",
+            ["SalesModel"] = "B2B",
+            ["UseIcpProposal"] = "false"
+        }, tokenPage: "/campaigns/new");
+        Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
+        var icp = created.Headers.Location!.OriginalString;
+        Assert.Matches("^/campaigns/[0-9a-f-]{36}/icp$", icp);
+
+        var edit = icp[..^"/icp".Length] + "/edit";
+        Assert.Equal(edit, await FormActionAsync(member, edit));
+    }
+
+    private static async Task<string> FormActionAsync(HttpClient client, string page)
+    {
+        using var response = await client.GetAsync(page);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var match = ProductFormPattern().Match(await response.Content.ReadAsStringAsync());
+        Assert.True(match.Success, $"No product form found on {page}.");
+        return WebUtility.HtmlDecode(match.Groups[1].Value);
+    }
+
+    [GeneratedRegex("<form[^>]*data-busy-form[^>]*action=\"([^\"]+)\"")]
+    private static partial Regex ProductFormPattern();
 
     [Fact]
     public void PageControllersDependOnlyOnPresentersAndTheAccountService()
