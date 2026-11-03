@@ -93,11 +93,16 @@ public sealed class IcpService(
             cancellationToken) ?? throw new ResourceNotFoundException();
         var current = await repository.GetCurrentAsync(currentUser.UserId, campaignId, cancellationToken);
         if (current?.Id != proposal.Id
-            || proposal.Approval is not null
             || !string.Equals(proposal.ProposalVersion, request.ProposalVersion, StringComparison.Ordinal))
         {
             throw new IcpVersionConflictException();
         }
+
+        // Editing an approved ICP: the current proposal already carries an approval, so the edit becomes a new
+        // revision of the same proposal (suggestion, provenance and isMock kept) in the same unit of work. The old
+        // proposal is superseded, so a second tab still holding it gets the 409 above.
+        if (proposal.Approval is not null)
+            proposal = await ReviseAsync(proposal, cancellationToken);
 
         var approval = new IcpApproval
         {
@@ -284,6 +289,38 @@ public sealed class IcpService(
         .Select(value => uppercase ? value.Trim().ToUpperInvariant() : value.Trim())
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToArray();
+
+    private async Task<IcpProposal> ReviseAsync(IcpProposal approved, CancellationToken cancellationToken)
+    {
+        var revision = new IcpProposal
+        {
+            Id = Guid.NewGuid(),
+            OwnerUserId = approved.OwnerUserId,
+            CampaignId = approved.CampaignId,
+            ProposalVersion = Token("pv"),
+            Revision = await repository.GetNextRevisionAsync(currentUser.UserId, approved.CampaignId, cancellationToken),
+            Mode = approved.Mode,
+            Segments = approved.Segments,
+            Countries = approved.Countries,
+            Industries = approved.Industries,
+            SubIndustries = approved.SubIndustries,
+            CompanySizes = approved.CompanySizes,
+            JobTitles = approved.JobTitles,
+            Interests = approved.Interests,
+            PositiveKeywords = approved.PositiveKeywords,
+            NegativeKeywords = approved.NegativeKeywords,
+            PlatformSuggestions = approved.PlatformSuggestions,
+            NeedSignals = approved.NeedSignals,
+            ReasoningSummary = approved.ReasoningSummary,
+            Provider = approved.Provider,
+            Model = approved.Model,
+            PromptVersion = approved.PromptVersion,
+            IsMock = approved.IsMock,
+            CreatedAt = timeProvider.GetUtcNow()
+        };
+        repository.Add(revision);
+        return revision;
+    }
 
     private static string Token(string prefix) => $"{prefix}_{Guid.NewGuid():N}";
     private static RequestValidationException Validation(string key, string message) =>
