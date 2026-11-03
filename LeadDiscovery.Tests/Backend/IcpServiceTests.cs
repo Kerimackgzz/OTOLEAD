@@ -297,18 +297,45 @@ public sealed class IcpServiceTests
     }
 
     [Fact]
-    public async Task ApprovingTheSameProposalTwiceReturnsVersionConflict()
+    public async Task EditingAnApprovedIcpSavesTheChangesAsANewRevisionAndKeepsMockProvenance()
     {
+        // Regression: the second approval of the current proposal returned 409, so the page showed the
+        // "updated while you were editing" notice and no edit after the first approval was ever saved.
         await using var db = NewDb();
         var user = Guid.NewGuid();
         var campaign = await SeedCampaignAsync(db, user);
         var service = IcpFor(db, user);
-        var proposal = await service.ProposeAsync(campaign.Id, Manual, CancellationToken.None);
-        var request = new IcpApproveRequest(proposal.ProposalId, proposal.ProposalVersion, Profile());
-        await service.ApproveAsync(campaign.Id, request, CancellationToken.None);
+        var proposal = await service.ProposeAsync(campaign.Id, new IcpProposeRequest(IcpProposalMode.Ai, null), CancellationToken.None);
+        var first = await service.ApproveAsync(
+            campaign.Id,
+            new IcpApproveRequest(proposal.ProposalId, proposal.ProposalVersion, proposal.Profile),
+            CancellationToken.None);
+        Assert.True(first.IsMock);
 
-        await Assert.ThrowsAsync<IcpVersionConflictException>(
-            () => service.ApproveAsync(campaign.Id, request, CancellationToken.None));
+        var current = await service.GetCurrentAsync(campaign.Id, CancellationToken.None);
+        var edited = current.Profile with { PlatformSuggestions = [], NeedSignals = ["Asks for an expense tool"] };
+        var second = await service.ApproveAsync(
+            campaign.Id,
+            new IcpApproveRequest(current.ProposalId, current.ProposalVersion, edited),
+            CancellationToken.None);
+
+        Assert.NotEqual(first.ProposalId, second.ProposalId);
+        Assert.True(second.Revision > first.Revision);
+        Assert.True(second.IsMock);
+        var saved = await service.GetCurrentAsync(campaign.Id, CancellationToken.None);
+        Assert.Equal("Approved", saved.Status);
+        Assert.Equal(second.ProposalId, saved.ProposalId);
+        Assert.Empty(saved.Profile.PlatformSuggestions!);
+        Assert.Equal(["Asks for an expense tool"], saved.Profile.NeedSignals!);
+        Assert.True(saved.IsMock);
+        Assert.Equal(proposal.Provider, saved.Provider);
+        Assert.Equal(proposal.PromptVersion, saved.PromptVersion);
+
+        // A second tab still holding the superseded proposal gets the version conflict, not a silent overwrite.
+        await Assert.ThrowsAsync<IcpVersionConflictException>(() => service.ApproveAsync(
+            campaign.Id,
+            new IcpApproveRequest(current.ProposalId, current.ProposalVersion, Profile()),
+            CancellationToken.None));
     }
 
     [Fact]
