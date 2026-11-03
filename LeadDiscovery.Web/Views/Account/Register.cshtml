@@ -25,14 +25,28 @@
 
         <div class="field">
             <label asp-for="Password" class="form-label">Parola</label>
-            <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+            <div class="password-field">
+                <input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="Password-hint Password-error" />
+                <button type="button" class="btn btn-quiet btn-sm password-field__toggle" data-password-toggle="Password" aria-pressed="false" hidden>Göster</button>
+            </div>
             <p class="form-hint" id="Password-hint">@AccountMessages.PasswordRequirements</p>
+            @* Betik varken açılır; kurallar sağlandıkça yeşile döner. Sunucu Identity kurallarıyla aynıdır (DependencyInjection). *@
+            <ul class="password-rules" data-password-rules="Password" hidden>
+                <li data-rule="length" data-min="@AccountMessages.MinPasswordLength">En az @AccountMessages.MinPasswordLength karakter</li>
+                <li data-rule="upper">Büyük harf</li>
+                <li data-rule="lower">Küçük harf</li>
+                <li data-rule="digit">Rakam</li>
+                <li data-rule="symbol">Özel karakter (! ? . - gibi)</li>
+            </ul>
             <span asp-validation-for="Password" id="Password-error" class="field-validation-error"></span>
         </div>
 
         <div class="field">
             <label asp-for="ConfirmPassword" class="form-label">Parolayı tekrar yazın</label>
-            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" aria-describedby="ConfirmPassword-error" />
+            <div class="password-field">
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" aria-describedby="ConfirmPassword-error" />
+                <button type="button" class="btn btn-quiet btn-sm password-field__toggle" data-password-toggle="ConfirmPassword" aria-pressed="false" hidden>Göster</button>
+            </div>
             <span asp-validation-for="ConfirmPassword" id="ConfirmPassword-error" class="field-validation-error"></span>
         </div>
 

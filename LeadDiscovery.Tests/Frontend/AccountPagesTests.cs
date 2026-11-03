@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using AngleSharp.Dom;
@@ -163,6 +164,43 @@ public sealed class AccountPagesTests : IClassFixture<AnonymousAccountHostFixtur
         var confirm = doc.QuerySelector("main input[name=ConfirmPassword]")!;
         Assert.Equal("password", confirm.GetAttribute("type"));
         Assert.Equal("new-password", confirm.GetAttribute("autocomplete"));
+    }
+
+    [Theory]
+    [InlineData("/account/login", new[] { "Password" })]
+    [InlineData("/account/register", new[] { "Password", "ConfirmPassword" })]
+    public async Task Password_fields_offer_a_show_button_that_stays_hidden_without_script(string url, string[] fields)
+    {
+        var doc = await Client().GetDocumentAsync(url);
+
+        foreach (var field in fields)
+        {
+            var input = doc.QuerySelector($"main input[name={field}]")!;
+            Assert.Equal("password", input.GetAttribute("type"));
+            var toggle = doc.QuerySelector($"main button[data-password-toggle={input.Id}]")!;
+            Assert.Equal("button", toggle.GetAttribute("type"));
+            Assert.Equal("false", toggle.GetAttribute("aria-pressed"));
+            Assert.True(toggle.HasAttribute("hidden"));
+            Assert.Equal("Göster", toggle.TextContent.Trim());
+        }
+    }
+
+    [Fact]
+    public async Task Register_lists_each_password_rule_for_the_live_checklist()
+    {
+        var doc = await Client().GetDocumentAsync("/account/register");
+
+        var list = doc.QuerySelector("main [data-password-rules=Password]")!;
+        Assert.True(list.HasAttribute("hidden"));
+        var rules = list.QuerySelectorAll("[data-rule]").Select(item => item.GetAttribute("data-rule")).ToArray();
+        Assert.Equal(new[] { "length", "upper", "lower", "digit", "symbol" }, rules);
+        Assert.Equal(
+            AccountMessages.MinPasswordLength.ToString(CultureInfo.InvariantCulture),
+            list.QuerySelector("[data-rule=length]")!.GetAttribute("data-min"));
+
+        // Every rule in the markup has a checker in app.js.
+        var script = await File.ReadAllTextAsync(TestSupport.WebFile("wwwroot/js/app.js"));
+        Assert.All(rules, rule => Assert.Contains($"{rule}: function", script, StringComparison.Ordinal));
     }
 
     [Fact]
