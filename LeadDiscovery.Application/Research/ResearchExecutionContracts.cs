@@ -68,6 +68,20 @@ public sealed record LeadAnalysisInput(SourceCandidate Candidate, NormalizedIcpP
 public interface ILeadAnalyzer
 {
     Task<LeadAnalysisResult?> AnalyzeAsync(LeadAnalysisInput input, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Analyses several candidates of one run; the result is aligned with <paramref name="inputs"/> (<c>null</c> = store
+    /// unanalysed). The default analyses them one by one; an analyzer that can batch (one LLM call for a few candidates)
+    /// overrides it.
+    /// </summary>
+    async Task<IReadOnlyList<LeadAnalysisResult?>> AnalyzeBatchAsync(IReadOnlyList<LeadAnalysisInput> inputs, CancellationToken cancellationToken)
+    {
+        var results = new List<LeadAnalysisResult?>(inputs.Count);
+        foreach (var input in inputs)
+            results.Add(await AnalyzeAsync(input, cancellationToken).ConfigureAwait(false));
+
+        return results;
+    }
 }
 
 /// <summary>Default until a lead-analysis service is connected: candidates are stored unanalysed.</summary>

@@ -1,4 +1,5 @@
 using LeadDiscovery.Application.Abstractions.AI;
+using LeadDiscovery.Application.Abstractions.AI.Analysis;
 using LeadDiscovery.Application.Abstractions.AI.Icp;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Abstractions.Authentication;
@@ -122,14 +123,25 @@ public sealed class ResearchJobRunner(
                 },
                 cancellationToken);
 
-            foreach (var candidate in result.Candidates.Where(item => seen.Add(item.SourceKey)).Take(remaining - stored))
+            var fresh = result.Candidates.Where(item => seen.Add(item.SourceKey)).Take(remaining - stored).ToList();
+
+            // The prefilter runs again inside PersistAsync; here it only avoids paying for analysis of candidates the
+            // approved ICP already excludes. The rest of the page is analysed together (a few candidates per LLM call).
+            var toAnalyse = fresh
+                .Where(candidate => LeadPrefilter.Evaluate(approval, candidate).Decision != PrefilterDecision.Excluded)
+                .ToList();
+            var analyses = toAnalyse.Count == 0
+                ? []
+                : await analyzer.AnalyzeBatchAsync(
+                    toAnalyse.Select(candidate => new LeadAnalysisInput(candidate, profile, product)).ToList(),
+                    cancellationToken);
+            var analysisByCandidate = new Dictionary<SourceCandidate, LeadAnalysisResult?>(ReferenceEqualityComparer.Instance);
+            for (var i = 0; i < toAnalyse.Count; i++)
+                analysisByCandidate[toAnalyse[i]] = analyses[i];
+
+            foreach (var candidate in fresh)
             {
-                // The prefilter runs again inside PersistAsync; here it only avoids paying for analysis of candidates
-                // the approved ICP already excludes.
-                var excluded = LeadPrefilter.Evaluate(approval, candidate).Decision == PrefilterDecision.Excluded;
-                var analysis = excluded
-                    ? null
-                    : await analyzer.AnalyzeAsync(new LeadAnalysisInput(candidate, profile, product), cancellationToken);
+                analysisByCandidate.TryGetValue(candidate, out var analysis);
                 await leadService.PersistAsync(new LeadIngestionRequest(campaignId, candidate, analysis), cancellationToken);
                 stored++;
             }

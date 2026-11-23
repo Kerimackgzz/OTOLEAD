@@ -58,10 +58,53 @@ public sealed record LeadAnalysisRequest
 /// kriter <c>null</c> (= kanıt yok, sıfır değil) döner; "analiz yapılmadı" durumunu temsil eden sahte nesne üretilmez
 /// (analizsiz aday Backend'de <c>analysis = null</c> kaydedilir, v1 §11.1).
 /// </summary>
+/// <summary>
+/// Birden çok adayı TEK LLM çağrısında analiz etme isteği (maliyet: sistem prompt'u ve şema aday başına tekrar etmez).
+/// Ürün ve onaylı ICP tüm adaylar için ortaktır.
+/// </summary>
+public sealed record LeadAnalysisBatchRequest
+{
+    public required ProductBrief Product { get; init; }
+
+    public required LeadAnalysisIcp ApprovedIcp { get; init; }
+
+    public required IReadOnlyList<SourceCandidate> Candidates { get; init; }
+
+    public string OutputLanguage { get; init; } = "Turkish";
+
+    public LlmCostBudget? Budget { get; init; }
+}
+
 public interface ILeadAnalysisService
 {
     /// <exception cref="LlmProviderException">Sağlayıcı hatası, zaman aşımı, bütçe aşımı veya (onarım sonrası) geçersiz yanıt;
     /// iç <c>Code</c> (<c>llm_*</c>) API sözleşmesi değildir, Backend <c>ResearchJobError</c>'a açıkça eşler.</exception>
     /// <exception cref="OperationCanceledException">Çağıran iptal etti.</exception>
     Task<LeadAnalysisResult> AnalyzeAsync(LeadAnalysisRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Adayları gruplar halinde analiz eder; sonuç <see cref="LeadAnalysisBatchRequest.Candidates"/> ile AYNI sırada ve
+    /// aynı uzunluktadır (her aday için tam bir sonuç; analiz üretilemeyen aday için hata fırlatılır, sahte sonuç yok).
+    /// Varsayılan uygulama adayları tek tek analiz eder; toplu çalışan servisler bunu geçersiz kılar.
+    /// </summary>
+    async Task<IReadOnlyList<LeadAnalysisResult>> AnalyzeBatchAsync(LeadAnalysisBatchRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var results = new List<LeadAnalysisResult>(request.Candidates.Count);
+        foreach (var candidate in request.Candidates)
+        {
+            results.Add(await AnalyzeAsync(
+                new LeadAnalysisRequest
+                {
+                    Product = request.Product,
+                    ApprovedIcp = request.ApprovedIcp,
+                    Candidate = candidate,
+                    OutputLanguage = request.OutputLanguage,
+                    Budget = request.Budget
+                },
+                cancellationToken).ConfigureAwait(false));
+        }
+
+        return results;
+    }
 }

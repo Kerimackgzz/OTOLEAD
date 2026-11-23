@@ -19,12 +19,24 @@ public sealed class LeadAnalysisPortTests
     [Fact]
     public void PortSignatureTakesARequestAndReturnsTheRawAnalysisWithProvenance()
     {
-        var method = Assert.Single(typeof(ILeadAnalysisService).GetMethods());
+        // The single-candidate method is the port. AnalyzeBatchAsync is a default interface method on top of it (one LLM call
+        // for a few candidates); its default analyses candidates one by one, so implementers need only AnalyzeAsync.
+        var method = Assert.Single(typeof(ILeadAnalysisService).GetMethods(), candidate => candidate.IsAbstract);
 
         Assert.Equal("AnalyzeAsync", method.Name);
         Assert.Equal(typeof(Task<LeadAnalysisResult>), method.ReturnType);
         Assert.Equal([typeof(LeadAnalysisRequest), typeof(CancellationToken)], method.GetParameters().Select(parameter => parameter.ParameterType));
         Assert.True(typeof(LeadAnalysisResult).GetProperty(nameof(LeadAnalysisResult.Provenance))!.PropertyType == typeof(AiProvenance));
+    }
+
+    [Fact]
+    public void TheBatchMethodIsADefaultInterfaceMethodSoExistingImplementersKeepWorking()
+    {
+        var batch = Assert.Single(typeof(ILeadAnalysisService).GetMethods(), candidate => candidate.Name == "AnalyzeBatchAsync");
+
+        Assert.False(batch.IsAbstract);
+        Assert.Equal(typeof(Task<IReadOnlyList<LeadAnalysisResult>>), batch.ReturnType);
+        Assert.Equal([typeof(LeadAnalysisBatchRequest), typeof(CancellationToken)], batch.GetParameters().Select(parameter => parameter.ParameterType));
     }
 
     [Fact]

@@ -34,6 +34,9 @@ Kontrol: `dotnet user-secrets list --project LeadDiscovery.Web`. Silmek: `dotnet
 
 Ayarları ortam değişkeniyle de verebilirsiniz: `OpenAI__Model`, `OpenAI__DailyBudgetUsd` vb.
 
+## Token tasarrufu: toplu analiz
+Bir sayfadaki adaylar **5'erli gruplanıp tek çağrıda** analiz edilir (`lead.analyze.batch`): sistem prompt'u ve şema aday başına tekrar etmez, girdi yaklaşık yarıdan az olur (testle doğrulanır). Her giriş tek adaylık analizle aynı doğrulamalardan geçer (kriter/kanıt bütünlüğü, kanıtın o adaya ait olması). Toplu yanıt geçersiz kalırsa (bir onarım denemesinden sonra) yalnız o grup tek tek analiz edilir; sağlayıcı hataları gizlenmez. Önce ön filtre: ICP'nin dışladığı aday LLM'e hiç gitmez.
+
 ## Güvenceler
 
 - `Testing` ortamında (test paketi) anahtar olsa bile **her zaman mock**; testler gerçek API çağırmaz.

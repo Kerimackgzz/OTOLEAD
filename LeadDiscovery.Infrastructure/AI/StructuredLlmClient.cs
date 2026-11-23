@@ -77,7 +77,8 @@ public sealed class StructuredLlmClient(ILlmProvider provider)
                 UserPrompt = attempt == 1 ? userPrompt : userPrompt + BuildRepairSuffix(violations),
                 JsonSchema = prompt.OutputSchemaJson,
                 Variables = variables,
-                Budget = budget
+                Budget = budget,
+                MaxOutputTokens = prompt.MaxOutputTokens ?? 2000
             };
 
             var response = await provider.CompleteAsync(request, cancellationToken).ConfigureAwait(false);

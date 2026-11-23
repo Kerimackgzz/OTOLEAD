@@ -451,6 +451,45 @@ public sealed class ResearchJobRunnerTests
             throw new InvalidOperationException("provider-internal-detail");
     }
 
+    [Fact]
+    public async Task AWholePageIsAnalysedTogetherNotCandidateByCandidate()
+    {
+        await using var db = NewDb();
+        var user = Guid.NewGuid();
+        var campaign = await SeedCampaignAsync(db, user);
+        await ApproveKeywordIcpAsync(db, user, campaign.Id);
+        await StartAsync(db, user, campaign.Id, SourceType.Mock);
+        var analyzer = new BatchCountingAnalyzer(Analysis([Metric(AnalysisCriterion.PurchaseIntent, 70, "ev-1")]));
+
+        var result = await ExecuteAsync(db, user, analyzer: analyzer);
+
+        Assert.Equal(ResearchJobStatus.Completed, result.Status);
+        Assert.Equal(0, analyzer.SingleCalls);
+        Assert.NotEmpty(analyzer.BatchSizes);
+        // Each page is one batch; every stored analysis came from a batch and no candidate was analysed twice.
+        Assert.Equal(await db.LeadAnalyses.LongCountAsync(), analyzer.BatchSizes.Sum());
+        Assert.All(analyzer.BatchSizes, size => Assert.InRange(size, 1, ResearchJobRunner.PageSize));
+    }
+
+    private sealed class BatchCountingAnalyzer(LeadAnalysisResult result) : ILeadAnalyzer
+    {
+        public int SingleCalls { get; private set; }
+
+        public List<int> BatchSizes { get; } = [];
+
+        public Task<LeadAnalysisResult?> AnalyzeAsync(LeadAnalysisInput input, CancellationToken cancellationToken)
+        {
+            SingleCalls++;
+            return Task.FromResult<LeadAnalysisResult?>(result);
+        }
+
+        public Task<IReadOnlyList<LeadAnalysisResult?>> AnalyzeBatchAsync(IReadOnlyList<LeadAnalysisInput> inputs, CancellationToken cancellationToken)
+        {
+            BatchSizes.Add(inputs.Count);
+            return Task.FromResult<IReadOnlyList<LeadAnalysisResult?>>(inputs.Select(_ => (LeadAnalysisResult?)result).ToList());
+        }
+    }
+
     private sealed class FixedAnalyzer(LeadAnalysisResult result) : ILeadAnalyzer
     {
         public List<LeadAnalysisInput> Inputs { get; } = [];

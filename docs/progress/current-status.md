@@ -64,4 +64,5 @@
 - Gerçek (main'de çalışan): .NET 10 çözümü, Identity cookie auth (giriş/kayıt/çıkış), Npgsql + migration'lar, API v1, tenant-safe Product/Campaign/ICP/ResearchJob/lead servisleri, Backend skor hesabı, ResearchJob worker'ı, Razor arayüzü (kampanyalar, ICP, lead listesi/detayı, araştırma başlatma), CI, smoke workflow'u, HANDOFF otomasyonu.
 - DEMO/mock: LLM, ICP önerisi, lead analizi ve aday kaynağı (kurgusal `demo.invalid` fixture); arayüzde DEMO bandı ve mock rozetleri bu yüzden kalıcıdır. Skorun girdileri mock, hesaplaması gerçek Backend kodudur.
 - OpenAI (GPT) sağlayıcısı kodlandı; `OpenAI:ApiKey` girilince ICP önerisi ve lead analizi GPT ile çalışır, anahtar yoksa mock ([`openai-setup.md`](openai-setup.md)). Gerçek API çağrısı CI'da test edilmez.
-- Henüz yok: gerçek platform kaynakları (aday kaynakları hâlâ mock), feedback/mesaj taslağı/benzer lead/CSV uçları, üretim dağıtımı ve ölçek testi.
+- Google araması (Serper) ile aday bulma ve toplu (5'li) analiz kodlandı; anahtarlar girilince çalışır ([`search-setup.md`](search-setup.md)). Gerçek Serper/OpenAI çağrıları CI'da test edilmez.
+- Henüz yok: Instagram (sözleşmede kaynak türü yok) ve diğer platformlar; Serper/OpenAI ile gerçek uçtan uca deneme, feedback/mesaj taslağı/benzer lead/CSV uçları, üretim dağıtımı ve ölçek testi.

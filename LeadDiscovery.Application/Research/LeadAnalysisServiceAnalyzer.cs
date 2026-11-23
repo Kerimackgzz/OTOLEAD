@@ -27,6 +27,29 @@ public sealed class LeadAnalysisServiceAnalyzer(ILeadAnalysisService analysis) :
             cancellationToken);
     }
 
+    public async Task<IReadOnlyList<LeadAnalysisResult?>> AnalyzeBatchAsync(
+        IReadOnlyList<LeadAnalysisInput> inputs,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        if (inputs.Count == 0)
+            return [];
+
+        // Without an approved ICP nothing is analysed (v1 11.1); product and ICP are shared by the whole run.
+        if (inputs[0].Profile is null)
+            return inputs.Select(_ => (LeadAnalysisResult?)null).ToList();
+
+        var results = await analysis.AnalyzeBatchAsync(
+            new LeadAnalysisBatchRequest
+            {
+                Product = inputs[0].Product,
+                ApprovedIcp = ToIcp(inputs[0].Profile!),
+                Candidates = inputs.Select(input => input.Candidate).ToList()
+            },
+            cancellationToken);
+        return results.Select(result => (LeadAnalysisResult?)result).ToList();
+    }
+
     private static LeadAnalysisIcp ToIcp(NormalizedIcpProfile profile) => new()
     {
         Segments = profile.Segments ?? [],
