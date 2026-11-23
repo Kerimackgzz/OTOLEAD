@@ -106,5 +106,5 @@ public interface ILeadAnalysisService
         }
 
         return results;
-    
+    }
 }
