@@ -43,7 +43,7 @@ public static class DependencyInjection
         services.AddScoped<ILeadRepository, LeadRepository>();
 
         services.AddScoped<IAccountService, IdentityAccountService>();
-        services.AddMockAiAndSources();
+        services.AddAiAndSources(configuration);
 
         services
             .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -67,15 +67,20 @@ public static class DependencyInjection
     /// source catalog whose only working entry is the fictional mock source. No live LLM or platform is configured;
     /// replacing these registrations is how a real provider is connected later.
     /// </summary>
-    public static IServiceCollection AddMockAiAndSources(this IServiceCollection services)
+    public static IServiceCollection AddMockAiAndSources(this IServiceCollection services) =>
+        services.AddAiAndSources(new ConfigurationBuilder().Build());
+
+    /// <summary>
+    /// The LLM is chosen by configuration (<see cref="AiServiceCollectionExtensions.AddLlmProvider"/>): the mock by
+    /// default, OpenAI when <c>OpenAI:ApiKey</c> is set (never in the Testing environment). ICP suggestion and lead
+    /// analysis share that one provider. Candidate sources stay mock: the only working one is the fictional source.
+    /// </summary>
+    public static IServiceCollection AddAiAndSources(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<ILlmProvider>(provider =>
-            new ResilientLlmProvider(
-                new MockLlmProvider(provider.GetRequiredService<TimeProvider>()).UseIcpResponder(),
-                logger: provider.GetService<ILogger<ResilientLlmProvider>>()));
+        services.AddLlmProvider(configuration);
         services.AddSingleton<IIcpSuggestionService, IcpSuggestionService>();
-        services.AddMockLeadAnalysis();
+        services.AddLeadAnalysis();
         services.AddSingleton(provider => new MockCandidateSource(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<ICandidateSourceProvider, CandidateSourceProvider>();
         return services;

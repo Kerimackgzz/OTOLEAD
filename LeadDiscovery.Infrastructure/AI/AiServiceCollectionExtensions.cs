@@ -1,13 +1,83 @@
+using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Application.Abstractions.AI.Analysis;
 using LeadDiscovery.Infrastructure.AI.Analysis;
 using LeadDiscovery.Infrastructure.AI.Mock;
+using LeadDiscovery.Infrastructure.AI.OpenAI;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace LeadDiscovery.Infrastructure.AI;
 
 public static class AiServiceCollectionExtensions
 {
+    public const string ProviderSettingName = "Llm:Provider";
+
+    /// <summary>
+    /// Uygulamanın tek <see cref="ILlmProvider"/> kaydı. Seçim:
+    /// <list type="bullet">
+    /// <item><c>Testing</c> ortamında veya <c>Llm:Provider=Mock</c> iken HER ZAMAN mock (testler asla gerçek API çağırmaz).</item>
+    /// <item><c>OpenAI:ApiKey</c> doluysa (veya <c>Llm:Provider=OpenAI</c>) OpenAI; anahtar yoksa ve OpenAI açıkça isteniyorsa başlangıçta hata.</item>
+    /// <item>Aksi halde deterministik mock (DEMO).</item>
+    /// </list>
+    /// Her iki durumda sağlayıcı <see cref="ResilientLlmProvider"/> ile sarılır (yeniden deneme, zaman aşımı, provenance denetimi).
+    /// </summary>
+    public static IServiceCollection AddLlmProvider(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        services.TryAddSingleton(TimeProvider.System);
+        var options = configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>() ?? new OpenAiOptions();
+        var requested = configuration[ProviderSettingName];
+        var testing = string.Equals(configuration["environment"], "Testing", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "Testing", StringComparison.OrdinalIgnoreCase);
+        var forceMock = testing || string.Equals(requested, "Mock", StringComparison.OrdinalIgnoreCase);
+        var useOpenAi = !forceMock
+            && (string.Equals(requested, "OpenAI", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(options.ApiKey));
+
+        if (useOpenAi && string.IsNullOrWhiteSpace(options.ApiKey))
+        {
+            throw new InvalidOperationException(
+                "Llm:Provider=OpenAI requires OpenAI:ApiKey. Set it with user-secrets (dotnet user-secrets set \"OpenAI:ApiKey\" ...) or the OpenAI__ApiKey environment variable.");
+        }
+
+        if (useOpenAi)
+        {
+            services.AddSingleton<ILlmProvider>(provider =>
+            {
+                var http = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) })
+                {
+                    Timeout = TimeSpan.FromSeconds(Math.Max(5, options.RequestTimeoutSeconds))
+                };
+                var live = new OpenAiLlmProvider(http, options, provider.GetRequiredService<TimeProvider>());
+                var resilience = new LlmResilienceOptions
+                {
+                    PerAttemptTimeout = TimeSpan.FromSeconds(Math.Max(5, options.RequestTimeoutSeconds) + 5)
+                };
+                return new ResilientLlmProvider(live, resilience, provider.GetService<ILogger<ResilientLlmProvider>>());
+            });
+        }
+        else
+        {
+            services.AddSingleton<ILlmProvider>(provider =>
+                new ResilientLlmProvider(
+                    new MockLlmProvider(provider.GetRequiredService<TimeProvider>()).UseIcpResponder().UseLeadAnalysisResponder(),
+                    logger: provider.GetService<ILogger<ResilientLlmProvider>>()));
+        }
+
+        return services;
+    }
+
+    /// <summary>Aday analizi portunu kayıtlı <see cref="ILlmProvider"/> (mock veya OpenAI) üzerinde kurar.</summary>
+    public static IServiceCollection AddLeadAnalysis(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.AddSingleton<ILeadAnalysisService>(provider => new LeadAnalysisService(provider.GetRequiredService<ILlmProvider>()));
+        return services;
+    }
+
     /// <summary>
     /// Aday analizi portunu AÇIKÇA MOCK olarak kaydeder: <see cref="ILeadAnalysisService"/> =
     /// <see cref="LeadAnalysisService"/> üzerinde <see cref="ResilientLlmProvider"/>(<see cref="MockLlmProvider"/>). Kendi
