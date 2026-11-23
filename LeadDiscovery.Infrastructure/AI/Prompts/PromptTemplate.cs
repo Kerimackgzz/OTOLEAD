@@ -12,7 +12,8 @@ public sealed partial record PromptTemplate(
     string Version,
     string SystemPrompt,
     string UserTemplate,
-    string OutputSchemaJson)
+    string OutputSchemaJson,
+    int? MaxOutputTokens = null)
 {
     /// <summary>Loglarda, izlenebilirlikte ve <c>PromptVersions</c> kaydında kullanılacak tam kimlik, ör. <c>icp.generate@1.0.0</c>.</summary>
     public string VersionId => $"{Id}@{Version}";

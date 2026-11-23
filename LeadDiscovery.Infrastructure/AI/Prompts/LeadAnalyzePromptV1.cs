@@ -42,7 +42,7 @@ public static class LeadAnalyzePromptV1
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    private const string SystemPrompt = """
+    internal const string SystemPrompt = """
         You are a sales analyst assessing how well ONE public candidate matches an approved Ideal Customer Profile (ICP) for a product.
 
         Rules:
@@ -76,6 +76,23 @@ public static class LeadAnalyzePromptV1
         UserTemplate,
         EmbeddedResources.Read("lead-analysis.v1.schema.json"));
 
+    internal static IReadOnlyList<LeadAnalyzePromptSignal> ToPromptSignals(SourceCandidate candidate) =>
+        candidate.PublicSignals
+            .Select(signal => new LeadAnalyzePromptSignal(signal.Kind, signal.Text, signal.SourceUrl, signal.ObservedAt))
+            .ToList();
+
+    internal static LeadAnalyzePromptCandidate ToPromptCandidate(SourceCandidate candidate) => new(
+        candidate.SourceType,
+        candidate.SourceUrl,
+        candidate.CompanyName,
+        candidate.JobTitle,
+        candidate.Location,
+        candidate.Industry,
+        candidate.CompanySizeBand,
+        ToPromptSignals(candidate));
+
+    internal static JsonSerializerOptions PromptJsonOptions => PromptJson;
+
     public static IReadOnlyDictionary<string, string> BuildVariables(LeadAnalysisRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -91,9 +108,7 @@ public static class LeadAnalyzePromptV1
                 candidate.Location,
                 candidate.Industry,
                 candidate.CompanySizeBand,
-                candidate.PublicSignals
-                    .Select(signal => new LeadAnalyzePromptSignal(signal.Kind, signal.Text, signal.SourceUrl, signal.ObservedAt))
-                    .ToList()));
+                ToPromptSignals(candidate)));
 
         return new Dictionary<string, string>
         {

@@ -13,11 +13,12 @@ public static class MockLlmProviderExtensions
         return provider;
     }
 
-    /// <summary><c>lead.analyze</c> için deterministik, açıkça [ÖRNEK/MOCK] etiketli yanıtlayıcıyı kaydeder.</summary>
+    /// <summary><c>lead.analyze</c> ve <c>lead.analyze.batch</c> için deterministik, açıkça [ÖRNEK/MOCK] etiketli yanıtlayıcıyı kaydeder.</summary>
     public static MockLlmProvider UseLeadAnalysisResponder(this MockLlmProvider provider)
     {
         ArgumentNullException.ThrowIfNull(provider);
         provider.RegisterHandler(LeadAnalyzePromptV1.Id, MockLeadAnalysisResponder.Respond);
+        provider.RegisterHandler(LeadAnalyzeBatchPromptV1.Id, MockLeadAnalysisBatchResponder.Respond);
         return provider;
     }
 }
