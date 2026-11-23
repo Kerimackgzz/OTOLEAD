@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Reflection;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Infrastructure.Integrations;
+using LeadDiscovery.Infrastructure.Integrations.Search;
 using LeadDiscovery.Web.Authentication;
 
 namespace LeadDiscovery.Tests.Integrations;
@@ -14,7 +15,7 @@ public sealed class SourceBoundaryTests
     private static readonly Assembly Infrastructure = typeof(MockCandidateSource).Assembly;
 
     [Fact]
-    public void OnlyTheMockAndTheUnavailablePlaceholderImplementTheSourcePort()
+    public void OnlyTheMockThePlaceholderAndTheReviewedWebSearchSourceImplementTheSourcePort()
     {
         var implementations = Infrastructure.GetTypes()
             .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(ICandidateSource).IsAssignableFrom(type))
@@ -22,7 +23,21 @@ public sealed class SourceBoundaryTests
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        Assert.Equal(["MockCandidateSource", "UnavailableCandidateSource"], implementations);
+        // SerperCandidateSource is deliberate (web search through a licensed API, search-result title/snippet only, no
+        // page is ever fetched). Any other real adapter must be added here knowingly, with its own legal review.
+        Assert.Equal(["MockCandidateSource", "SerperCandidateSource", "UnavailableCandidateSource"], implementations);
+        Assert.Equal("LeadDiscovery.Infrastructure.Integrations.Search", typeof(SerperCandidateSource).Namespace);
+    }
+
+    [Fact]
+    public void TheWebSearchSourceReachesTheNetworkOnlyThroughTheSerperClient()
+    {
+        var usedTypes = typeof(SerperCandidateSource).GetFields(AllMembers).Select(field => field.FieldType)
+            .Concat(typeof(SerperCandidateSource).GetConstructors(AllMembers).SelectMany(constructor => constructor.GetParameters()).Select(parameter => parameter.ParameterType))
+            .ToList();
+
+        Assert.DoesNotContain(usedTypes, type => type == typeof(HttpClient) || typeof(HttpMessageHandler).IsAssignableFrom(type));
+        Assert.Contains(typeof(SerperClient), usedTypes);
     }
 
     [Fact]

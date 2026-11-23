@@ -12,6 +12,7 @@ using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Mock;
 using LeadDiscovery.Infrastructure.Identity;
 using LeadDiscovery.Infrastructure.Integrations;
+using LeadDiscovery.Infrastructure.Integrations.Search;
 using LeadDiscovery.Infrastructure.Persistence;
 using LeadDiscovery.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -81,8 +82,10 @@ public static class DependencyInjection
         services.AddLlmProvider(configuration);
         services.AddSingleton<IIcpSuggestionService, IcpSuggestionService>();
         services.AddLeadAnalysis();
-        services.AddSingleton(provider => new MockCandidateSource(provider.GetRequiredService<TimeProvider>()));
-        services.AddSingleton<ICandidateSourceProvider, CandidateSourceProvider>();
+        services.AddCandidateSources(configuration);
+        services.AddSingleton(new LiveDataStatus(
+            AiServiceCollectionExtensions.UsesOpenAi(configuration),
+            WebSearchServiceCollectionExtensions.UsesWebSearch(configuration)));
         return services;
     }
 }
