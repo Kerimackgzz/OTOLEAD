@@ -401,6 +401,22 @@ public sealed class ResearchJobRunnerTests
         Assert.InRange(result.LeadCount, 1, ResearchJobRunner.MaxLeadsPerJob);
     }
 
+    [Fact]
+    public async Task TheSameCandidateReturnedTwiceInOneRunIsStoredAndCountedOnce()
+    {
+        await using var db = NewDb();
+        var user = Guid.NewGuid();
+        var campaign = await SeedCampaignAsync(db, user);
+        await StartAsync(db, user, campaign.Id, SourceType.Mock);
+        var source = new FakeSource([Candidate("dup-a"), Candidate("dup-a"), Candidate("dup-b")]);
+
+        var result = await ExecuteAsync(db, user, new FakeSources(source));
+
+        Assert.Equal(ResearchJobStatus.Completed, result.Status);
+        Assert.Equal(2, result.LeadCount);
+        Assert.Equal(2, await db.Leads.LongCountAsync());
+    }
+
     private sealed class FakeSources(ICandidateSource source) : ICandidateSourceProvider
     {
         public int Calls => source switch { FakeSource fake => fake.Calls, _ => 0 };

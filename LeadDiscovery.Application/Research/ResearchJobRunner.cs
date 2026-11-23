@@ -38,6 +38,8 @@ public sealed class ResearchJobRunner(
         var product = ProductBriefMapper.ToBrief(campaign.Product);
 
         var leadCount = 0;
+        // The same person/page often appears in several queries and sources: store each source key once per job.
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         SourceFailure? firstFailure = null;
         var processed = 0;
         foreach (var sourceType in execution.Sources)
@@ -53,6 +55,7 @@ public sealed class ResearchJobRunner(
                     profile,
                     product,
                     MaxLeadsPerJob - leadCount,
+                    seen,
                     cancellationToken);
             }
             catch (SourceUnavailableException exception)
@@ -98,6 +101,7 @@ public sealed class ResearchJobRunner(
         NormalizedIcpProfile? profile,
         ProductBrief product,
         int remaining,
+        HashSet<string> seen,
         CancellationToken cancellationToken)
     {
         var source = sources.Resolve(sourceType);
@@ -118,7 +122,7 @@ public sealed class ResearchJobRunner(
                 },
                 cancellationToken);
 
-            foreach (var candidate in result.Candidates.Take(remaining - stored))
+            foreach (var candidate in result.Candidates.Where(item => seen.Add(item.SourceKey)).Take(remaining - stored))
             {
                 // The prefilter runs again inside PersistAsync; here it only avoids paying for analysis of candidates
                 // the approved ICP already excludes.

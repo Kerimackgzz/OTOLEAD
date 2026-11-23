@@ -30,12 +30,7 @@ public static class AiServiceCollectionExtensions
 
         services.TryAddSingleton(TimeProvider.System);
         var options = configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>() ?? new OpenAiOptions();
-        var requested = configuration[ProviderSettingName];
-        var testing = string.Equals(configuration["environment"], "Testing", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(configuration["ASPNETCORE_ENVIRONMENT"], "Testing", StringComparison.OrdinalIgnoreCase);
-        var forceMock = testing || string.Equals(requested, "Mock", StringComparison.OrdinalIgnoreCase);
-        var useOpenAi = !forceMock
-            && (string.Equals(requested, "OpenAI", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(options.ApiKey));
+        var useOpenAi = UsesOpenAi(configuration);
 
         if (useOpenAi && string.IsNullOrWhiteSpace(options.ApiKey))
         {
@@ -68,6 +63,17 @@ public static class AiServiceCollectionExtensions
         }
 
         return services;
+    }
+
+    /// <summary>True when the configuration selects the real OpenAI provider (see <see cref="AddLlmProvider"/>).</summary>
+    public static bool UsesOpenAi(IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        var options = configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>() ?? new OpenAiOptions();
+        var requested = configuration[ProviderSettingName];
+        var forceMock = RuntimeEnvironment.IsTesting(configuration) || string.Equals(requested, "Mock", StringComparison.OrdinalIgnoreCase);
+        return !forceMock
+            && (string.Equals(requested, "OpenAI", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrWhiteSpace(options.ApiKey));
     }
 
     /// <summary>Aday analizi portunu kayıtlı <see cref="ILlmProvider"/> (mock veya OpenAI) üzerinde kurar.</summary>
