@@ -4,7 +4,8 @@
 
 | Blocked task | Beklenen çıktı | Sorumlu | En küçük geçici çözüm | Paralel iş |
 |---|---|---|---|---|
-| Canlı LLM/platform çağrıları | Sağlayıcı seçimi, anahtar ve izinli API erişimi | Proje sahibi + Agent 4 | Açıkça işaretli deterministik mock | Şema/validator testleri |
+| Canlı platform çağrıları | Aday kaynakları için izinli API erişimi (LinkedIn/web vb.) | Proje sahibi + Agent 4 | Mock kaynak | Şema/validator testleri |
+| OpenAI (GPT) ilk gerçek deneme | Kod hazır (`OpenAiLlmProvider`, [kurulum](openai-setup.md)); `OpenAI:ApiKey` girilince etkin. Gerçek API çağrısı CI'da sınanmaz: ICP önerisi ve analiz çıktısının şemaya uyduğu ilk denemede elle doğrulanacak | Proje sahibi (anahtar) | Anahtar yoksa mock | Yok |
 | Yerel PostgreSQL entegrasyon testi | Docker veya yerel PostgreSQL | Ortam | GitHub Actions PostgreSQL service ve smoke workflow'u | Birim/mimari testler |
 | Silinmemiş yerel dallar ve stash | `feat/ai-mock-source` (Agent 4), `feat/backend-product-campaign` + `stash@{0}` (Agent 2), `backup/frontend-leads-old` (Agent 3): gerek yoksa silinsin | İlgili ajanlar | Dokunulmaz | Yok |
 
