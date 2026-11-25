@@ -6,6 +6,7 @@ using LeadDiscovery.Application.Abstractions.Persistence;
 using LeadDiscovery.Application.Campaigns;
 using LeadDiscovery.Application.Common;
 using LeadDiscovery.Application.Common.Exceptions;
+using LeadDiscovery.Application.Usage;
 using LeadDiscovery.Domain.Campaigns;
 using LeadDiscovery.Domain.Icp;
 
@@ -159,6 +160,7 @@ public sealed class IcpService(
         CancellationToken cancellationToken)
     {
         IcpSuggestion suggestion;
+        using var usageScope = UsageContext.Begin(new UsageScope(currentUser.UserId, campaign.Id, null));
         try
         {
             suggestion = await suggestions.SuggestAsync(

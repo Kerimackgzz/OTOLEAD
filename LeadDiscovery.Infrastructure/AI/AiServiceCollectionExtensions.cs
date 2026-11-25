@@ -1,5 +1,6 @@
 using LeadDiscovery.Application.Abstractions.AI;
 using LeadDiscovery.Application.Abstractions.AI.Analysis;
+using LeadDiscovery.Application.Usage;
 using LeadDiscovery.Infrastructure.AI.Analysis;
 using LeadDiscovery.Infrastructure.AI.Mock;
 using LeadDiscovery.Infrastructure.AI.OpenAI;
@@ -29,6 +30,7 @@ public static class AiServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IUsageRecorder, NullUsageRecorder>();
         var options = configuration.GetSection(OpenAiOptions.SectionName).Get<OpenAiOptions>() ?? new OpenAiOptions();
         var useOpenAi = UsesOpenAi(configuration);
 
@@ -51,15 +53,19 @@ public static class AiServiceCollectionExtensions
                 {
                     PerAttemptTimeout = TimeSpan.FromSeconds(Math.Max(5, options.RequestTimeoutSeconds) + 5)
                 };
-                return new ResilientLlmProvider(live, resilience, provider.GetService<ILogger<ResilientLlmProvider>>());
+                return new MeteredLlmProvider(
+                    new ResilientLlmProvider(live, resilience, provider.GetService<ILogger<ResilientLlmProvider>>()),
+                    provider.GetRequiredService<IUsageRecorder>());
             });
         }
         else
         {
             services.AddSingleton<ILlmProvider>(provider =>
-                new ResilientLlmProvider(
-                    new MockLlmProvider(provider.GetRequiredService<TimeProvider>()).UseIcpResponder().UseLeadAnalysisResponder(),
-                    logger: provider.GetService<ILogger<ResilientLlmProvider>>()));
+                new MeteredLlmProvider(
+                    new ResilientLlmProvider(
+                        new MockLlmProvider(provider.GetRequiredService<TimeProvider>()).UseIcpResponder().UseLeadAnalysisResponder(),
+                        logger: provider.GetService<ILogger<ResilientLlmProvider>>()),
+                    provider.GetRequiredService<IUsageRecorder>()));
         }
 
         return services;

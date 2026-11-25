@@ -7,6 +7,7 @@ using LeadDiscovery.Application.Campaigns;
 using LeadDiscovery.Application.Common.Exceptions;
 using LeadDiscovery.Application.Icp;
 using LeadDiscovery.Application.Leads;
+using LeadDiscovery.Application.Usage;
 using LeadDiscovery.Domain.Icp;
 
 namespace LeadDiscovery.Application.Research;
@@ -32,6 +33,9 @@ public sealed class ResearchJobRunner(
         var campaign = await campaignRepository.GetAsync(currentUser.UserId, execution.CampaignId, cancellationToken);
         if (campaign is null)
             return new ResearchJobResult(ResearchJobStatus.Cancelled, 0, ResearchJobErrorCode.Cancelled, false, null, 0);
+
+        // Every paid call made while this job runs (search, analysis) is metered against this user, campaign and job.
+        using var usageScope = UsageContext.Begin(new UsageScope(currentUser.UserId, execution.CampaignId, execution.JobId));
 
         var approval = (await icpRepository.GetCurrentAsync(currentUser.UserId, execution.CampaignId, cancellationToken))?.Approval;
         var profile = approval is null ? null : IcpService.Profile(approval);

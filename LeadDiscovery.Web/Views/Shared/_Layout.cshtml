@@ -5,6 +5,7 @@
     // Gezinme bağlantıları yalnızca ilgili rota gerçekten varsa üretilir (Url.Action yoksa null döner).
     var campaignsUrl = Url.Action("Index", "Campaigns");
     var newCampaignUrl = Url.Action("New", "Campaigns");
+    var usageUrl = Url.Action("Index", "Usage");
     // Oturum bağlantıları da yalnızca rota gerçekten varsa üretilir (giriş/çıkış controller'ı Agent 2'nindir).
     var loginUrl = Url.Action("Login", "Account");
     var logoutUrl = Url.Action("Logout", "Account");
@@ -43,6 +44,10 @@
                         @if (newCampaignUrl is not null)
                         {
                             <li><a href="@newCampaignUrl" aria-current="@(nav == "new" ? "page" : null)">Yeni kampanya</a></li>
+                        }
+                        @if (usageUrl is not null)
+                        {
+                            <li><a href="@usageUrl" aria-current="@(nav == "usage" ? "page" : null)">Maliyet</a></li>
                         }
                     </ul>
                 </nav>

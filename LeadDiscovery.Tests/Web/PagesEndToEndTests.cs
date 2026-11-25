@@ -96,7 +96,7 @@ public sealed partial class PagesEndToEndTests
             .Select(parameter => parameter.ParameterType))
         {
             Assert.True(
-                dependency.Name is "WorkspacePresenter" or "LeadWorkspacePresenter" or "IAccountService",
+                dependency.Name is "WorkspacePresenter" or "LeadWorkspacePresenter" or "UsagePresenter" or "IAccountService",
                 $"Page controller dependency {dependency.FullName} is not a presenter or the account service.");
         }
     }
