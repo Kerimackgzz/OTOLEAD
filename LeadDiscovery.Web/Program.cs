@@ -31,6 +31,8 @@ builder.Services.AddScoped<BackgroundUserContext>();
 builder.Services.AddScoped<IResearchJobRunner, ResearchJobRunner>();
 // Analysis goes through the AI port (mock today); candidates without an approved ICP stay unanalysed (v1 11.1).
 builder.Services.AddScoped<ILeadAnalyzer, LeadAnalysisServiceAnalyzer>();
+builder.Services.AddScoped<LeadDiscovery.Web.ViewModels.Usage.UsagePresenter>();
+builder.Services.Configure<LeadDiscovery.Web.ViewModels.Usage.UsageDisplayOptions>(builder.Configuration.GetSection(LeadDiscovery.Web.ViewModels.Usage.UsageDisplayOptions.SectionName));
 builder.Services.Configure<ResearchJobWorkerOptions>(builder.Configuration.GetSection("ResearchJobs:Worker"));
 builder.Services.AddSingleton<ResearchJobWorker>();
 builder.Services.AddHostedService(provider => provider.GetRequiredService<ResearchJobWorker>());

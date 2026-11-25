@@ -7,6 +7,7 @@ using LeadDiscovery.Application.Icp;
 using LeadDiscovery.Application.Leads;
 using LeadDiscovery.Application.Products;
 using LeadDiscovery.Application.Research;
+using LeadDiscovery.Application.Usage;
 using LeadDiscovery.Infrastructure.AI;
 using LeadDiscovery.Infrastructure.AI.Icp;
 using LeadDiscovery.Infrastructure.AI.Mock;
@@ -42,6 +43,8 @@ public static class DependencyInjection
         services.AddScoped<IResearchJobRepository, ResearchJobRepository>();
         services.AddScoped<IResearchJobDispatcher, ResearchJobDispatcher>();
         services.AddScoped<ILeadRepository, LeadRepository>();
+        services.AddSingleton<IUsageRecorder, DbUsageRecorder>();
+        services.AddScoped<IUsageReportRepository, UsageReportRepository>();
 
         services.AddScoped<IAccountService, IdentityAccountService>();
         services.AddAiAndSources(configuration);

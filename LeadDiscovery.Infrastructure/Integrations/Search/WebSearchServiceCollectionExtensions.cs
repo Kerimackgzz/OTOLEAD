@@ -1,5 +1,6 @@
 using LeadDiscovery.Application.Abstractions.AI.Sources;
 using LeadDiscovery.Application.Research;
+using LeadDiscovery.Application.Usage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,7 +40,7 @@ public static class WebSearchServiceCollectionExtensions
                 {
                     Timeout = TimeSpan.FromSeconds(Math.Max(5, options.RequestTimeoutSeconds))
                 };
-                var client = new SerperClient(http, options, time);
+                var client = new SerperClient(http, options, time, provider.GetService<IUsageRecorder>());
                 adapters = new[] { SourceType.LinkedIn, SourceType.Reddit, SourceType.CompanyWebsite, SourceType.IndustryForum }
                     .ToDictionary(type => type, type => (ICandidateSource)new SerperCandidateSource(type, client, options, time));
             }

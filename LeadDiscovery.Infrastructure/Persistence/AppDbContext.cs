@@ -24,6 +24,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<LeadSignal> LeadSignals => Set<LeadSignal>();
     public DbSet<CampaignLead> CampaignLeads => Set<CampaignLead>();
     public DbSet<LeadAnalysis> LeadAnalyses => Set<LeadAnalysis>();
+    public DbSet<UsageEntry> UsageEntries => Set<UsageEntry>();
 
     public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess,

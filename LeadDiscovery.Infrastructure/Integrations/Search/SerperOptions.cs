@@ -29,4 +29,10 @@ public sealed class SerperOptions
     /// sıfırlanır; asıl güvence Serper hesabındaki kredidir. 0 veya negatif = sınırsız (önerilmez).
     /// </summary>
     public int DailyQueryLimit { get; set; } = 100;
+
+    /// <summary>
+    /// Bir arama sorgusunun tahmini USD maliyeti (yalnızca maliyet gösterimi içindir, Serper'e gönderilmez). Varsayılan
+    /// 0,001 $ (1.000 sorgu ≈ 1 $); kendi Serper paketinizin fiyatına göre güncelleyin.
+    /// </summary>
+    public decimal CostPerQueryUsd { get; set; } = 0.001m;
 }

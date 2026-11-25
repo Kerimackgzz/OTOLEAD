@@ -1,0 +1,148 @@
+@model UsageViewModel
+@{
+    ViewData["Title"] = "Maliyet";
+    ViewData["Nav"] = "usage";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Maliyet</h1>
+        <p class="page-header__lead">
+            Yapay zekâ (token) ve Google araması harcamanız: genel toplam, kampanya ve araştırma işi başına.
+            Tutarlar çağrı anındaki fiyat ayarlarıyla yapılan <strong>tahmindir</strong>; kesin tutar için OpenAI ve Serper panellerine bakın.
+            TL karşılığı 1 $ = @Model.RateText ₺ kuruyla hesaplanır (<code>Usage:UsdTryRate</code> ile değiştirilir).
+        </p>
+    </div>
+</div>
+
+@if (Model.Overall.HasMock)
+{
+    <div class="notice notice-info mb-4" role="status">
+        <partial name="_Icon" model="@("flask")" />
+        <div>Bazı çağrılar <strong>DEMO (örnek)</strong> sağlayıcıyla yapıldı: bunların token ve maliyeti gerçek değildir, tutar 0 sayılır.</div>
+    </div>
+}
+
+<section class="usage-section" aria-labelledby="usage-total">
+    <h2 id="usage-total">Genel toplam</h2>
+    <div class="usage-tiles">
+        <div class="usage-tile">
+            <p class="usage-tile__label">Toplam maliyet</p>
+            <p class="usage-tile__value">@Model.Overall.Usd</p>
+            <p class="usage-tile__sub">@Model.Overall.Try</p>
+        </div>
+        <div class="usage-tile">
+            <p class="usage-tile__label">Token (toplam)</p>
+            <p class="usage-tile__value">@Model.Overall.TokensTotal</p>
+            <p class="usage-tile__sub">girdi @Model.Overall.TokensIn · çıktı @Model.Overall.TokensOut</p>
+        </div>
+        <div class="usage-tile">
+            <p class="usage-tile__label">Yapay zekâ çağrısı</p>
+            <p class="usage-tile__value">@Model.Overall.Calls</p>
+        </div>
+        <div class="usage-tile">
+            <p class="usage-tile__label">Google arama sorgusu</p>
+            <p class="usage-tile__value">@Model.Overall.SearchQueries</p>
+        </div>
+        <div class="usage-tile">
+            <p class="usage-tile__label">Bugün (UTC)</p>
+            <p class="usage-tile__value">@Model.Today.Usd</p>
+            <p class="usage-tile__sub">@Model.Today.Try · @Model.Today.TokensTotal token</p>
+        </div>
+    </div>
+</section>
+
+<section class="usage-section" aria-labelledby="usage-jobs">
+    <h2 id="usage-jobs">Araştırma işi başına (son 50)</h2>
+    @if (Model.Jobs.Count == 0)
+    {
+        <div class="panel">
+            <partial name="_StateMessage" model="@(new StateMessageViewModel(
+                "Henüz araştırma yok",
+                "Bir kampanyada araştırma başlattığınızda her işin maliyeti burada görünür.",
+                StateKind.Empty, null, null))" />
+        </div>
+    }
+    else
+    {
+        <div class="table-scroll" role="region" aria-label="İş başına maliyet" tabindex="0">
+            <table class="data-table">
+                <caption class="visually-hidden">Araştırma işleri, en yeniden eskiye</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Kampanya</th>
+                        <th scope="col">Başlangıç</th>
+                        <th scope="col">Durum</th>
+                        <th scope="col" class="num">AI çağrı</th>
+                        <th scope="col" class="num">Arama</th>
+                        <th scope="col" class="num">Token</th>
+                        <th scope="col" class="num">USD</th>
+                        <th scope="col" class="num">TL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in Model.Jobs)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-normal">
+                                @job.CampaignName
+                                @if (job.Totals.HasMock)
+                                {
+                                    <partial name="_DemoBadge" />
+                                }
+                            </th>
+                            <td class="nowrap">@job.CreatedText</td>
+                            <td><span class="status-pill" data-status="@job.StatusKey">@job.StatusLabel</span></td>
+                            <td class="num">@job.Totals.Calls</td>
+                            <td class="num">@job.Totals.SearchQueries</td>
+                            <td class="num">@job.Totals.TokensTotal</td>
+                            <td class="num">@job.Totals.Usd</td>
+                            <td class="num">@job.Totals.Try</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.Campaigns.Count > 0)
+{
+    <section class="usage-section" aria-labelledby="usage-campaigns">
+        <h2 id="usage-campaigns">Kampanya başına (ICP önerileri dahil)</h2>
+        <div class="table-scroll" role="region" aria-label="Kampanya başına maliyet" tabindex="0">
+            <table class="data-table">
+                <caption class="visually-hidden">Kampanyalar, en yüksek maliyetten başlayarak</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Kampanya</th>
+                        <th scope="col" class="num">AI çağrı</th>
+                        <th scope="col" class="num">Arama</th>
+                        <th scope="col" class="num">Token</th>
+                        <th scope="col" class="num">USD</th>
+                        <th scope="col" class="num">TL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var campaign in Model.Campaigns)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-normal">
+                                @campaign.CampaignName
+                                @if (campaign.Totals.HasMock)
+                                {
+                                    <partial name="_DemoBadge" />
+                                }
+                            </th>
+                            <td class="num">@campaign.Totals.Calls</td>
+                            <td class="num">@campaign.Totals.SearchQueries</td>
+                            <td class="num">@campaign.Totals.TokensTotal</td>
+                            <td class="num">@campaign.Totals.Usd</td>
+                            <td class="num">@campaign.Totals.Try</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LeadDiscovery.Application.Abstractions.AI.Sources;
+using LeadDiscovery.Application.Usage;
 
 namespace LeadDiscovery.Infrastructure.Integrations.Search;
 
@@ -23,8 +24,11 @@ public sealed class SerperClient
     private DateOnly _day;
     private int _queriesToday;
 
-    public SerperClient(HttpClient http, SerperOptions options, TimeProvider? time = null)
+    private readonly IUsageRecorder _usage;
+
+    public SerperClient(HttpClient http, SerperOptions options, TimeProvider? time = null, IUsageRecorder? usage = null)
     {
+        _usage = usage ?? new NullUsageRecorder();
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(options);
         if (string.IsNullOrWhiteSpace(options.ApiKey))
@@ -96,7 +100,13 @@ public sealed class SerperClient
             try
             {
                 var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                return Parse(json);
+                var hits = Parse(json);
+
+                // A successful query is billed whether or not it returned results.
+                await _usage.RecordAsync(
+                    new UsageRecord(UsageKind.Search, $"search.{sourceType}", "serper", null, 0, 0, _options.CostPerQueryUsd, false),
+                    cancellationToken).ConfigureAwait(false);
+                return hits;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
